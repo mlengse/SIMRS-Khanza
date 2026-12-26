@@ -209,38 +209,16 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         jPopupMenu1 = new widget.PopupMenu();
         MnCetakLab = new widget.Menu();
         MnCetakHasilLab = new widget.MenuItem();
-        MnCetakHasilLabESign = new widget.MenuItem();
-        MnCetakHasilLabSertisign = new widget.MenuItem();
         MnCetakHasilLab1 = new widget.MenuItem();
-        MnCetakHasilLab1ESign = new widget.MenuItem();
-        MnCetakHasilLab1Sertisign = new widget.MenuItem();
         MnCetakHasilLab2 = new widget.MenuItem();
-        MnCetakHasilLab2ESign = new widget.MenuItem();
-        MnCetakHasilLab2Sertisign = new widget.MenuItem();
         MnCetakHasilLab3 = new widget.MenuItem();
-        MnCetakHasilLab3ESign = new widget.MenuItem();
-        MnCetakHasilLab3Sertisign = new widget.MenuItem();
         MnCetakHasilLab4 = new widget.MenuItem();
-        MnCetakHasilLab4ESign = new widget.MenuItem();
-        MnCetakHasilLab4Sertisign = new widget.MenuItem();
         MnCetakHasilLab5 = new widget.MenuItem();
-        MnCetakHasilLab5ESign = new widget.MenuItem();
-        MnCetakHasilLab5Sertisign = new widget.MenuItem();
         MnCetakHasilLab6 = new widget.MenuItem();
-        MnCetakHasilLab6ESign = new widget.MenuItem();
-        MnCetakHasilLab6Sertisign = new widget.MenuItem();
         MnCetakHasilLab7 = new widget.MenuItem();
-        MnCetakHasilLab7ESign = new widget.MenuItem();
-        MnCetakHasilLab7Sertisign = new widget.MenuItem();
         MnCetakHasilLab8 = new widget.MenuItem();
-        MnCetakHasilLab8ESign = new widget.MenuItem();
-        MnCetakHasilLab8Sertisign = new widget.MenuItem();
         MnCetakHasilLab9 = new widget.MenuItem();
-        MnCetakHasilLab9ESign = new widget.MenuItem();
-        MnCetakHasilLab9Sertisign = new widget.MenuItem();
         MnCetakHasilLab10 = new widget.MenuItem();
-        MnCetakHasilLab10ESign = new widget.MenuItem();
-        MnCetakHasilLab10Sertisign = new widget.MenuItem();
         MnCetakHasilLab22 = new widget.MenuItem();
         MnPDFLab = new widget.Menu();
         MnCetakHasilLab11 = new widget.MenuItem();
@@ -255,6 +233,30 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         MnCetakHasilLab20 = new widget.MenuItem();
         MnCetakHasilLab21 = new widget.MenuItem();
         MnCetakHasilLab23 = new widget.MenuItem();
+        MnPDFLabESign = new widget.Menu();
+        MnCetakHasilLabESign = new widget.MenuItem();
+        MnCetakHasilLab1ESign = new widget.MenuItem();
+        MnCetakHasilLab2ESign = new widget.MenuItem();
+        MnCetakHasilLab3ESign = new widget.MenuItem();
+        MnCetakHasilLab4ESign = new widget.MenuItem();
+        MnCetakHasilLab5ESign = new widget.MenuItem();
+        MnCetakHasilLab6ESign = new widget.MenuItem();
+        MnCetakHasilLab7ESign = new widget.MenuItem();
+        MnCetakHasilLab8ESign = new widget.MenuItem();
+        MnCetakHasilLab9ESign = new widget.MenuItem();
+        MnCetakHasilLab10ESign = new widget.MenuItem();
+        MnPDFLabSertisign = new widget.Menu();
+        MnCetakHasilLabSertisign = new widget.MenuItem();
+        MnCetakHasilLab1Sertisign = new widget.MenuItem();
+        MnCetakHasilLab2Sertisign = new widget.MenuItem();
+        MnCetakHasilLab3Sertisign = new widget.MenuItem();
+        MnCetakHasilLab4Sertisign = new widget.MenuItem();
+        MnCetakHasilLab5Sertisign = new widget.MenuItem();
+        MnCetakHasilLab6Sertisign = new widget.MenuItem();
+        MnCetakHasilLab7Sertisign = new widget.MenuItem();
+        MnCetakHasilLab8Sertisign = new widget.MenuItem();
+        MnCetakHasilLab9Sertisign = new widget.MenuItem();
+        MnCetakHasilLab10Sertisign = new widget.MenuItem();
         MnCetakNota = new widget.MenuItem();
         MnUbahDokterPetugas = new widget.MenuItem();
         MnUbah = new widget.MenuItem();
@@ -370,34 +372,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         });
         MnCetakLab.add(MnCetakHasilLab);
 
-        MnCetakHasilLabESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLabESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLabESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLabESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLabESign.setText("Model 1 PDF E-Sign");
-        MnCetakHasilLabESign.setName("MnCetakHasilLabESign"); // NOI18N
-        MnCetakHasilLabESign.setPreferredSize(new java.awt.Dimension(140, 26));
-        MnCetakHasilLabESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLabESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLabESign);
-
-        MnCetakHasilLabSertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLabSertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLabSertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLabSertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLabSertisign.setText("Model 1 PDF Sertisign");
-        MnCetakHasilLabSertisign.setName("MnCetakHasilLabSertisign"); // NOI18N
-        MnCetakHasilLabSertisign.setPreferredSize(new java.awt.Dimension(160, 26));
-        MnCetakHasilLabSertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLabSertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLabSertisign);
-
         MnCetakHasilLab1.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab1.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         MnCetakHasilLab1.setForeground(new java.awt.Color(50, 50, 50));
@@ -411,34 +385,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
             }
         });
         MnCetakLab.add(MnCetakHasilLab1);
-
-        MnCetakHasilLab1ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab1ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab1ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab1ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab1ESign.setText("Model 2 PDF E-Sign");
-        MnCetakHasilLab1ESign.setName("MnCetakHasilLab1ESign"); // NOI18N
-        MnCetakHasilLab1ESign.setPreferredSize(new java.awt.Dimension(140, 26));
-        MnCetakHasilLab1ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab1ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab1ESign);
-
-        MnCetakHasilLab1Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab1Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab1Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab1Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab1Sertisign.setText("Model 2 PDF Sertisign");
-        MnCetakHasilLab1Sertisign.setName("MnCetakHasilLab1Sertisign"); // NOI18N
-        MnCetakHasilLab1Sertisign.setPreferredSize(new java.awt.Dimension(160, 26));
-        MnCetakHasilLab1Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab1SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab1Sertisign);
 
         MnCetakHasilLab2.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab2.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -454,34 +400,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         });
         MnCetakLab.add(MnCetakHasilLab2);
 
-        MnCetakHasilLab2ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab2ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab2ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab2ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab2ESign.setText("Model 3 PDF E-Sign");
-        MnCetakHasilLab2ESign.setName("MnCetakHasilLab2ESign"); // NOI18N
-        MnCetakHasilLab2ESign.setPreferredSize(new java.awt.Dimension(140, 26));
-        MnCetakHasilLab2ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab2ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab2ESign);
-
-        MnCetakHasilLab2Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab2Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab2Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab2Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab2Sertisign.setText("Model 3 PDF Sertisign");
-        MnCetakHasilLab2Sertisign.setName("MnCetakHasilLab2Sertisign"); // NOI18N
-        MnCetakHasilLab2Sertisign.setPreferredSize(new java.awt.Dimension(160, 26));
-        MnCetakHasilLab2Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab2SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab2Sertisign);
-
         MnCetakHasilLab3.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab3.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         MnCetakHasilLab3.setForeground(new java.awt.Color(50, 50, 50));
@@ -495,34 +413,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
             }
         });
         MnCetakLab.add(MnCetakHasilLab3);
-
-        MnCetakHasilLab3ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab3ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab3ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab3ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab3ESign.setText("Model 4 PDF E-Sign");
-        MnCetakHasilLab3ESign.setName("MnCetakHasilLab3ESign"); // NOI18N
-        MnCetakHasilLab3ESign.setPreferredSize(new java.awt.Dimension(140, 26));
-        MnCetakHasilLab3ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab3ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab3ESign);
-
-        MnCetakHasilLab3Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab3Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab3Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab3Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab3Sertisign.setText("Model 4 PDF Sertisign");
-        MnCetakHasilLab3Sertisign.setName("MnCetakHasilLab3Sertisign"); // NOI18N
-        MnCetakHasilLab3Sertisign.setPreferredSize(new java.awt.Dimension(160, 26));
-        MnCetakHasilLab3Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab3SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab3Sertisign);
 
         MnCetakHasilLab4.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab4.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -538,34 +428,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         });
         MnCetakLab.add(MnCetakHasilLab4);
 
-        MnCetakHasilLab4ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab4ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab4ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab4ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab4ESign.setText("Model 5 PDF E-Sign");
-        MnCetakHasilLab4ESign.setName("MnCetakHasilLab4ESign"); // NOI18N
-        MnCetakHasilLab4ESign.setPreferredSize(new java.awt.Dimension(140, 26));
-        MnCetakHasilLab4ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab4ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab4ESign);
-
-        MnCetakHasilLab4Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab4Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab4Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab4Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab4Sertisign.setText("Model 5 PDF Sertisign");
-        MnCetakHasilLab4Sertisign.setName("MnCetakHasilLab4Sertisign"); // NOI18N
-        MnCetakHasilLab4Sertisign.setPreferredSize(new java.awt.Dimension(160, 26));
-        MnCetakHasilLab4Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab4SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab4Sertisign);
-
         MnCetakHasilLab5.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab5.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         MnCetakHasilLab5.setForeground(new java.awt.Color(50, 50, 50));
@@ -579,34 +441,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
             }
         });
         MnCetakLab.add(MnCetakHasilLab5);
-
-        MnCetakHasilLab5ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab5ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab5ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab5ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab5ESign.setText("Model 6 PDF E-Sign");
-        MnCetakHasilLab5ESign.setName("MnCetakHasilLab5ESign"); // NOI18N
-        MnCetakHasilLab5ESign.setPreferredSize(new java.awt.Dimension(140, 26));
-        MnCetakHasilLab5ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab5ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab5ESign);
-
-        MnCetakHasilLab5Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab5Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab5Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab5Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab5Sertisign.setText("Model 6 PDF Sertisign");
-        MnCetakHasilLab5Sertisign.setName("MnCetakHasilLab5Sertisign"); // NOI18N
-        MnCetakHasilLab5Sertisign.setPreferredSize(new java.awt.Dimension(160, 26));
-        MnCetakHasilLab5Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab5SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab5Sertisign);
 
         MnCetakHasilLab6.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab6.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -622,34 +456,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         });
         MnCetakLab.add(MnCetakHasilLab6);
 
-        MnCetakHasilLab6ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab6ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab6ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab6ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab6ESign.setText("Model 7 PDF E-Sign");
-        MnCetakHasilLab6ESign.setName("MnCetakHasilLab6ESign"); // NOI18N
-        MnCetakHasilLab6ESign.setPreferredSize(new java.awt.Dimension(140, 26));
-        MnCetakHasilLab6ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab6ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab6ESign);
-
-        MnCetakHasilLab6Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab6Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab6Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab6Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab6Sertisign.setText("Model 7 PDF Sertisign");
-        MnCetakHasilLab6Sertisign.setName("MnCetakHasilLab6Sertisign"); // NOI18N
-        MnCetakHasilLab6Sertisign.setPreferredSize(new java.awt.Dimension(160, 26));
-        MnCetakHasilLab6Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab6SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab6Sertisign);
-
         MnCetakHasilLab7.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab7.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         MnCetakHasilLab7.setForeground(new java.awt.Color(50, 50, 50));
@@ -663,34 +469,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
             }
         });
         MnCetakLab.add(MnCetakHasilLab7);
-
-        MnCetakHasilLab7ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab7ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab7ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab7ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab7ESign.setText("Model 8 PDF E-Sign");
-        MnCetakHasilLab7ESign.setName("MnCetakHasilLab7ESign"); // NOI18N
-        MnCetakHasilLab7ESign.setPreferredSize(new java.awt.Dimension(140, 26));
-        MnCetakHasilLab7ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab7ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab7ESign);
-
-        MnCetakHasilLab7Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab7Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab7Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab7Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab7Sertisign.setText("Model 8 PDF Sertisign");
-        MnCetakHasilLab7Sertisign.setName("MnCetakHasilLab7Sertisign"); // NOI18N
-        MnCetakHasilLab7Sertisign.setPreferredSize(new java.awt.Dimension(160, 26));
-        MnCetakHasilLab7Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab7SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab7Sertisign);
 
         MnCetakHasilLab8.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab8.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -706,34 +484,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         });
         MnCetakLab.add(MnCetakHasilLab8);
 
-        MnCetakHasilLab8ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab8ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab8ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab8ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab8ESign.setText("Model 9 PDF E-Sign");
-        MnCetakHasilLab8ESign.setName("MnCetakHasilLab8ESign"); // NOI18N
-        MnCetakHasilLab8ESign.setPreferredSize(new java.awt.Dimension(140, 26));
-        MnCetakHasilLab8ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab8ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab8ESign);
-
-        MnCetakHasilLab8Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab8Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab8Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab8Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab8Sertisign.setText("Model 9 PDF Sertisign");
-        MnCetakHasilLab8Sertisign.setName("MnCetakHasilLab8Sertisign"); // NOI18N
-        MnCetakHasilLab8Sertisign.setPreferredSize(new java.awt.Dimension(160, 26));
-        MnCetakHasilLab8Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab8SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab8Sertisign);
-
         MnCetakHasilLab9.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab9.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         MnCetakHasilLab9.setForeground(new java.awt.Color(50, 50, 50));
@@ -748,34 +498,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         });
         MnCetakLab.add(MnCetakHasilLab9);
 
-        MnCetakHasilLab9ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab9ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab9ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab9ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab9ESign.setText("Model 10 PDF E-Sign");
-        MnCetakHasilLab9ESign.setName("MnCetakHasilLab9ESign"); // NOI18N
-        MnCetakHasilLab9ESign.setPreferredSize(new java.awt.Dimension(145, 26));
-        MnCetakHasilLab9ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab9ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab9ESign);
-
-        MnCetakHasilLab9Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab9Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab9Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab9Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab9Sertisign.setText("Model 10 PDF Sertisign");
-        MnCetakHasilLab9Sertisign.setName("MnCetakHasilLab9Sertisign"); // NOI18N
-        MnCetakHasilLab9Sertisign.setPreferredSize(new java.awt.Dimension(165, 26));
-        MnCetakHasilLab9Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab9SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab9Sertisign);
-
         MnCetakHasilLab10.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab10.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         MnCetakHasilLab10.setForeground(new java.awt.Color(50, 50, 50));
@@ -789,34 +511,6 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
             }
         });
         MnCetakLab.add(MnCetakHasilLab10);
-
-        MnCetakHasilLab10ESign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab10ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab10ESign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab10ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab10ESign.setText("Model 11 PDF E-Sign");
-        MnCetakHasilLab10ESign.setName("MnCetakHasilLab10ESign"); // NOI18N
-        MnCetakHasilLab10ESign.setPreferredSize(new java.awt.Dimension(145, 26));
-        MnCetakHasilLab10ESign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab10ESignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab10ESign);
-
-        MnCetakHasilLab10Sertisign.setBackground(new java.awt.Color(255, 255, 254));
-        MnCetakHasilLab10Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        MnCetakHasilLab10Sertisign.setForeground(new java.awt.Color(50, 50, 50));
-        MnCetakHasilLab10Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnCetakHasilLab10Sertisign.setText("Model 11 PDF Sertisign");
-        MnCetakHasilLab10Sertisign.setName("MnCetakHasilLab10Sertisign"); // NOI18N
-        MnCetakHasilLab10Sertisign.setPreferredSize(new java.awt.Dimension(165, 26));
-        MnCetakHasilLab10Sertisign.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                MnCetakHasilLab10SertisignActionPerformed(evt);
-            }
-        });
-        MnCetakLab.add(MnCetakHasilLab10Sertisign);
 
         MnCetakHasilLab22.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakHasilLab22.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -1013,6 +707,338 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         MnPDFLab.add(MnCetakHasilLab23);
 
         jPopupMenu1.add(MnPDFLab);
+
+        MnPDFLabESign.setBackground(new java.awt.Color(250, 255, 245));
+        MnPDFLabESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnPDFLabESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnPDFLabESign.setText("PDF Hasil Lab E-Sign");
+        MnPDFLabESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnPDFLabESign.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnPDFLabESign.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnPDFLabESign.setName("MnPDFLabESign"); // NOI18N
+        MnPDFLabESign.setPreferredSize(new java.awt.Dimension(190, 26));
+
+        MnCetakHasilLabESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLabESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLabESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLabESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLabESign.setText("Model 1");
+        MnCetakHasilLabESign.setName("MnCetakHasilLabESign"); // NOI18N
+        MnCetakHasilLabESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLabESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLabESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLabESign);
+
+        MnCetakHasilLab1ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab1ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab1ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab1ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab1ESign.setText("Model 2");
+        MnCetakHasilLab1ESign.setName("MnCetakHasilLab1ESign"); // NOI18N
+        MnCetakHasilLab1ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab1ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab1ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab1ESign);
+
+        MnCetakHasilLab2ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab2ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab2ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab2ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab2ESign.setText("Model 3");
+        MnCetakHasilLab2ESign.setName("MnCetakHasilLab2ESign"); // NOI18N
+        MnCetakHasilLab2ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab2ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab2ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab2ESign);
+
+        MnCetakHasilLab3ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab3ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab3ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab3ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab3ESign.setText("Model 4");
+        MnCetakHasilLab3ESign.setName("MnCetakHasilLab3ESign"); // NOI18N
+        MnCetakHasilLab3ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab3ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab3ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab3ESign);
+
+        MnCetakHasilLab4ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab4ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab4ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab4ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab4ESign.setText("Model 5");
+        MnCetakHasilLab4ESign.setName("MnCetakHasilLab4ESign"); // NOI18N
+        MnCetakHasilLab4ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab4ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab4ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab4ESign);
+
+        MnCetakHasilLab5ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab5ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab5ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab5ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab5ESign.setText("Model 6");
+        MnCetakHasilLab5ESign.setName("MnCetakHasilLab5ESign"); // NOI18N
+        MnCetakHasilLab5ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab5ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab5ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab5ESign);
+
+        MnCetakHasilLab6ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab6ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab6ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab6ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab6ESign.setText("Model 7");
+        MnCetakHasilLab6ESign.setName("MnCetakHasilLab6ESign"); // NOI18N
+        MnCetakHasilLab6ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab6ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab6ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab6ESign);
+
+        MnCetakHasilLab7ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab7ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab7ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab7ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab7ESign.setText("Model 8");
+        MnCetakHasilLab7ESign.setName("MnCetakHasilLab7ESign"); // NOI18N
+        MnCetakHasilLab7ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab7ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab7ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab7ESign);
+
+        MnCetakHasilLab8ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab8ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab8ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab8ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab8ESign.setText("Model 9");
+        MnCetakHasilLab8ESign.setName("MnCetakHasilLab8ESign"); // NOI18N
+        MnCetakHasilLab8ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab8ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab8ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab8ESign);
+
+        MnCetakHasilLab9ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab9ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab9ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab9ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab9ESign.setText("Model 10");
+        MnCetakHasilLab9ESign.setName("MnCetakHasilLab9ESign"); // NOI18N
+        MnCetakHasilLab9ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab9ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab9ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab9ESign);
+
+        MnCetakHasilLab10ESign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab10ESign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab10ESign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab10ESign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab10ESign.setText("Model 11");
+        MnCetakHasilLab10ESign.setName("MnCetakHasilLab10ESign"); // NOI18N
+        MnCetakHasilLab10ESign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab10ESign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab10ESignActionPerformed(evt);
+            }
+        });
+        MnPDFLabESign.add(MnCetakHasilLab10ESign);
+
+        jPopupMenu1.add(MnPDFLabESign);
+
+        MnPDFLabSertisign.setBackground(new java.awt.Color(250, 255, 245));
+        MnPDFLabSertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnPDFLabSertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnPDFLabSertisign.setText("PDF Hasil Lab Sertisign");
+        MnPDFLabSertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnPDFLabSertisign.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnPDFLabSertisign.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnPDFLabSertisign.setName("MnPDFLabSertisign"); // NOI18N
+        MnPDFLabSertisign.setPreferredSize(new java.awt.Dimension(190, 26));
+
+        MnCetakHasilLabSertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLabSertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLabSertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLabSertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLabSertisign.setText("Model 1");
+        MnCetakHasilLabSertisign.setName("MnCetakHasilLabSertisign"); // NOI18N
+        MnCetakHasilLabSertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLabSertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLabSertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLabSertisign);
+
+        MnCetakHasilLab1Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab1Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab1Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab1Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab1Sertisign.setText("Model 2");
+        MnCetakHasilLab1Sertisign.setName("MnCetakHasilLab1Sertisign"); // NOI18N
+        MnCetakHasilLab1Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab1Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab1SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab1Sertisign);
+
+        MnCetakHasilLab2Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab2Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab2Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab2Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab2Sertisign.setText("Model 3");
+        MnCetakHasilLab2Sertisign.setName("MnCetakHasilLab2Sertisign"); // NOI18N
+        MnCetakHasilLab2Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab2Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab2SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab2Sertisign);
+
+        MnCetakHasilLab3Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab3Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab3Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab3Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab3Sertisign.setText("Model 4");
+        MnCetakHasilLab3Sertisign.setName("MnCetakHasilLab3Sertisign"); // NOI18N
+        MnCetakHasilLab3Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab3Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab3SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab3Sertisign);
+
+        MnCetakHasilLab4Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab4Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab4Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab4Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab4Sertisign.setText("Model 5");
+        MnCetakHasilLab4Sertisign.setName("MnCetakHasilLab4Sertisign"); // NOI18N
+        MnCetakHasilLab4Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab4Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab4SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab4Sertisign);
+
+        MnCetakHasilLab5Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab5Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab5Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab5Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab5Sertisign.setText("Model 6");
+        MnCetakHasilLab5Sertisign.setName("MnCetakHasilLab5Sertisign"); // NOI18N
+        MnCetakHasilLab5Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab5Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab5SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab5Sertisign);
+
+        MnCetakHasilLab6Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab6Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab6Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab6Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab6Sertisign.setText("Model 7");
+        MnCetakHasilLab6Sertisign.setName("MnCetakHasilLab6Sertisign"); // NOI18N
+        MnCetakHasilLab6Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab6Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab6SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab6Sertisign);
+
+        MnCetakHasilLab7Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab7Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab7Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab7Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab7Sertisign.setText("Model 8");
+        MnCetakHasilLab7Sertisign.setName("MnCetakHasilLab7Sertisign"); // NOI18N
+        MnCetakHasilLab7Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab7Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab7SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab7Sertisign);
+
+        MnCetakHasilLab8Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab8Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab8Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab8Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab8Sertisign.setText("Model 9");
+        MnCetakHasilLab8Sertisign.setName("MnCetakHasilLab8Sertisign"); // NOI18N
+        MnCetakHasilLab8Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab8Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab8SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab8Sertisign);
+
+        MnCetakHasilLab9Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab9Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab9Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab9Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab9Sertisign.setText("Model 10");
+        MnCetakHasilLab9Sertisign.setName("MnCetakHasilLab9Sertisign"); // NOI18N
+        MnCetakHasilLab9Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab9Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab9SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab9Sertisign);
+
+        MnCetakHasilLab10Sertisign.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab10Sertisign.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab10Sertisign.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab10Sertisign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab10Sertisign.setText("Model 11");
+        MnCetakHasilLab10Sertisign.setName("MnCetakHasilLab10Sertisign"); // NOI18N
+        MnCetakHasilLab10Sertisign.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab10Sertisign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab10SertisignActionPerformed(evt);
+            }
+        });
+        MnPDFLabSertisign.add(MnCetakHasilLab10Sertisign);
+
+        jPopupMenu1.add(MnPDFLabSertisign);
 
         MnCetakNota.setBackground(new java.awt.Color(255, 255, 254));
         MnCetakNota.setForeground(new java.awt.Color(50, 50, 50));
@@ -2044,32 +2070,32 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             case "Laporan 1 (HTML)":
                                 htmlContent = new StringBuilder();
                                 htmlContent.append("<tr class='isi2'>").
-                                        append("<td valign='top' colspan='7' align='center'>").
-                                            append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
-                                            append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
-                                            append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
-                                            append("<font size='2' face='Tahoma'>DATA PEMERIKSAAN LABORATORIUM<br><br></font>").
-                                        append("</td>").
-                                    append("</tr>").
-                                    append("<tr class='isi'>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam Periksa</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
-                                    append("</tr>");
+                                                append("<td valign='top' colspan='7' align='center'>").
+                                                    append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                                    append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                                    append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                                    append("<font size='2' face='Tahoma'>DATA PEMERIKSAAN LABORATORIUM<br><br></font>").
+                                                append("</td>").
+                                            append("</tr>").
+                                            append("<tr class='isi'>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam Periksa</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
+                                            append("</tr>");
                                 for(i=0;i<tabMode.getRowCount();i++){
                                     htmlContent.append("<tr class='isi'>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,0).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,1).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,2).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,3).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,4).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,5).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,6).toString()).append("</td>").
-                                        append("</tr>");
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,0).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,1).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,2).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,3).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,4).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,5).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,6).toString()).append("</td>").
+                                                append("</tr>");
                                 }
                                 LoadHTMLCetak.setText(
                                     "<html>"+
@@ -2092,32 +2118,32 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             case "Laporan 2 (WPS)":
                                 htmlContent = new StringBuilder();
                                 htmlContent.append("<tr class='isi2'>").
-                                        append("<td valign='top' colspan='7' align='center'>").
-                                            append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
-                                            append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
-                                            append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
-                                            append("<font size='2' face='Tahoma'>DATA PEMERIKSAAN LABORATORIUM<br><br></font>").
-                                        append("</td>").
-                                    append("</tr>").
-                                    append("<tr class='isi'>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam Periksa</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
-                                    append("</tr>");
+                                                append("<td valign='top' colspan='7' align='center'>").
+                                                    append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                                    append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                                    append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                                    append("<font size='2' face='Tahoma'>DATA PEMERIKSAAN LABORATORIUM<br><br></font>").
+                                                append("</td>").
+                                            append("</tr>").
+                                            append("<tr class='isi'>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam Periksa</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
+                                            append("</tr>");
                                 for(i=0;i<tabMode.getRowCount();i++){
                                     htmlContent.append("<tr class='isi'>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,0).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,1).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,2).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,3).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,4).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,5).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,6).toString()).append("</td>").
-                                        append("</tr>");
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,0).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,1).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,2).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,3).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,4).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,5).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,6).toString()).append("</td>").
+                                                append("</tr>");
                                 }
                                 LoadHTMLCetak.setText(
                                     "<html>"+
@@ -2140,32 +2166,32 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             case "Laporan 3 (Excel)":
                                 htmlContent = new StringBuilder();
                                 htmlContent.append("<tr class='isi2'>").
-                                        append("<td valign='top' colspan='7' align='center'>").
-                                            append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
-                                            append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
-                                            append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
-                                            append("<font size='2' face='Tahoma'>DATA PEMERIKSAAN LABORATORIUM<br><br></font>").
-                                        append("</td>").
-                                    append("</tr>").
-                                    append("<tr class='isi'>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam Periksa</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
-                                    append("</tr>");
+                                                append("<td valign='top' colspan='7' align='center'>").
+                                                    append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                                    append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                                    append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                                    append("<font size='2' face='Tahoma'>DATA PEMERIKSAAN LABORATORIUM<br><br></font>").
+                                                append("</td>").
+                                            append("</tr>").
+                                            append("<tr class='isi'>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam Periksa</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
+                                            append("</tr>");
                                 for(i=0;i<tabMode.getRowCount();i++){
                                     htmlContent.append("<tr class='isi'>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,0).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,1).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,2).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,3).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,4).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,5).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter.getValueAt(i,6).toString()).append("</td>").
-                                        append("</tr>");
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,0).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,1).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,2).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,3).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,4).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,5).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter.getValueAt(i,6).toString()).append("</td>").
+                                                append("</tr>");
                                 }
                                 LoadHTMLCetak.setText(
                                     "<html>"+
@@ -2281,48 +2307,48 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             case "Laporan 1 (HTML)":
                                 htmlContent = new StringBuilder();
                                 htmlContent.append("<tr class='isi2'>").
-                                        append("<td valign='top' colspan='15' align='center'>").
-                                            append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
-                                            append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
-                                            append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
-                                            append("<font size='2' face='Tahoma'>DATA ITEM PEMERIKSAAN LABORATORIUM<br><br></font>").
-                                        append("</td>").
-                                    append("</tr>").
-                                    append("<tr class='isi'>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pemeriksaan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Item Pemeriksaan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Hasil</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Satuan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nilai Rujukan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Keterangan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Ruang</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Metode</b></td>").
-                                    append("</tr>");
+                                                append("<td valign='top' colspan='15' align='center'>").
+                                                    append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                                    append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                                    append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                                    append("<font size='2' face='Tahoma'>DATA ITEM PEMERIKSAAN LABORATORIUM<br><br></font>").
+                                                append("</td>").
+                                            append("</tr>").
+                                            append("<tr class='isi'>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pemeriksaan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Item Pemeriksaan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Hasil</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Satuan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nilai Rujukan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Keterangan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Ruang</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Metode</b></td>").
+                                            append("</tr>");
                                 for(i=0;i<tabMode2.getRowCount();i++){
                                     htmlContent.append("<tr class='isi'>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,0).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,1).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,2).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,3).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,4).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,5).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,6).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,7).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,8).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,9).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,10).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,11).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,12).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,13).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,14).toString()).append("</td>").
-                                        append("</tr>");
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,0).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,1).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,2).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,3).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,4).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,5).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,6).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,7).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,8).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,9).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,10).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,11).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,12).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,13).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,14).toString()).append("</td>").
+                                                append("</tr>");
                                 }
                                 LoadHTMLCetak.setText(
                                     "<html>"+
@@ -2345,48 +2371,48 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             case "Laporan 2 (WPS)":
                                 htmlContent = new StringBuilder();
                                 htmlContent.append("<tr class='isi2'>").
-                                        append("<td valign='top' colspan='15' align='center'>").
-                                            append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
-                                            append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
-                                            append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
-                                            append("<font size='2' face='Tahoma'>DATA ITEM PEMERIKSAAN LABORATORIUM<br><br></font>").
-                                        append("</td>").
-                                    append("</tr>").
-                                    append("<tr class='isi'>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pemeriksaan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Item Pemeriksaan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Hasil</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Satuan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nilai Rujukan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Keterangan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Ruang</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Metode</b></td>").
-                                    append("</tr>");
+                                                append("<td valign='top' colspan='15' align='center'>").
+                                                    append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                                    append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                                    append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                                    append("<font size='2' face='Tahoma'>DATA ITEM PEMERIKSAAN LABORATORIUM<br><br></font>").
+                                                append("</td>").
+                                            append("</tr>").
+                                            append("<tr class='isi'>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pemeriksaan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Item Pemeriksaan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Hasil</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Satuan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nilai Rujukan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Keterangan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Ruang</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Metode</b></td>").
+                                            append("</tr>");
                                 for(i=0;i<tabMode2.getRowCount();i++){
                                     htmlContent.append("<tr class='isi'>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,0).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,1).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,2).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,3).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,4).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,5).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,6).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,7).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,8).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,9).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,10).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,11).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,12).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,13).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,14).toString()).append("</td>").
-                                        append("</tr>");
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,0).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,1).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,2).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,3).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,4).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,5).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,6).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,7).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,8).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,9).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,10).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,11).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,12).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,13).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,14).toString()).append("</td>").
+                                                append("</tr>");
                                 }
                                 LoadHTMLCetak.setText(
                                     "<html>"+
@@ -2409,48 +2435,48 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             case "Laporan 3 (Excel)":
                                 htmlContent = new StringBuilder();
                                 htmlContent.append("<tr class='isi2'>").
-                                        append("<td valign='top' colspan='15' align='center'>").
-                                            append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
-                                            append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
-                                            append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
-                                            append("<font size='2' face='Tahoma'>DATA ITEM PEMERIKSAAN LABORATORIUM<br><br></font>").
-                                        append("</td>").
-                                    append("</tr>").
-                                    append("<tr class='isi'>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pemeriksaan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Item Pemeriksaan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Hasil</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Satuan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nilai Rujukan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Keterangan</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Ruang</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Metode</b></td>").
-                                    append("</tr>");
+                                                append("<td valign='top' colspan='15' align='center'>").
+                                                    append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                                    append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                                    append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                                    append("<font size='2' face='Tahoma'>DATA ITEM PEMERIKSAAN LABORATORIUM<br><br></font>").
+                                                append("</td>").
+                                            append("</tr>").
+                                            append("<tr class='isi'>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Periksa</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pemeriksaan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Item Pemeriksaan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Hasil</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Satuan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nilai Rujukan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Keterangan</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Ruang</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Perujuk</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Penanggung Jawab</b></td>").
+                                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Metode</b></td>").
+                                            append("</tr>");
                                 for(i=0;i<tabMode2.getRowCount();i++){
                                     htmlContent.append("<tr class='isi'>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,0).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,1).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,2).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,3).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,4).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,5).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,6).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,7).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,8).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,9).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,10).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,11).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,12).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,13).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbDokter2.getValueAt(i,14).toString()).append("</td>").
-                                        append("</tr>");
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,0).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,1).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,2).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,3).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,4).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,5).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,6).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,7).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,8).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,9).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,10).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,11).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,12).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,13).toString()).append("</td>").
+                                                    append("<td valign='top'>").append(tbDokter2.getValueAt(i,14).toString()).append("</td>").
+                                                append("</tr>");
                                 }
                                 LoadHTMLCetak.setText(
                                     "<html>"+
@@ -12385,6 +12411,8 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     private widget.MenuItem MnCetakNota;
     private widget.MenuItem MnCetakSuratCovid;
     private widget.Menu MnPDFLab;
+    private widget.Menu MnPDFLabESign;
+    private widget.Menu MnPDFLabSertisign;
     private widget.MenuItem MnSaranKesan;
     private widget.MenuItem MnUbah;
     private widget.MenuItem MnUbah1;
@@ -12734,13 +12762,13 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         try {
             htmlContent = new StringBuilder();
             htmlContent.append("<tr class='head'>").
-                    append("<td valign='top' bgcolor='#FFFAF8' align='center' width='1%'>No.</td>").
-                    append("<td valign='top' bgcolor='#FFFAF8' align='center' width='4%'>No.RM</td>").
-                    append("<td valign='top' bgcolor='#FFFAF8' align='center' width='12%'>Nama Pasien</td>").
-                    append("<td valign='top' bgcolor='#FFFAF8' align='center' width='2%'>Umur</td>").
-                    append("<td valign='top' bgcolor='#FFFAF8' align='center' width='1%'>J.K.</td>").
-                    append("<td valign='top' bgcolor='#FFFAF8' align='center' width='80%'>Kunjungan</td>").
-                append("</tr>"); 
+                            append("<td valign='top' bgcolor='#FFFAF8' align='center' width='1%'>No.</td>").
+                            append("<td valign='top' bgcolor='#FFFAF8' align='center' width='4%'>No.RM</td>").
+                            append("<td valign='top' bgcolor='#FFFAF8' align='center' width='12%'>Nama Pasien</td>").
+                            append("<td valign='top' bgcolor='#FFFAF8' align='center' width='2%'>Umur</td>").
+                            append("<td valign='top' bgcolor='#FFFAF8' align='center' width='1%'>J.K.</td>").
+                            append("<td valign='top' bgcolor='#FFFAF8' align='center' width='80%'>Kunjungan</td>").
+                        append("</tr>");
             if(NoRawat.getText().equals("")&&kdmem.getText().equals("")&&kdptg.getText().equals("")&&TCari.getText().equals("")){
                 ps=koneksi.prepareStatement(
                     "select pasien.no_rkm_medis,pasien.nm_pasien,reg_periksa.umurdaftar,reg_periksa.sttsumur,penjab.png_jawab,"+
@@ -12811,18 +12839,18 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                 jmlsubpemeriksaan=0;
                 while(rs.next()){
                     htmlContent.append("<tr class='isi'>").
-                            append("<td valign='top' align='center'>").append(i).append("</td>").
-                            append("<td valign='top' align='center'>").append(rs.getString("no_rkm_medis")).append("</td>").
-                            append("<td valign='top'>").append(rs.getString("nm_pasien")).append(" (").append(rs.getString("png_jawab")).append(")").append("</td>").
-                            append("<td valign='top'>").append(rs.getString("umurdaftar")).append(" ").append(rs.getString("sttsumur")).append("</td>").
-                            append("<td valign='top'>").append(rs.getString("jk")).append("</td>").
-                            append("<td valign='top'>").
-                                append("<table width='100%' border='0' align='center' cellpadding='2px' cellspacing='0' class='tbl_form'>").
-                                    append("<tr class='isi'>").
-                                        append("<td valign='top' bgcolor='#fdfff9' align='center' width='8%'>No.Rawat</td>").
-                                        append("<td valign='top' bgcolor='#fdfff9' align='center' width='8%'>Tanggal</td>").
-                                        append("<td valign='top' bgcolor='#fdfff9' align='center' width='84%'>Pemeriksaan</td>").
-                                    append("</tr>");
+                                    append("<td valign='top' align='center'>").append(i).append("</td>").
+                                    append("<td valign='top' align='center'>").append(rs.getString("no_rkm_medis")).append("</td>").
+                                    append("<td valign='top'>").append(rs.getString("nm_pasien")).append(" (").append(rs.getString("png_jawab")).append(")").append("</td>").
+                                    append("<td valign='top'>").append(rs.getString("umurdaftar")).append(" ").append(rs.getString("sttsumur")).append("</td>").
+                                    append("<td valign='top'>").append(rs.getString("jk")).append("</td>").
+                                    append("<td valign='top'>").
+                                        append("<table width='100%' border='0' align='center' cellpadding='2px' cellspacing='0' class='tbl_form'>").
+                                            append("<tr class='isi'>").
+                                                append("<td valign='top' bgcolor='#fdfff9' align='center' width='8%'>No.Rawat</td>").
+                                                append("<td valign='top' bgcolor='#fdfff9' align='center' width='8%'>Tanggal</td>").
+                                                append("<td valign='top' bgcolor='#fdfff9' align='center' width='84%'>Pemeriksaan</td>").
+                                            append("</tr>");
                     
                     ps2=koneksi.prepareStatement(
                         "select periksa_lab.no_rawat,periksa_lab.tgl_periksa,periksa_lab.jam,dokter.nm_dokter from "+
@@ -12852,16 +12880,16 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                         rs2=ps2.executeQuery();
                         while(rs2.next()){
                             htmlContent.append("<tr class='isi'>").
-                                    append("<td valign='top' align='center'>").append(rs2.getString("no_rawat")).append("</td>").
-                                    append("<td valign='top'>").append(rs2.getString("tgl_periksa")).append(" ").append(rs2.getString("jam")).append("</td>").
-                                    append("<td valign='top'>").
-                                        append("<table width='100%' border='0' align='center' cellpadding='2px' cellspacing='0' class='tbl_form'>").
-                                            append("<tr class='isi'>").
-                                                append("<td valign='top' bgcolor='#fdfff9' align='center' width='16%'>P.J.Lab</td>").
-                                                append("<td valign='top' bgcolor='#fdfff9' align='center' width='16%'>Perujuk</td>").
-                                                append("<td valign='top' bgcolor='#fdfff9' align='center' width='16%'>Petugas Lab</td>").
-                                                append("<td valign='top' bgcolor='#fdfff9' align='center' width='62%'>Detail Pemeriksaan</td>").
-                                            append("</tr>");
+                                            append("<td valign='top' align='center'>").append(rs2.getString("no_rawat")).append("</td>").
+                                            append("<td valign='top'>").append(rs2.getString("tgl_periksa")).append(" ").append(rs2.getString("jam")).append("</td>").
+                                            append("<td valign='top'>").
+                                                append("<table width='100%' border='0' align='center' cellpadding='2px' cellspacing='0' class='tbl_form'>").
+                                                    append("<tr class='isi'>").
+                                                        append("<td valign='top' bgcolor='#fdfff9' align='center' width='16%'>P.J.Lab</td>").
+                                                        append("<td valign='top' bgcolor='#fdfff9' align='center' width='16%'>Perujuk</td>").
+                                                        append("<td valign='top' bgcolor='#fdfff9' align='center' width='16%'>Petugas Lab</td>").
+                                                        append("<td valign='top' bgcolor='#fdfff9' align='center' width='62%'>Detail Pemeriksaan</td>").
+                                                    append("</tr>");
                             
                             ps3=koneksi.prepareStatement(
                                 "select periksa_lab.kd_dokter,dokter.nm_dokter,petugas.nama as nm_petugas,jns_perawatan_lab.nm_perawatan,periksa_lab.kd_jenis_prw from "+
@@ -12894,14 +12922,14 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                 rs3=ps3.executeQuery();
                                 while(rs3.next()){
                                     htmlContent.append("<tr class='isi'>").
-                                            append("<td valign='top'>").append(Sequel.cariIsi("select dokter.nm_dokter from dokter where dokter.kd_dokter=?",rs3.getString("kd_dokter"))).append("</td>").
-                                            append("<td valign='top'>").append(rs3.getString("nm_dokter")).append("</td>").
-                                            append("<td valign='top'>").append(rs3.getString("nm_petugas")).append("</td>").
-                                            append("<td valign='top'>").
-                                                append("<table width='100%' border='0' align='center' cellpadding='2px' cellspacing='0' class='tbl_form'>").
-                                                    append("<tr class='isi'>").
-                                                        append("<td valign='top' bgcolor='#fdfff9' align='left' colspan='6'>").append(rs3.getString("nm_perawatan")).append("</td>").
-                                                    append("</tr>");
+                                                    append("<td valign='top'>").append(Sequel.cariIsi("select dokter.nm_dokter from dokter where dokter.kd_dokter=?",rs3.getString("kd_dokter"))).append("</td>").
+                                                    append("<td valign='top'>").append(rs3.getString("nm_dokter")).append("</td>").
+                                                    append("<td valign='top'>").append(rs3.getString("nm_petugas")).append("</td>").
+                                                    append("<td valign='top'>").
+                                                        append("<table width='100%' border='0' align='center' cellpadding='2px' cellspacing='0' class='tbl_form'>").
+                                                            append("<tr class='isi'>").
+                                                                append("<td valign='top' bgcolor='#fdfff9' align='left' colspan='6'>").append(rs3.getString("nm_perawatan")).append("</td>").
+                                                            append("</tr>");
                                     ps5=koneksi.prepareStatement(
                                             "select template_laboratorium.Pemeriksaan,template_laboratorium.method, detail_periksa_lab.nilai,"+
                                             "template_laboratorium.satuan,detail_periksa_lab.nilai_rujukan,"+
@@ -12918,24 +12946,24 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                         rs5=ps5.executeQuery();
                                         if(rs5.next()){
                                             htmlContent.append("<tr class='isi'>").
-                                                    append("<td valign='top' bgcolor='#fdfff9' align='center' width='30%'>Pemeriksaan</td>").
-                                                    append("<td valign='top' bgcolor='#fdfff9' align='center' width='15%'>Hasil</td>").
-                                                    append("<td valign='top' bgcolor='#fdfff9' align='center' width='10%'>Satuan</td>").
-                                                    append("<td valign='top' bgcolor='#fdfff9' align='center' width='10%'>Metode</td>").
-                                                    append("<td valign='top' bgcolor='#fdfff9' align='center' width='15%'>Nilai Rujukan</td>").
-                                                    append("<td valign='top' bgcolor='#fdfff9' align='center' width='20%'>Keterangan</td>").
-                                                append("</tr>");
+                                                            append("<td valign='top' bgcolor='#fdfff9' align='center' width='30%'>Pemeriksaan</td>").
+                                                            append("<td valign='top' bgcolor='#fdfff9' align='center' width='15%'>Hasil</td>").
+                                                            append("<td valign='top' bgcolor='#fdfff9' align='center' width='10%'>Satuan</td>").
+                                                            append("<td valign='top' bgcolor='#fdfff9' align='center' width='10%'>Metode</td>").
+                                                            append("<td valign='top' bgcolor='#fdfff9' align='center' width='15%'>Nilai Rujukan</td>").
+                                                            append("<td valign='top' bgcolor='#fdfff9' align='center' width='20%'>Keterangan</td>").
+                                                        append("</tr>");
                                         }
                                         rs5.beforeFirst();
                                         while(rs5.next()){
                                             htmlContent.append("<tr class='isi'>").
-                                                    append("<td valign='top'>").append(rs5.getString("Pemeriksaan")).append("</td>").
-                                                    append("<td valign='top' align='center'>").append(rs5.getString("nilai")).append("</td>").
-                                                    append("<td valign='top' align='center'>").append(rs5.getString("satuan")).append("</td>").
-                                                    append("<td valign='top' align='center'>").append(rs5.getString("method")).append("</td>").
-                                                    append("<td valign='top' align='center'>").append(rs5.getString("nilai_rujukan")).append("</td>").
-                                                    append("<td valign='top'>").append(rs5.getString("keterangan")).append("</td>").
-                                                append("</tr>");
+                                                            append("<td valign='top'>").append(rs5.getString("Pemeriksaan")).append("</td>").
+                                                            append("<td valign='top' align='center'>").append(rs5.getString("nilai")).append("</td>").
+                                                            append("<td valign='top' align='center'>").append(rs5.getString("satuan")).append("</td>").
+                                                            append("<td valign='top' align='center'>").append(rs5.getString("method")).append("</td>").
+                                                            append("<td valign='top' align='center'>").append(rs5.getString("nilai_rujukan")).append("</td>").
+                                                            append("<td valign='top'>").append(rs5.getString("keterangan")).append("</td>").
+                                                        append("</tr>");
                                             jmlsubpemeriksaan++;
                                         }
                                     } catch (Exception e) {

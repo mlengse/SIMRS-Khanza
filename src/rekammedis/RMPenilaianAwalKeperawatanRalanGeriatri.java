@@ -6018,7 +6018,7 @@ public final class RMPenilaianAwalKeperawatanRalanGeriatri extends javax.swing.J
             NyeriHilang.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),58).toString());
             KetNyeri.setText(tbObat.getValueAt(tbObat.getSelectedRow(),59).toString());
             PadaDokter.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),60).toString());
-            KetLapor.setText(tbObat.getValueAt(tbObat.getSelectedRow(),61).toString());
+            KetDokter.setText(tbObat.getValueAt(tbObat.getSelectedRow(),61).toString());
             KemampuanBacaTulis.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),62).toString());
             DibutuhkanPenerjemah.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),63).toString());
             KeteranganPenerjamahLainnya.setText(tbObat.getValueAt(tbObat.getSelectedRow(),64).toString());
@@ -6108,7 +6108,6 @@ public final class RMPenilaianAwalKeperawatanRalanGeriatri extends javax.swing.J
     public void isCek(){
         BtnSimpan.setEnabled(akses.getpenilaian_awal_keperawatan_ralan_geriatri());
         BtnHapus.setEnabled(akses.getpenilaian_awal_keperawatan_ralan_geriatri());
-        BtnEdit.setEnabled(akses.getpenilaian_awal_keperawatan_ralan_geriatri());
         BtnEdit.setEnabled(akses.getpenilaian_awal_keperawatan_ralan_geriatri());
         BtnTambahMasalah.setEnabled(akses.getmaster_masalah_keperawatan_geriatri());  
         BtnTambahRencana.setEnabled(akses.getmaster_rencana_keperawatan_geriatri());  
@@ -6352,7 +6351,7 @@ public final class RMPenilaianAwalKeperawatanRalanGeriatri extends javax.swing.J
         if(tbObat.getSelectedRow()!= -1){
             TNoRM1.setText(tbObat.getValueAt(tbObat.getSelectedRow(),1).toString());
             TPasien1.setText(tbObat.getValueAt(tbObat.getSelectedRow(),2).toString()); 
-            DetailRencana.setText(tbObat.getValueAt(tbObat.getSelectedRow(),62).toString());
+            DetailRencana.setText(tbObat.getValueAt(tbObat.getSelectedRow(),85).toString());
             try {
                 Valid.tabelKosong(tabModeDetailMasalah);
                 ps=koneksi.prepareStatement(

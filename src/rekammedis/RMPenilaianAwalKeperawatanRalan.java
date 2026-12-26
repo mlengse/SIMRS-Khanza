@@ -5144,7 +5144,7 @@ public final class RMPenilaianAwalKeperawatanRalan extends javax.swing.JDialog {
             NyeriHilang.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),58).toString());
             KetNyeri.setText(tbObat.getValueAt(tbObat.getSelectedRow(),59).toString());
             PadaDokter.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),60).toString());
-            KetLapor.setText(tbObat.getValueAt(tbObat.getSelectedRow(),61).toString());
+            KetDokter.setText(tbObat.getValueAt(tbObat.getSelectedRow(),61).toString());
             Rencana.setText(tbObat.getValueAt(tbObat.getSelectedRow(),62).toString());
             Valid.tabelKosong(tabModeMasalah);
             Valid.tabelKosong(tabModeRencana);
@@ -5211,7 +5211,6 @@ public final class RMPenilaianAwalKeperawatanRalan extends javax.swing.JDialog {
     public void isCek(){
         BtnSimpan.setEnabled(akses.getpenilaian_awal_keperawatan_ralan());
         BtnHapus.setEnabled(akses.getpenilaian_awal_keperawatan_ralan());
-        BtnEdit.setEnabled(akses.getpenilaian_awal_keperawatan_ralan());
         BtnEdit.setEnabled(akses.getpenilaian_awal_keperawatan_ralan());
         BtnTambahMasalah.setEnabled(akses.getmaster_masalah_keperawatan());  
         BtnTambahRencana.setEnabled(akses.getmaster_rencana_keperawatan());  
