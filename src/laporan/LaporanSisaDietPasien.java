@@ -6,6 +6,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
@@ -764,6 +765,7 @@ public class LaporanSisaDietPasien extends javax.swing.JDialog {
                         "and waktu='"+WaktuDiet.getText()+"' " +
                         "and kd_kamar='"+Kamar.getText()+"'")==true){
                     tabMode.removeRow(tbDataDiet.getSelectedRow());
+                    LCount.setText(""+tabMode.getRowCount());
                     hitung();
                 }
             }
@@ -1021,7 +1023,7 @@ public class LaporanSisaDietPasien extends javax.swing.JDialog {
                         param.put("nabati",(nabati/i)+"");
                         param.put("sayur",(sayur/i)+"");
                         param.put("buah",(buah/i)+"");
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
                         Valid.MyReportqry("rptSisaDiet.jasper","report","::[ Data Pemberian Diet ]::",
                             "select sisa_diet_pasien.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,concat(sisa_diet_pasien.kd_kamar,', ',bangsal.nm_bangsal) as namakamar,"+
                             "sisa_diet_pasien.tanggal,sisa_diet_pasien.waktu,jam_diet_pasien.jam,sisa_diet_pasien.kd_kamar,sisa_diet_pasien.karbohidrat,"+
@@ -1083,8 +1085,8 @@ public class LaporanSisaDietPasien extends javax.swing.JDialog {
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
-            runBackground(() ->tampil());
             TCari.setText("");
+            runBackground(() ->tampil());
         }else{
             Valid.pindah(evt, BtnCari, TPasien);
         }

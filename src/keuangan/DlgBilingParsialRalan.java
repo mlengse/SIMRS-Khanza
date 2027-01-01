@@ -51,7 +51,7 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     private String[] Nama_Akun_Bayar,Kode_Rek_Bayar,Bayar,PPN_Persen,PPN_Besar;
     private boolean[] pilih; 
     private boolean statushapus=false;
-    private String[] kode,nama,kategori,tanggal,jam,noorder;
+    private String[] kode,nama,kategori,tanggal,jam,noorder,kodejenis;
     private double[] totaltnd,bagianrs,bhp,jmdokter,jmperawat,kso,menejemen,tarif_perujuk;
     private PreparedStatement psakunbayar,pstindakan,psset_tarif,psreg,
             pscaripoli,pscarialamat,psdokterralan,psrekening,psbiling;
@@ -1014,9 +1014,10 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
         } 
         
         try {
-            notaralan=Sequel.cariIsi("select set_nota.cetaknotasimpanralan from set_nota"); 
-            centangdokterralan=Sequel.cariIsi("select set_nota.centangdokterralan from set_nota"); 
-            rinciandokterralan=Sequel.cariIsi("select set_nota.rinciandokterralan from set_nota"); 
+            String[] datasetnota=Sequel.cariIsiArray("select set_nota.cetaknotasimpanralan,set_nota.centangdokterralan,set_nota.rinciandokterralan from set_nota",3);
+            notaralan=datasetnota[0]; 
+            centangdokterralan=datasetnota[1]; 
+            rinciandokterralan=datasetnota[2]; 
         } catch (Exception e) {
             notaralan="No"; 
             centangdokterralan="No";
@@ -2247,7 +2248,7 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
 
         internalFrame4.add(Scroll8, java.awt.BorderLayout.CENTER);
 
-        TabRawat.addTab("Tindakkan Dokter & Petugas", internalFrame4);
+        TabRawat.addTab("Tindakan Dokter & Petugas", internalFrame4);
 
         internalFrame5.setBorder(null);
         internalFrame5.setLayout(new java.awt.BorderLayout(1, 1));
@@ -5094,6 +5095,8 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
                 jam=new String[jml];
                 noorder=null;
                 noorder=new String[jml];
+                kodejenis=null;
+                kodejenis=new String[jml];
 
                 index=0; 
                 for(i=0;i<tbDetailLaborat.getRowCount();i++){
@@ -5112,13 +5115,14 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
                         tanggal[index]=tbDetailLaborat.getValueAt(i,11).toString();
                         jam[index]=tbDetailLaborat.getValueAt(i,12).toString();
                         noorder[index]=tbDetailLaborat.getValueAt(i,13).toString();
+                        kodejenis[index]=tbDetailLaborat.getValueAt(i,14).toString();
                         index++;
                     }
                 }
 
                 Valid.tabelKosong(TabModeDetailLaborat);
                 for(i=0;i<jml;i++){                
-                    TabModeDetailLaborat.addRow(new Object[] {pilih[i],kode[i],nama[i],totaltnd[i],bagianrs[i],bhp[i],tarif_perujuk[i],jmdokter[i],jmperawat[i],kso[i],menejemen[i],tanggal[i],jam[i],noorder[i]});
+                    TabModeDetailLaborat.addRow(new Object[] {pilih[i],kode[i],nama[i],totaltnd[i],bagianrs[i],bhp[i],tarif_perujuk[i],jmdokter[i],jmperawat[i],kso[i],menejemen[i],tanggal[i],jam[i],noorder[i],kodejenis[i]});
                 }
                 
                 for(i=0;i<tbLaborat.getRowCount();i++){ 
@@ -7115,7 +7119,7 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
                             } catch (Exception e) {
                                 System.out.println("Notif : "+e);
                             }
-                            if((Sequel.cariInteger("select count(*) from permintaan_detail_permintaan_lab where noorder=?",tbDetailLaboratBayar.getValueAt(i,13).toString())==0)&&
+                            if((Sequel.cariInteger("select count(*) from permintaan_pemeriksaan_lab where noorder=?",tbDetailLaboratBayar.getValueAt(i,13).toString())==0)&&
                                     (Sequel.cariInteger("select count(*) from permintaan_detail_permintaan_lab where noorder=?",tbDetailLaboratBayar.getValueAt(i,13).toString())==0)){
                                 Sequel.meghapus3("permintaan_lab","noorder",tbDetailLaboratBayar.getValueAt(i,13).toString());
                             }

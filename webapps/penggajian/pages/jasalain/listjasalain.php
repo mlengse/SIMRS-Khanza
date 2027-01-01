@@ -1,5 +1,5 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 
@@ -17,10 +17,10 @@
     <div class="entry">   
 	<form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
         <?php
-            $action  = isset($_GET['action'])?$_GET['action']:NULL;
-            $keyword = trim(isset($_POST['keyword']))?trim($_POST['keyword']):NULL;        
+            $action  = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+            $keyword = isset($_POST['keyword'])?trim($_POST['keyword']):NULL;        
             $keyword = validTeks($keyword);
-            echo "<input type=hidden name=keyword value=$keyword><input type=hidden name=action value=$action>";
+            echo "<input type=hidden name=action value=$action>";
         ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -44,7 +44,7 @@
         $hasil=bukaquery($_sql);
         $jumlah=mysqli_num_rows($hasil);
         $ttljm=0;
-        if(mysqli_num_rows($hasil)!=0) {
+        if($jumlah!=0) {
             echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
                         <td width='9%'><div align='center'>Proses</div></td>
@@ -55,16 +55,17 @@
                     </tr>";
                     while($baris = mysqli_fetch_array($hasil)) {
                         $ttljm=$ttljm+$baris[4];
+                        $iyemlink = encrypt_decrypt(json_encode(array("id"=>$baris[0])),"e");
                         echo "<tr class='isi' title='$baris[1] $baris[2]'>
                                 <td>
                                     <center>
-                                        <a href=?act=InputJasLa&action=TAMBAH&id=$baris[0]>[Detail]</a>
+                                        <a href=?act=InputJasLa&action=TAMBAH&iyem=".$iyemlink.">[Detail]</a>
                                     </center>
                                </td>
-                                <td><a href=?act=InputJasLa&action=TAMBAH&id=$baris[0]>$baris[1]</a></td>
-                                <td><a href=?act=InputJasLa&action=TAMBAH&id=$baris[0]>$baris[2]</a></td>
-                                <td><a href=?act=InputJasLa&action=TAMBAH&id=$baris[0]>$baris[3]</a></td>
-                                <td><a href=?act=InputJasLa&action=TAMBAH&id=$baris[0]>".formatDuit($baris[4])."</a></td>
+                                <td><a href=?act=InputJasLa&action=TAMBAH&iyem=".$iyemlink.">$baris[1]</a></td>
+                                <td><a href=?act=InputJasLa&action=TAMBAH&iyem=".$iyemlink.">$baris[2]</a></td>
+                                <td><a href=?act=InputJasLa&action=TAMBAH&iyem=".$iyemlink.">$baris[3]</a></td>
+                                <td><a href=?act=InputJasLa&action=TAMBAH&iyem=".$iyemlink.">".formatDuit($baris[4])."</a></td>
                              </tr>";
                     }
             echo "</table>";           

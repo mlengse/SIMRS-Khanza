@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -638,23 +639,24 @@ public final class DlgPembayaranRanapPerhari extends javax.swing.JDialog {
                         break;
                     case "Laporan 5 (Jasper)":
 
-                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                        StringBuilder iyemcetak = new StringBuilder();
                         for(int r=0;r<tabMode.getRowCount();r++){
-                                Sequel.menyimpan("temporary","'"+r+"','"+
-                                                tabMode.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                                tabMode.getValueAt(r,1).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,2).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,3).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,4).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,5).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,6).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,7).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,8).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,9).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,10).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,11).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,12).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,13).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Nota Pembayaran");
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(r,2).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(r,3).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(r,4).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(r,5).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(r,6).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp8\":\"").append(Valid.teksJson(tabMode.getValueAt(r,7).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp9\":\"").append(Valid.teksJson(tabMode.getValueAt(r,8).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp10\":\"").append(Valid.teksJson(tabMode.getValueAt(r,9).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp11\":\"").append(Valid.teksJson(tabMode.getValueAt(r,10).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp12\":\"").append(Valid.teksJson(tabMode.getValueAt(r,11).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp13\":\"").append(Valid.teksJson(tabMode.getValueAt(r,12).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp14\":\"").append(Valid.teksJson(tabMode.getValueAt(r,13).toString().replaceAll("'","`"))).append("\"").
+                                            append("},");
                         }
 
                         Map<String, Object> param = new HashMap<>();
@@ -664,8 +666,9 @@ public final class DlgPembayaranRanapPerhari extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                        Valid.MyReportqry("rptRTagihanRanapHarian.jasper","report","::[ Rekap Tagihan Ranap Masuk ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                        param.put("logo",cachelogo.getLogo());
+                        Valid.MyReportjson("rptRTagihanRanapHarian.jasper","report","::[ Rekap Tagihan Ranap Masuk ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){
@@ -936,12 +939,14 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                             "group by kamar_inap.no_rawat order by kamar_inap.tgl_keluar");
                     }else{
                         ps= koneksi.prepareStatement(
-                            "sselect kamar_inap.no_rawat,kamar_inap.tgl_keluar,kamar_inap.stts_pulang from kamar_inap "+
+                            "select kamar_inap.no_rawat,kamar_inap.tgl_keluar,kamar_inap.stts_pulang from kamar_inap "+
                             "inner join reg_periksa on kamar_inap.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
                             "inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "inner join nota_inap on reg_periksa.no_rawat=nota_inap.no_rawat "+
-                            "where kamar_inap.stts_pulang<>'Pindah Kamar' and reg_periksa.no_rawat not in (select piutang_pasien.no_rawat from piutang_pasien where piutang_pasien.no_rawat=reg_periksa.no_rawat) and kamar_inap.tgl_keluar=? and concat(kamar.kd_bangsal,bangsal.nm_bangsal) like ? and concat(reg_periksa.kd_pj,penjab.png_jawab) like ?"+
+                            "inner join kamar on kamar_inap.kd_kamar=kamar.kd_kamar "+
+                            "inner join bangsal on kamar.kd_bangsal=bangsal.kd_bangsal "+
+                            "where kamar_inap.stts_pulang<>'Pindah Kamar' and reg_periksa.no_rawat not in (select piutang_pasien.no_rawat from piutang_pasien where piutang_pasien.no_rawat=reg_periksa.no_rawat) and kamar_inap.tgl_keluar=? and concat(kamar.kd_bangsal,bangsal.nm_bangsal) like ? and concat(reg_periksa.kd_pj,penjab.png_jawab) like ? "+
                             "group by kamar_inap.no_rawat order by kamar_inap.tgl_keluar");
                     }
                         
@@ -1358,10 +1363,10 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                     Valid.SetAngka(ttlTambahan),Valid.SetAngka(ttlKamar+ttlService),Valid.SetAngka(ttlOperasi),Valid.SetAngka(ttlHarian),Valid.SetAngka(all)
             });
             LCount.setText(Valid.SetAngka(all));
-            this.setCursor(Cursor.getDefaultCursor());
         }catch(Exception e){
             System.out.println("Notifikasi : "+e);
         }
+        this.setCursor(Cursor.getDefaultCursor());
     }
 
     private void getData() {

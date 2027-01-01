@@ -1,3 +1,10 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+?>
 <div id="post">
     <div align="center" class="link">
         <a href=?act=ListLampiran&action=LIHAT>| List Lampiran |</a>
@@ -7,10 +14,10 @@
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action     =isset($_GET['action'])?$_GET['action']:NULL;
-                $tnj        =validTeks(isset($_GET['tnj'])?$_GET['tnj']:NULL);
-                $pendidikan =validTeks(isset($_GET['pendidikan'])?$_GET['pendidikan']:NULL);
-                echo "<input type=hidden name=pendidikan  value=$pendidikan><input type=hidden name=action value=$action>";
+                $action     =isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $tnj        =validTeks(isset($iyem['tnj'])?$iyem['tnj']:NULL);
+                $pendidikan =validTeks(isset($iyem['pendidikan'])?$iyem['pendidikan']:NULL);
+                echo "<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -40,14 +47,14 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $tnj                = validangka(trim($_POST['tnj']));
-                    $pendidikan         = validTeks(trim($_POST['pendidikan']));
-                    if (isset($pendidikan)) {
+                    $tnj                = validangka(trim(isset($_POST['tnj'])?$_POST['tnj']:""));
+                    $pendidikan         = validTeks(trim(isset($_POST['pendidikan'])?$_POST['pendidikan']:""));
+                    if ($pendidikan!=="") {
                         switch($action) {
                             case "TAMBAH":
                                 try {
                                     Tambah(" set_jgtambah  ","'$tnj','$pendidikan' "," Set tambah jaga ");
-                                    echo"<meta http-equiv='refresh' content='1;URL=?act=InputSetTambahJaga&action=TAMBAH&pendidikan='$pendidikan'>";
+                                    echo"<meta http-equiv='refresh' content='1;URL=?act=InputSetTambahJaga&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("pendidikan"=>$pendidikan)),"e")."'>";
                                 } catch(mysqli_sql_exception $e) {
                                     if($e->getCode()==1062){
                                         echo "<b style='color:red'>Data sudah ada..!!!</b>";
@@ -66,7 +73,6 @@
             <?php
                 $_sql = "SELECT tnj,pendidikan from set_jgtambah  ORDER BY tnj ASC";
                 $hasil=bukaquery($_sql);
-                $jumlah=mysqli_num_rows($hasil);
                 echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                         <tr class='head'>
                             <td width='10%'><div align='center'>Proses</div></td>
@@ -77,7 +83,7 @@
                   echo "<tr class='isi'>
                             <td>
                                <center>";?>
-                                <a href="?act=InputSetTambahJaga&action=HAPUS&pendidikan=<?php print $baris[1] ?>" >[hapus]</a>
+                                <a href="?act=InputSetTambahJaga&action=HAPUS&iyem=<?php echo encrypt_decrypt(json_encode(array("pendidikan"=>$baris[1])),"e"); ?>" >[hapus]</a>
                         <?php
                         echo "</center>
                             </td>
@@ -92,7 +98,7 @@
         <?php
             if ($action=="HAPUS") {
                 try {
-                    Hapus(" set_jgtambah  "," pendidikan ='".$pendidikan."' ","?act=InputSetTambahJaga&action=TAMBAH&tnj=".$tnj);
+                    Hapus(" set_jgtambah  "," pendidikan ='".$pendidikan."' ","?act=InputSetTambahJaga&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("tnj"=>$tnj)),"e"));
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }

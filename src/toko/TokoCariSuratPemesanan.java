@@ -6,6 +6,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -737,7 +738,6 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        BtnCariActionPerformed(evt);
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             TCari.requestFocus();
@@ -940,22 +940,43 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                         break;
                     case "Laporan 5 (Jasper)":
             
-                        Sequel.queryu("delete from temporary_toko");
+                        StringBuilder iyemcetak = new StringBuilder();
                         int row=tabMode.getRowCount();
                         for(int i=0;i<row;i++){  
-                            Sequel.menyimpan("temporary_toko","'0','"+
-                                            tabMode.getValueAt(i,0).toString()+"','"+
-                                            tabMode.getValueAt(i,1).toString()+"','"+
-                                            tabMode.getValueAt(i,2).toString()+"','"+
-                                            tabMode.getValueAt(i,3).toString()+"','"+
-                                            tabMode.getValueAt(i,4).toString()+"','"+
-                                            tabMode.getValueAt(i,5).toString()+"','"+
-                                            tabMode.getValueAt(i,6).toString()+"','"+
-                                            tabMode.getValueAt(i,7).toString()+"','"+
-                                            tabMode.getValueAt(i,8).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','',''","Transaksi Surat Pemesanan"); 
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString())).append("\",").
+                                            append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString())).append("\",").
+                                            append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString())).append("\",").
+                                            append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString())).append("\",").
+                                            append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(i,4).toString())).append("\",").
+                                            append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(i,5).toString())).append("\",").
+                                            append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(i,6).toString())).append("\",").
+                                            append("\"temp8\":\"").append(Valid.teksJson(tabMode.getValueAt(i,7).toString())).append("\",").
+                                            append("\"temp9\":\"").append(Valid.teksJson(tabMode.getValueAt(i,8).toString())).append("\"").
+                                        append("},");
                         }
-                        Sequel.menyimpan("temporary_toko","'0','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',''","Transaksi Surat Pemesanan"); 
-                        Sequel.menyimpan("temporary_toko","'0','Jml.Total :','','','','','','','','"+LTotal.getText()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','',''","Transaksi Surat Pemesanan"); 
+                        iyemcetak.append("{").
+                                        append("\"temp1\":\"\",").
+                                        append("\"temp2\":\"\",").
+                                        append("\"temp3\":\"\",").
+                                        append("\"temp4\":\"\",").
+                                        append("\"temp5\":\"\",").
+                                        append("\"temp6\":\"\",").
+                                        append("\"temp7\":\"\",").
+                                        append("\"temp8\":\"\",").
+                                        append("\"temp9\":\"\"").
+                                    append("},");
+                        iyemcetak.append("{").
+                                        append("\"temp1\":\"Jml.Total :\",").
+                                        append("\"temp2\":\"\",").
+                                        append("\"temp3\":\"\",").
+                                        append("\"temp4\":\"\",").
+                                        append("\"temp5\":\"\",").
+                                        append("\"temp6\":\"\",").
+                                        append("\"temp7\":\"\",").
+                                        append("\"temp8\":\"\",").
+                                        append("\"temp9\":\"").append(Valid.teksJson(LTotal.getText())).append("\"").
+                                    append("},");
             
             
                         Map<String, Object> param = new HashMap<>();    
@@ -965,8 +986,9 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());   
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-                        Valid.MyReport("rptDataPemesananToko.jasper","report","::[ Data Surat Pemesanan Barang Toko / Minimarket / Koperasi ]::",param);
+                            param.put("logo",cachelogo.getLogo()); 
+                        Valid.MyReportjson("rptDataPemesananToko.jasper","report","::[ Data Surat Pemesanan Barang Toko / Minimarket / Koperasi ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){

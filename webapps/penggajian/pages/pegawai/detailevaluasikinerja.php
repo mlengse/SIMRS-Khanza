@@ -1,4 +1,10 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+
    $_sql         = "SELECT * FROM set_tahun";
    $hasil        = bukaquery($_sql);
    $baris        = mysqli_fetch_row($hasil);
@@ -10,28 +16,31 @@
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action             = isset($_GET['action'])?$_GET['action']:NULL;
-                $id                 = validTeks(isset($_GET['id'])?$_GET['id']:NULL);
+                $action             = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $id                 = validTeks(isset($iyem['id'])?$iyem['id']:NULL);
                 $tahun              = $tahun;
                 $bulan              = $bulan;
-                $kode_evaluasi      = validTeks(isset($_GET['kode_evaluasi'])?$_GET['kode_evaluasi']:NULL);
-                $keterangan         = validTeks(isset($_GET['keterangan'])?$_GET['keterangan']:NULL);
+                $kode_evaluasi      = validTeks(isset($iyem['kode_evaluasi'])?$iyem['kode_evaluasi']:NULL);
+                $keterangan         = validTeks(isset($iyem['keterangan'])?$iyem['keterangan']:NULL);
                 
-                echo "<input type=hidden name=id  value=$id><input type=hidden name=action value=$action>";
+                echo "<input type=hidden name=action value=$action>";
                 
                 $_sql               = "SELECT nik,nama FROM pegawai where id='$id'";
                 $hasil              = bukaquery($_sql);
                 $baris              = mysqli_fetch_row($hasil);
+                if(!$baris){
+                    $baris = array_fill(0,2,"");
+                }
 
                 $_sqlnext         	= "SELECT id FROM pegawai WHERE id>'$id' order by id asc limit 1";
                 $hasilnext        	= bukaquery($_sqlnext);
                 $barisnext        	= mysqli_fetch_row($hasilnext);
-                @$next              = $barisnext[0];
+                $next              = isset($barisnext[0])?$barisnext[0]:0;
 
                 $_sqlprev         	= "SELECT id FROM pegawai WHERE id<'$id' order by id desc limit 1";
                 $hasilprev        	= bukaquery($_sqlprev);
                 $barisprev        	= mysqli_fetch_row($hasilprev);
-                @$prev              = $barisprev[0];
+                $prev              = isset($barisprev[0])?$barisprev[0]:0;
 
                 if(empty($prev)){
                     $prev=$next;
@@ -42,9 +51,9 @@
                 }
 
                 echo "<div align='center' class='link'>
-                      <a href=?act=DetailEvaluasiKinerja&action=TAMBAH&id=$prev><<--</a>
+                      <a href=?act=DetailEvaluasiKinerja&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$prev)),"e")."><<--</a>
                       <a href=?act=ListIndexPegawai>| Index Pegawai |</a>
-                      <a href=?act=DetailEvaluasiKinerja&action=TAMBAH&id=$next>-->></a>
+                      <a href=?act=DetailEvaluasiKinerja&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$next)),"e").">-->></a>
                       </div>";
             ?>
             <table width="100%" align="center">
@@ -92,17 +101,16 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $id                 = validTeks(trim($_POST['id']));
                     $tahun              = $tahun;
                     $bulan              = $bulan;
-                    $kode_evaluasi      = validTeks(trim($_POST['kode_evaluasi']));
-                    $keterangan         = validTeks(trim($_POST['keterangan']));
-                    if ((isset($id))&&(isset($kode_evaluasi))) {
+                    $kode_evaluasi      = validTeks(trim(isset($_POST['kode_evaluasi'])?$_POST['kode_evaluasi']:""));
+                    $keterangan         = validTeks(trim(isset($_POST['keterangan'])?$_POST['keterangan']:""));
+                    if (($id!=="")&&($kode_evaluasi!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {
                                     Tambah(" evaluasi_kinerja_pegawai "," '$id','$kode_evaluasi','$tahun','$bulan','$keterangan' "," Evaluasi Kinerja ");
-                                    echo"<meta http-equiv='refresh' content='1;URL=?act=DetailEvaluasiKinerja&action=TAMBAH&id=$id'>";
+                                    echo"<meta http-equiv='refresh' content='1;URL=?act=DetailEvaluasiKinerja&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$id)),"e")."'>";
                                 } catch(mysqli_sql_exception $e) {
                                     if($e->getCode()==1062){
                                         echo "<b style='color:red'>Data evaluasi kinerja sudah ada..!!!</b>";
@@ -126,10 +134,8 @@
                                 evaluasi_kinerja_pegawai.tahun,evaluasi_kinerja_pegawai.bulan ASC ";
                 $hasil      = bukaquery($_sql);
                 $jumlah     = mysqli_num_rows($hasil);
-                $ttllembur  = 0;
-                $ttlhr      = 0;
 
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='5%' align='center'>Proses</td>
@@ -142,7 +148,7 @@
                       echo "<tr class='isi'>
                                 <td>
                                     <center>"; ?>
-                                    <a href="?act=DetailEvaluasiKinerja&action=HAPUS&id=<?php print $baris["id"] ?>&kode_evaluasi=<?php print $baris["kode_evaluasi"] ?>" >[hapus]</a>
+                                    <a href="?act=DetailEvaluasiKinerja&action=HAPUS&iyem=<?php echo encrypt_decrypt(json_encode(array("id"=>$baris["id"],"kode_evaluasi"=>$baris["kode_evaluasi"])),"e"); ?>" >[hapus]</a>
                             <?php
                             echo "</center>
                                 </td>
@@ -170,7 +176,7 @@
         <?php
             if ($action=="HAPUS") {
                 try {
-                    Hapus(" evaluasi_kinerja_pegawai "," id ='".validTeks($_GET['id'])."' and tahun ='".$tahun."' and bulan ='".$bulan."' and kode_evaluasi ='".validTeks($_GET['kode_evaluasi'])."'","?act=DetailEvaluasiKinerja&action=TAMBAH&id=$id");
+                    Hapus(" evaluasi_kinerja_pegawai "," id ='".validTeks(isset($iyem['id'])?$iyem['id']:"")."' and tahun ='".$tahun."' and bulan ='".$bulan."' and kode_evaluasi ='".validTeks(isset($iyem['kode_evaluasi'])?$iyem['kode_evaluasi']:"")."'","?act=DetailEvaluasiKinerja&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$id)),"e"));
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }

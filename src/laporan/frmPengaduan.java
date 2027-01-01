@@ -12,6 +12,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -126,6 +127,7 @@ public class frmPengaduan extends javax.swing.JFrame {
         tbPengaduan.setDefaultRenderer(Object.class, new WarnaTable());
 
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));
+        BalasanPesan.setDocument(new batasInput((byte)50).getKata(BalasanPesan));
         
         try {
             alarm=koneksiDB.ALARMPENGADUANPASIEN();
@@ -927,7 +929,7 @@ public class frmPengaduan extends javax.swing.JFrame {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                             Valid.MyReportqry("rptPengaduan.jasper","report","::[ Data Pengaduan ]::",
                                     "select pengaduan.id,pengaduan.tanggal as date_time,pasien.nm_pasien as username,pengaduan.pesan as message "+
                                     "from pengaduan inner join pasien on pengaduan.no_rkm_medis=pasien.no_rkm_medis where "+
@@ -1244,8 +1246,9 @@ public class frmPengaduan extends javax.swing.JFrame {
 
                 detik = nol_detik + Integer.toString(nilai_detik);
                 if(detik.equals("05")){
-                    pesanbaru=0;
                     runBackground(() ->tampil());
+                }else if(detik.equals("15")){
+                    pesanbaru=0;
                     for(i=0;i<tbPengaduan.getRowCount();i++){
                         if(tbPengaduan.getValueAt(i,6).toString().equals("")){
                             pesanbaru++;

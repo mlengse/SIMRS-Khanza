@@ -3066,11 +3066,15 @@ private void BtnSimpan3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FI
 }//GEN-LAST:event_BtnSimpan3ActionPerformed
 
 private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
-    Sequel.queryu("delete from tambahan_biaya where no_rawat='"+norawat.getText()+
-            "' and nama_biaya='"+tbTambahan.getValueAt(tbTambahan.getSelectedRow(),0).toString() +"'");
-    tabModeTambahan.removeRow(tbTambahan.getSelectedRow());
-    isRawat();
-    isKembali();
+    if(tbTambahan.getSelectedRow()!= -1){
+        Sequel.queryu("delete from tambahan_biaya where no_rawat='"+norawat.getText()+
+                "' and nama_biaya='"+tbTambahan.getValueAt(tbTambahan.getSelectedRow(),0).toString() +"'");
+        tabModeTambahan.removeRow(tbTambahan.getSelectedRow());
+        isRawat();
+        isKembali();
+    }else{
+        JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data terlebih dahulu...!!!!");
+    }
 }//GEN-LAST:event_BtnHapusActionPerformed
 
 private void BtnKeluar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKeluar1ActionPerformed
@@ -3165,7 +3169,7 @@ private void BtnTambahPotonganActionPerformed(java.awt.event.ActionEvent evt) {/
 
 private void BtnSimpanPotonganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSimpanPotonganActionPerformed
    if(norawatpotongan.getText().trim().equals("")||(tbPotongan.getRowCount()<=0)){
-        Valid.textKosong(norawat,"Data");
+        Valid.textKosong(norawatpotongan,"Data");
     }else{
         for(r=0;r<tbPotongan.getRowCount();r++){
             if(Valid.SetAngka(tbPotongan.getValueAt(r,1).toString())>0){
@@ -3180,11 +3184,15 @@ private void BtnSimpanPotonganActionPerformed(java.awt.event.ActionEvent evt) {/
 }//GEN-LAST:event_BtnSimpanPotonganActionPerformed
 
 private void BtnHapusPotonganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusPotonganActionPerformed
-    Sequel.queryu("delete from pengurangan_biaya where no_rawat='"+norawatpotongan.getText()+
-            "' and nama_pengurangan='"+tbPotongan.getValueAt(tbPotongan.getSelectedRow(),0).toString() +"'");
-    tabModePotongan.removeRow(tbPotongan.getSelectedRow());
-    isRawat();
-    isKembali();
+    if(tbPotongan.getSelectedRow()!= -1){
+        Sequel.queryu("delete from pengurangan_biaya where no_rawat='"+norawatpotongan.getText()+
+                "' and nama_pengurangan='"+tbPotongan.getValueAt(tbPotongan.getSelectedRow(),0).toString() +"'");
+        tabModePotongan.removeRow(tbPotongan.getSelectedRow());
+        isRawat();
+        isKembali();
+    }else{
+        JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data terlebih dahulu...!!!!");
+    }
 }//GEN-LAST:event_BtnHapusPotonganActionPerformed
 
 private void BtnKeluarPotonganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKeluarPotonganActionPerformed
@@ -3318,8 +3326,9 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
             }else{ 
                 DlgCariObat dlgobt=new DlgCariObat(null,false);
                 dlgobt.emptTeksobat();
-                dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),Sequel.cariIsi("select reg_periksa.tgl_registrasi from reg_periksa where reg_periksa.no_rawat=?",TNoRw.getText()),
-                        Sequel.cariIsi("select reg_periksa.jam_reg from reg_periksa where reg_periksa.no_rawat=?",TNoRw.getText()));
+                String[] dataregperiksa=Sequel.cariIsiArray("select reg_periksa.tgl_registrasi,reg_periksa.jam_reg from reg_periksa where reg_periksa.no_rawat=?",2,TNoRw.getText());
+                dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),dataregperiksa[0],
+                        dataregperiksa[1]);
                 dlgobt.isCek();
                 dlgobt.tampilobat();
                 dlgobt.setSize(internalFrame1.getWidth(),internalFrame1.getHeight());
@@ -5295,8 +5304,9 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
              file=new File("./cache/akunbankjabar.iyem");
              file.createNewFile();
              fileWriter = new FileWriter(file);
-             Host_to_Host_Bank_Jabar=Sequel.cariIsi("select set_akun_bankjabar.kd_rek from set_akun_bankjabar");
-             KodeBankJabar=Sequel.cariIsi("select set_akun_bankjabar.kode_bank from set_akun_bankjabar");
+             String[] datasetakunbankjabar=Sequel.cariIsiArray("select set_akun_bankjabar.kd_rek,set_akun_bankjabar.kode_bank from set_akun_bankjabar",2);
+             Host_to_Host_Bank_Jabar=datasetakunbankjabar[0];
+             KodeBankJabar=datasetakunbankjabar[1];
              fileWriter.write("{\"akunbankjabar\":\""+Host_to_Host_Bank_Jabar+"\",\"kodebankjabar\":\""+KodeBankJabar+"\"}");
              fileWriter.flush();
              fileWriter.close();

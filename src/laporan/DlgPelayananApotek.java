@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -573,25 +574,32 @@ public final class DlgPelayananApotek extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                             param.put("limabelas",""+limabelas);
                             param.put("rata",""+Valid.SetAngka6(lamajam/(i-1)));
                             param.put("tigapuluh",""+tigapuluh);
                             param.put("satujam",""+satujam);
                             param.put("lebihsatujam",""+lebihsatujam);
 
-                            Sequel.queryu("delete from temporary_resep where temp37='"+akses.getalamatip()+"'");
+                            StringBuilder iyemcetak = new StringBuilder();
 
                             for(int i=0;i<tabMode.getRowCount();i++){
-                                Sequel.menyimpan("temporary_resep","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                    ""+i,tabMode.getValueAt(i,0).toString(),tabMode.getValueAt(i,1).toString(),tabMode.getValueAt(i,2).toString(),
-                                    tabMode.getValueAt(i,3).toString(),tabMode.getValueAt(i,4).toString(),tabMode.getValueAt(i,5).toString(),
-                                    tabMode.getValueAt(i,6).toString(),tabMode.getValueAt(i,7).toString(),tabMode.getValueAt(i,8).toString(),
-                                    tabMode.getValueAt(i,9).toString(),tabMode.getValueAt(i,10).toString(),"","","","","","","","","",
-                                    "","","","","","","","","","","","","","","","",akses.getalamatip()
-                                });
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString())).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString())).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString())).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString())).append("\",").
+                                                append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(i,4).toString())).append("\",").
+                                                append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(i,5).toString())).append("\",").
+                                                append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(i,6).toString())).append("\",").
+                                                append("\"temp8\":\"").append(Valid.teksJson(tabMode.getValueAt(i,7).toString())).append("\",").
+                                                append("\"temp9\":\"").append(Valid.teksJson(tabMode.getValueAt(i,8).toString())).append("\",").
+                                                append("\"temp10\":\"").append(Valid.teksJson(tabMode.getValueAt(i,9).toString())).append("\",").
+                                                append("\"temp11\":\"").append(Valid.teksJson(tabMode.getValueAt(i,10).toString())).append("\"").
+                                            append("},");
                             }
-                            Valid.MyReportqry("rptPelayananApotek.jasper","report","::[ Laporan Data Pelayanan Apotek ]::","select * from temporary_resep where temporary_resep.temp37='"+akses.getalamatip()+"' order by temporary_resep.no",param);
+                            Valid.MyReportjson("rptPelayananApotek.jasper","report","::[ Laporan Data Pelayanan Apotek ]::",iyemcetak,param);
+                            iyemcetak=null;
 
                             break;
                     }
@@ -777,9 +785,9 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                 "select reg_periksa.no_rkm_medis,pasien.nm_pasien,dokter.nm_dokter,poliklinik.nm_poli," +
                 "resep_obat.tgl_peresepan,resep_obat.jam_peresepan,resep_obat.tgl_perawatan,resep_obat.jam," +
                 "resep_obat.tgl_penyerahan,resep_obat.jam_penyerahan," +
-                "round((TIME_TO_SEC(concat(resep_obat.tgl_perawatan,' ',resep_obat.jam))-TIME_TO_SEC(concat(resep_obat.tgl_peresepan,' ',resep_obat.jam_peresepan)))/60,2) as durasivalidasi," +
-                "round((TIME_TO_SEC(concat(resep_obat.tgl_penyerahan,' ',resep_obat.jam_penyerahan))-TIME_TO_SEC(concat(resep_obat.tgl_perawatan,' ',resep_obat.jam)))/60,2) as durasipenyerahan," +
-                "round((TIME_TO_SEC(concat(resep_obat.tgl_penyerahan,' ',resep_obat.jam_penyerahan))-TIME_TO_SEC(concat(resep_obat.tgl_peresepan,' ',resep_obat.jam_peresepan)))/60,2) as durasipelayanan " +
+                "round(TIMESTAMPDIFF(SECOND,concat(resep_obat.tgl_peresepan,' ',resep_obat.jam_peresepan),concat(resep_obat.tgl_perawatan,' ',resep_obat.jam))/60,2) as durasivalidasi," +
+                "round(TIMESTAMPDIFF(SECOND,concat(resep_obat.tgl_perawatan,' ',resep_obat.jam),concat(resep_obat.tgl_penyerahan,' ',resep_obat.jam_penyerahan))/60,2) as durasipenyerahan," +
+                "round(TIMESTAMPDIFF(SECOND,concat(resep_obat.tgl_peresepan,' ',resep_obat.jam_peresepan),concat(resep_obat.tgl_penyerahan,' ',resep_obat.jam_penyerahan))/60,2) as durasipelayanan " +
                 "from reg_periksa inner join dokter inner join pasien inner join poliklinik inner join resep_obat " +
                 "on reg_periksa.kd_dokter=dokter.kd_dokter " +
                 "and reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +

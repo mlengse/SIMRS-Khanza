@@ -18,6 +18,7 @@ import fungsi.batasInput;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -71,7 +72,6 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
     private HttpEntity requestEntity;
     private ObjectMapper mapper= new ObjectMapper();
     private JsonNode root;
-    private JsonNode nameNode;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
     private DlgCariBangsal bangsal;
@@ -104,7 +104,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
         setSize(628,674);
 
         Object[] row={"P","Ruang SIRANAP","Kelas SIRANAP","Kode Ruang","Kamar/Ruang","Kelas","Kapasitas","Tersedia",
-                      "Menuggu","Tersedia Pria","Tersedia Wanita"};
+                      "Menunggu","Tersedia Pria","Tersedia Wanita"};
         tabMode=new DefaultTableModel(null,row){
              @Override public boolean isCellEditable(int rowIndex, int colIndex){
                 boolean a = false;
@@ -715,7 +715,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
                             runBackground(() ->tampil());
                     }  
                 }else{
-                    JOptionPane.showMessageDialog(null,nameNode.path("deskripsi").asText());
+                    JOptionPane.showMessageDialog(null,root.path("deskripsi").asText());
                 }
             }catch (Exception ex) {
                 System.out.println("Notifikasi Bridging : "+ex);
@@ -767,7 +767,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
                             tbJnsPerawatan.getValueAt(i,1).toString(),tbJnsPerawatan.getValueAt(i,2).toString(),tbJnsPerawatan.getValueAt(i,3).toString(),tbJnsPerawatan.getValueAt(i,5).toString()
                         });
                     }else{
-                        JOptionPane.showMessageDialog(null,nameNode.path("deskripsi").asText());
+                        JOptionPane.showMessageDialog(null,root.path("deskripsi").asText());
                     }
                 }catch (Exception ex) {
                     System.out.println("Notifikasi Bridging : "+ex);
@@ -823,7 +823,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
                         tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),3).toString(),tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),5).toString()
                     });
                 }else{
-                    JOptionPane.showMessageDialog(null,nameNode.path("deskripsi").asText());
+                    JOptionPane.showMessageDialog(null,root.path("deskripsi").asText());
                 }
             }catch (Exception ex) {
                 System.out.println("Notifikasi Bridging : "+ex);
@@ -871,7 +871,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
                             runBackground(() ->tampil());
                     }  
                 }else{
-                    JOptionPane.showMessageDialog(null,nameNode.path("deskripsi").asText());
+                    JOptionPane.showMessageDialog(null,root.path("deskripsi").asText());
                 }
             }catch (Exception ex) {
                 System.out.println("Notifikasi Bridging : "+ex);
@@ -906,9 +906,6 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        if(! TCari.getText().trim().equals("")){
-            BtnCariActionPerformed(evt);
-        }
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnBatal.requestFocus();
@@ -956,7 +953,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kelas</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kapasitas</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tersedia</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Menuggu</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Menunggu</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tersedia Pria</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tersedia Wanita</b></td>").
                                     append("</tr>");
@@ -1010,7 +1007,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kelas</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kapasitas</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tersedia</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Menuggu</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Menunggu</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tersedia Pria</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tersedia Wanita</b></td>").
                                     append("</tr>");
@@ -1064,7 +1061,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kelas</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kapasitas</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tersedia</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Menuggu</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Menunggu</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tersedia Pria</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tersedia Wanita</b></td>").
                                     append("</tr>");
@@ -1103,7 +1100,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
                     case "Laporan 4 (CSV)":
                         htmlContent = new StringBuilder();
                         htmlContent.append(
-                            "\"Ruang SIRANAP\";\"Kelas SIRANAP\";\"Kode Ruang\";\"Kamar/Ruang\";\"Kelas\";\"Kapasitas\";\"Tersedia\";\"Menuggu\";\"Tersedia Pria\";\"Tersedia Wanita\"\n"
+                            "\"Ruang SIRANAP\";\"Kelas SIRANAP\";\"Kode Ruang\";\"Kamar/Ruang\";\"Kelas\";\"Kapasitas\";\"Tersedia\";\"Menunggu\";\"Tersedia Pria\";\"Tersedia Wanita\"\n"
                         );
                         for(i=0;i<tabMode.getRowCount();i++){
                             htmlContent.append("\"").append(tbJnsPerawatan.getValueAt(i,1).toString()).append("\";\"").append(tbJnsPerawatan.getValueAt(i,2).toString()).append("\";\"").append(tbJnsPerawatan.getValueAt(i,3).toString()).append("\";\"").append(tbJnsPerawatan.getValueAt(i,4).toString()).append("\";\"").append(tbJnsPerawatan.getValueAt(i,5).toString()).append("\";\"").append(tbJnsPerawatan.getValueAt(i,6).toString()).append("\";\"").append(tbJnsPerawatan.getValueAt(i,7).toString()).append("\";\"").append(tbJnsPerawatan.getValueAt(i,8).toString()).append("\";\"").append(tbJnsPerawatan.getValueAt(i,9).toString()).append("\";\"").append(tbJnsPerawatan.getValueAt(i,10).toString()).append("\"\n");
@@ -1123,7 +1120,7 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                             param.put("parameter","%"+TCari.getText().trim()+"%");
                             Valid.MyReport("rptKamarSiranap.jasper","report","::[ Data Ketersediaan Kamar Siranap ]::",param);
                         break;
@@ -1172,8 +1169,8 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
-            runBackground(() ->tampil());
             TCari.setText("");
+            runBackground(() ->tampil());
         }else{
 
         }

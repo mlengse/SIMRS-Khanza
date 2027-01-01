@@ -1,5 +1,5 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 ?>
@@ -14,7 +14,7 @@
                     <table class="table table-bordered table-striped table-hover js-basic-example dataTable">
                         <thead>
                             <tr>
-                                <th width="15%"><center>Nomer Bed</center></th>
+                                <th width="15%"><center>Nomor Bed</center></th>
                                 <th width="40%"><center>Nama Kamar</center></th>
                                 <th width="15%"><center>Kelas</center></th>
                                 <th width="15%"><center>Tarif Kamar</center></th>

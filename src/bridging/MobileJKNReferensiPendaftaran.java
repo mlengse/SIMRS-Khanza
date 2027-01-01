@@ -16,6 +16,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -637,25 +638,26 @@ public final class MobileJKNReferensiPendaftaran extends javax.swing.JDialog {
                         Valid.panggilUrl2(f.toString());
                         break;
                     case "Laporan 5 (Jasper)":
-                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                        StringBuilder iyemcetak = new StringBuilder();
                         int row=tabMode.getRowCount();
                         for(int r=0;r<row;r++){
-                            Sequel.menyimpan("temporary","'"+r+"','"+
-                                            tabMode.getValueAt(r,0).toString().replaceAll("'","") +"','"+
-                                            tabMode.getValueAt(r,1).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,2).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,3).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,4).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,5).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,6).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,7).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,8).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,9).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,10).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,11).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,12).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,13).toString().replaceAll("'","")+"','"+
-                                            tabMode.getValueAt(r,14).toString().replaceAll("'","")+"','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Harian BulananDokter");
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(r,0).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(r,1).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(r,2).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(r,3).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(r,4).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(r,5).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(r,6).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp8\":\"").append(Valid.teksJson(tabMode.getValueAt(r,7).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp9\":\"").append(Valid.teksJson(tabMode.getValueAt(r,8).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp10\":\"").append(Valid.teksJson(tabMode.getValueAt(r,9).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp11\":\"").append(Valid.teksJson(tabMode.getValueAt(r,10).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp12\":\"").append(Valid.teksJson(tabMode.getValueAt(r,11).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp13\":\"").append(Valid.teksJson(tabMode.getValueAt(r,12).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp14\":\"").append(Valid.teksJson(tabMode.getValueAt(r,13).toString().replaceAll("'",""))).append("\",").
+                                            append("\"temp15\":\"").append(Valid.teksJson(tabMode.getValueAt(r,14).toString().replaceAll("'",""))).append("\"").
+                                        append("},");
                         }
 
                         Map<String, Object> param = new HashMap<>();
@@ -665,8 +667,9 @@ public final class MobileJKNReferensiPendaftaran extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                        Valid.MyReportqry("rptReferensiPendaftaranMobileJKN.jasper","report","::[ Data Referensi Pendaftaran Mobile JKN ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                        param.put("logo",cachelogo.getLogo());
+                        Valid.MyReportjson("rptReferensiPendaftaranMobileJKN.jasper","report","::[ Data Referensi Pendaftaran Mobile JKN ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){
@@ -713,8 +716,8 @@ public final class MobileJKNReferensiPendaftaran extends javax.swing.JDialog {
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
-            runBackground(() ->tampil());
             TCari.setText("");
+            runBackground(() ->tampil());
         }else{
             Valid.pindah(evt, BtnPrint, BtnKeluar);
         }
@@ -745,7 +748,9 @@ public final class MobileJKNReferensiPendaftaran extends javax.swing.JDialog {
     }//GEN-LAST:event_BtnBatalKeyPressed
 
     private void BtnCheckinActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnCheckinActionPerformed
-        if(Sequel.mengedittf("referensi_mobilejkn_bpjs","nobooking=?","status='Checkin',validasi=now()",1,new String[]{
+        if(tbJnsPerawatan.getSelectedRow()== -1){
+            JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data terlebih dahulu...!!!!");
+        }else if(Sequel.mengedittf("referensi_mobilejkn_bpjs","nobooking=?","status='Checkin',validasi=now()",1,new String[]{
             tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),14).toString()
         })==true){
             Sequel.meghapus("referensi_mobilejkn_bpjs_batal","nobooking",tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),14).toString());
@@ -762,7 +767,9 @@ public final class MobileJKNReferensiPendaftaran extends javax.swing.JDialog {
     }//GEN-LAST:event_BtnCheckinKeyPressed
 
     private void BtnBelumActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnBelumActionPerformed
-        if(Sequel.mengedittf("referensi_mobilejkn_bpjs","nobooking=?","status='Belum',validasi='0000-00-00 00:00:00'",1,new String[]{
+        if(tbJnsPerawatan.getSelectedRow()== -1){
+            JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data terlebih dahulu...!!!!");
+        }else if(Sequel.mengedittf("referensi_mobilejkn_bpjs","nobooking=?","status='Belum',validasi='0000-00-00 00:00:00'",1,new String[]{
             tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),14).toString()
         })==true){
             Sequel.meghapus("referensi_mobilejkn_bpjs_batal","nobooking",tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),14).toString());

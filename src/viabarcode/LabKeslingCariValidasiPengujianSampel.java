@@ -5,6 +5,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -1769,11 +1770,16 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
             }else{
                 if(tbDetailValidasi.getRowCount()!=0){
                     this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                    Sequel.queryu("delete from temporary");
+                    StringBuilder iyemcetak = new StringBuilder();
                     for(i=0;i<tbDetailValidasi.getRowCount();i++){ 
-                        Sequel.menyimpan("temporary","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                            "0",tbDetailValidasi.getValueAt(i,1).toString(),tbDetailValidasi.getValueAt(i,2).toString(),tbDetailValidasi.getValueAt(i,3).toString(),tbDetailValidasi.getValueAt(i,5).toString(),tbDetailValidasi.getValueAt(i,6).toString(),tbDetailValidasi.getValueAt(i,7).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""
-                        });               
+                        iyemcetak.append("{").
+                                        append("\"temp1\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,1).toString())).append("\",").
+                                        append("\"temp2\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,2).toString())).append("\",").
+                                        append("\"temp3\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,3).toString())).append("\",").
+                                        append("\"temp4\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,5).toString())).append("\",").
+                                        append("\"temp5\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,6).toString())).append("\",").
+                                        append("\"temp6\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,7).toString())).append("\"").
+                                    append("},");
                     }
 
                     Map<String, Object> param = new HashMap<>();
@@ -1783,10 +1789,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     param.put("alamatpelanggan",Sequel.cariIsi("select labkesling_pelanggan.alamat from labkesling_pelanggan where labkesling_pelanggan.kode_pelanggan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),5).toString()));
                     param.put("jenisampel",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),8).toString());
                     param.put("bakumutu",Sequel.cariIsi("select labkesling_master_sampel.baku_mutu from labkesling_master_sampel where labkesling_master_sampel.kode_sampel=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),7).toString()));
-                    param.put("titiksampling",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.lokasi_sampling from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                    param.put("disamplingoleh",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                    param.put("waktusampling",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                    param.put("waktuterimasampel",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
+                    String[] datalabkeslingpermintaanpengujiansampel=Sequel.cariIsiArray("select labkesling_permintaan_pengujian_sampel.lokasi_sampling,labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh,date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s'),date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",4,tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString());
+                    param.put("titiksampling",datalabkeslingpermintaanpengujiansampel[0]);
+                    param.put("disamplingoleh",datalabkeslingpermintaanpengujiansampel[1]);
+                    param.put("waktusampling",datalabkeslingpermintaanpengujiansampel[2]);
+                    param.put("waktuterimasampel",datalabkeslingpermintaanpengujiansampel[3]);
                     param.put("rentangwaktu",Sequel.cariIsi("select concat(date_format(labkesling_verifikasi_pengujian_sampel.mulai_pengujian,'%d/%m/%Y %H:%i:%s'),' s.d. ',date_format(labkesling_verifikasi_pengujian_sampel.selesai_pengujian,'%d/%m/%Y %H:%i:%s')) from labkesling_verifikasi_pengujian_sampel where labkesling_verifikasi_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
                     param.put("tanggalvalidasi",Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString()));
                     param.put("pjlaborat",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),3).toString());
@@ -1799,12 +1806,13 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     param.put("propinsirs",akses.getpropinsirs());
                     param.put("kontakrs",akses.getkontakrs());
                     param.put("emailrs",akses.getemailrs());   
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                    param.put("logo",cachelogo.getLogo()); 
                     String finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),2).toString());
                     param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbValidasi.getValueAt(tbValidasi.getSelectedRow(),3).toString()+"\nID "+(finger.equals("")?tbValidasi.getValueAt(tbValidasi.getSelectedRow(),2).toString():finger)+"\n"+Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString())); 
                     finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),11).toString());
                     param.put("finger2","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbValidasi.getValueAt(tbValidasi.getSelectedRow(),12).toString()+"\nID "+(finger.equals("")?tbValidasi.getValueAt(tbValidasi.getSelectedRow(),11).toString():finger)+"\n"+Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString())); 
-                    Valid.MyReport("rptValidasiPengujianSampelLaboratKesling.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",param);       
+                    Valid.MyReportjson("rptValidasiPengujianSampelLaboratKesling.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",iyemcetak,param);
+                    iyemcetak=null;
                     this.setCursor(Cursor.getDefaultCursor());
                 }else{
                     JOptionPane.showMessageDialog(null,"Silahkan tampilkan data detail validasi terlebih dahulu...!!!");
@@ -1845,11 +1853,16 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                 if(tbDetailValidasi.getRowCount()!=0){
                     if(akses.getkode().equals(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),2).toString())){
                         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                        Sequel.queryu("delete from temporary");
+                        StringBuilder iyemcetak = new StringBuilder();
                         for(i=0;i<tbDetailValidasi.getRowCount();i++){
-                            Sequel.menyimpan("temporary","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                "0",tbDetailValidasi.getValueAt(i,1).toString(),tbDetailValidasi.getValueAt(i,2).toString(),tbDetailValidasi.getValueAt(i,3).toString(),tbDetailValidasi.getValueAt(i,5).toString(),tbDetailValidasi.getValueAt(i,6).toString(),tbDetailValidasi.getValueAt(i,7).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""
-                            });
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,1).toString())).append("\",").
+                                            append("\"temp2\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,2).toString())).append("\",").
+                                            append("\"temp3\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,3).toString())).append("\",").
+                                            append("\"temp4\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,5).toString())).append("\",").
+                                            append("\"temp5\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,6).toString())).append("\",").
+                                            append("\"temp6\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,7).toString())).append("\"").
+                                        append("},");
                         }
 
                         Map<String, Object> param = new HashMap<>();
@@ -1859,10 +1872,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                         param.put("alamatpelanggan",Sequel.cariIsi("select labkesling_pelanggan.alamat from labkesling_pelanggan where labkesling_pelanggan.kode_pelanggan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),5).toString()));
                         param.put("jenisampel",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),8).toString());
                         param.put("bakumutu",Sequel.cariIsi("select labkesling_master_sampel.baku_mutu from labkesling_master_sampel where labkesling_master_sampel.kode_sampel=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),7).toString()));
-                        param.put("titiksampling",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.lokasi_sampling from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                        param.put("disamplingoleh",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                        param.put("waktusampling",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                        param.put("waktuterimasampel",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
+                        String[] datalabkeslingpermintaanpengujiansampel2=Sequel.cariIsiArray("select labkesling_permintaan_pengujian_sampel.lokasi_sampling,labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh,date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s'),date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",4,tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString());
+                        param.put("titiksampling",datalabkeslingpermintaanpengujiansampel2[0]);
+                        param.put("disamplingoleh",datalabkeslingpermintaanpengujiansampel2[1]);
+                        param.put("waktusampling",datalabkeslingpermintaanpengujiansampel2[2]);
+                        param.put("waktuterimasampel",datalabkeslingpermintaanpengujiansampel2[3]);
                         param.put("rentangwaktu",Sequel.cariIsi("select concat(date_format(labkesling_verifikasi_pengujian_sampel.mulai_pengujian,'%d/%m/%Y %H:%i:%s'),' s.d. ',date_format(labkesling_verifikasi_pengujian_sampel.selesai_pengujian,'%d/%m/%Y %H:%i:%s')) from labkesling_verifikasi_pengujian_sampel where labkesling_verifikasi_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
                         param.put("tanggalvalidasi",Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString()));
                         param.put("pjlaborat",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),3).toString());
@@ -1875,11 +1889,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
                         param.put("finger","#1A");
                         String finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),11).toString());
                         param.put("finger2","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbValidasi.getValueAt(tbValidasi.getSelectedRow(),12).toString()+"\nID "+(finger.equals("")?tbValidasi.getValueAt(tbValidasi.getSelectedRow(),11).toString():finger)+"\n"+Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString()));
-                        if(Valid.MyReportPDF2("rptValidasiPengujianSampelLaboratKeslingTTE.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",param)){
+                        if(Valid.MyReportjsonPDF2("rptValidasiPengujianSampelLaboratKeslingTTE.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",iyemcetak,param)){
                             File f = new File("./report/rptValidasiPengujianSampelLaboratKeslingTTE.pdf");
                             try {
                                 HttpPost post = new HttpPost(koneksiDB.URLAPISERTISIGN());
@@ -1920,14 +1934,20 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                 JOptionPane.showMessageDialog(null,"Pengiriman ke Sertisign gagal : "+e);
                             }
                         }
+                        iyemcetak=null;
                         this.setCursor(Cursor.getDefaultCursor());
                     }else if(akses.getkode().equals(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),11).toString())){
                         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                        Sequel.queryu("delete from temporary");
+                        StringBuilder iyemcetak = new StringBuilder();
                         for(i=0;i<tbDetailValidasi.getRowCount();i++){
-                            Sequel.menyimpan("temporary","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                "0",tbDetailValidasi.getValueAt(i,1).toString(),tbDetailValidasi.getValueAt(i,2).toString(),tbDetailValidasi.getValueAt(i,3).toString(),tbDetailValidasi.getValueAt(i,5).toString(),tbDetailValidasi.getValueAt(i,6).toString(),tbDetailValidasi.getValueAt(i,7).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""
-                            });
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,1).toString())).append("\",").
+                                            append("\"temp2\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,2).toString())).append("\",").
+                                            append("\"temp3\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,3).toString())).append("\",").
+                                            append("\"temp4\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,5).toString())).append("\",").
+                                            append("\"temp5\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,6).toString())).append("\",").
+                                            append("\"temp6\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,7).toString())).append("\"").
+                                        append("},");
                         }
 
                         Map<String, Object> param = new HashMap<>();
@@ -1937,10 +1957,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                         param.put("alamatpelanggan",Sequel.cariIsi("select labkesling_pelanggan.alamat from labkesling_pelanggan where labkesling_pelanggan.kode_pelanggan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),5).toString()));
                         param.put("jenisampel",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),8).toString());
                         param.put("bakumutu",Sequel.cariIsi("select labkesling_master_sampel.baku_mutu from labkesling_master_sampel where labkesling_master_sampel.kode_sampel=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),7).toString()));
-                        param.put("titiksampling",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.lokasi_sampling from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                        param.put("disamplingoleh",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                        param.put("waktusampling",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                        param.put("waktuterimasampel",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
+                        String[] datalabkeslingpermintaanpengujiansampel3=Sequel.cariIsiArray("select labkesling_permintaan_pengujian_sampel.lokasi_sampling,labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh,date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s'),date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",4,tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString());
+                        param.put("titiksampling",datalabkeslingpermintaanpengujiansampel3[0]);
+                        param.put("disamplingoleh",datalabkeslingpermintaanpengujiansampel3[1]);
+                        param.put("waktusampling",datalabkeslingpermintaanpengujiansampel3[2]);
+                        param.put("waktuterimasampel",datalabkeslingpermintaanpengujiansampel3[3]);
                         param.put("rentangwaktu",Sequel.cariIsi("select concat(date_format(labkesling_verifikasi_pengujian_sampel.mulai_pengujian,'%d/%m/%Y %H:%i:%s'),' s.d. ',date_format(labkesling_verifikasi_pengujian_sampel.selesai_pengujian,'%d/%m/%Y %H:%i:%s')) from labkesling_verifikasi_pengujian_sampel where labkesling_verifikasi_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
                         param.put("tanggalvalidasi",Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString()));
                         param.put("pjlaborat",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),3).toString());
@@ -1953,11 +1974,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
                         String finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),2).toString());
                         param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbValidasi.getValueAt(tbValidasi.getSelectedRow(),3).toString()+"\nID "+(finger.equals("")?tbValidasi.getValueAt(tbValidasi.getSelectedRow(),2).toString():finger)+"\n"+Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString()));
                         param.put("finger2","#1A");
-                        if(Valid.MyReportPDF2("rptValidasiPengujianSampelLaboratKeslingTTE.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",param)){
+                        if(Valid.MyReportjsonPDF2("rptValidasiPengujianSampelLaboratKeslingTTE.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",iyemcetak,param)){
                             File f = new File("./report/rptValidasiPengujianSampelLaboratKeslingTTE.pdf");
                             try {
                                 HttpPost post = new HttpPost(koneksiDB.URLAPISERTISIGN());
@@ -1998,6 +2019,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                 JOptionPane.showMessageDialog(null,"Pengiriman ke Sertisign gagal : "+e);
                             }
                         }
+                        iyemcetak=null;
                         this.setCursor(Cursor.getDefaultCursor());
                     }else{
                         JOptionPane.showMessageDialog(null,"Hanya bisa ditandatangani oleh petugas yang bersangkutan..!!");
@@ -2068,11 +2090,16 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     if(tbDetailValidasi.getRowCount()!=0){
                         if(akses.getkode().equals(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),2).toString())){
                             this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                            Sequel.queryu("delete from temporary");
+                            StringBuilder iyemcetak = new StringBuilder();
                             for(i=0;i<tbDetailValidasi.getRowCount();i++){
-                                Sequel.menyimpan("temporary","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                    "0",tbDetailValidasi.getValueAt(i,1).toString(),tbDetailValidasi.getValueAt(i,2).toString(),tbDetailValidasi.getValueAt(i,3).toString(),tbDetailValidasi.getValueAt(i,5).toString(),tbDetailValidasi.getValueAt(i,6).toString(),tbDetailValidasi.getValueAt(i,7).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""
-                                });
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,1).toString())).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,2).toString())).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,3).toString())).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,5).toString())).append("\",").
+                                                append("\"temp5\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,6).toString())).append("\",").
+                                                append("\"temp6\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,7).toString())).append("\"").
+                                            append("},");
                             }
 
                             Map<String, Object> param = new HashMap<>();
@@ -2082,10 +2109,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             param.put("alamatpelanggan",Sequel.cariIsi("select labkesling_pelanggan.alamat from labkesling_pelanggan where labkesling_pelanggan.kode_pelanggan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),5).toString()));
                             param.put("jenisampel",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),8).toString());
                             param.put("bakumutu",Sequel.cariIsi("select labkesling_master_sampel.baku_mutu from labkesling_master_sampel where labkesling_master_sampel.kode_sampel=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),7).toString()));
-                            param.put("titiksampling",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.lokasi_sampling from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                            param.put("disamplingoleh",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                            param.put("waktusampling",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                            param.put("waktuterimasampel",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
+                            String[] datalabkeslingpermintaanpengujiansampel4=Sequel.cariIsiArray("select labkesling_permintaan_pengujian_sampel.lokasi_sampling,labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh,date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s'),date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",4,tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString());
+                            param.put("titiksampling",datalabkeslingpermintaanpengujiansampel4[0]);
+                            param.put("disamplingoleh",datalabkeslingpermintaanpengujiansampel4[1]);
+                            param.put("waktusampling",datalabkeslingpermintaanpengujiansampel4[2]);
+                            param.put("waktuterimasampel",datalabkeslingpermintaanpengujiansampel4[3]);
                             param.put("rentangwaktu",Sequel.cariIsi("select concat(date_format(labkesling_verifikasi_pengujian_sampel.mulai_pengujian,'%d/%m/%Y %H:%i:%s'),' s.d. ',date_format(labkesling_verifikasi_pengujian_sampel.selesai_pengujian,'%d/%m/%Y %H:%i:%s')) from labkesling_verifikasi_pengujian_sampel where labkesling_verifikasi_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
                             param.put("tanggalvalidasi",Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString()));
                             param.put("pjlaborat",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),3).toString());
@@ -2098,11 +2126,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                             param.put("finger","#");
                             String finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),11).toString());
                             param.put("finger2","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbValidasi.getValueAt(tbValidasi.getSelectedRow(),12).toString()+"\nID "+(finger.equals("")?tbValidasi.getValueAt(tbValidasi.getSelectedRow(),11).toString():finger)+"\n"+Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString()));
-                            if(Valid.MyReportPDF2("rptValidasiPengujianSampelLaboratKeslingTTE.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",param)){
+                            if(Valid.MyReportjsonPDF2("rptValidasiPengujianSampelLaboratKeslingTTE.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",iyemcetak,param)){
                                 File f = new File("./report/rptValidasiPengujianSampelLaboratKeslingTTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAKSESFILEESIGN());
@@ -2158,14 +2186,20 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                     JOptionPane.showMessageDialog(null,""+e);
                                 }
                             }
+                            iyemcetak=null;
                             this.setCursor(Cursor.getDefaultCursor());
                         }else if(akses.getkode().equals(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),11).toString())){
                             this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                            Sequel.queryu("delete from temporary");
+                            StringBuilder iyemcetak = new StringBuilder();
                             for(i=0;i<tbDetailValidasi.getRowCount();i++){
-                                Sequel.menyimpan("temporary","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                    "0",tbDetailValidasi.getValueAt(i,1).toString(),tbDetailValidasi.getValueAt(i,2).toString(),tbDetailValidasi.getValueAt(i,3).toString(),tbDetailValidasi.getValueAt(i,5).toString(),tbDetailValidasi.getValueAt(i,6).toString(),tbDetailValidasi.getValueAt(i,7).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""
-                                });
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,1).toString())).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,2).toString())).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,3).toString())).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,5).toString())).append("\",").
+                                                append("\"temp5\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,6).toString())).append("\",").
+                                                append("\"temp6\":\"").append(Valid.teksJson(tbDetailValidasi.getValueAt(i,7).toString())).append("\"").
+                                            append("},");
                             }
 
                             Map<String, Object> param = new HashMap<>();
@@ -2175,10 +2209,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             param.put("alamatpelanggan",Sequel.cariIsi("select labkesling_pelanggan.alamat from labkesling_pelanggan where labkesling_pelanggan.kode_pelanggan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),5).toString()));
                             param.put("jenisampel",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),8).toString());
                             param.put("bakumutu",Sequel.cariIsi("select labkesling_master_sampel.baku_mutu from labkesling_master_sampel where labkesling_master_sampel.kode_sampel=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),7).toString()));
-                            param.put("titiksampling",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.lokasi_sampling from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                            param.put("disamplingoleh",Sequel.cariIsi("select labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                            param.put("waktusampling",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
-                            param.put("waktuterimasampel",Sequel.cariIsi("select date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
+                            String[] datalabkeslingpermintaanpengujiansampel5=Sequel.cariIsiArray("select labkesling_permintaan_pengujian_sampel.lokasi_sampling,labkesling_permintaan_pengujian_sampel.sampling_dilakukan_oleh,date_format(labkesling_permintaan_pengujian_sampel.waktu_sampling,'%d/%m/%Y %H:%i:%s'),date_format(labkesling_permintaan_pengujian_sampel.waktu_diterima,'%d/%m/%Y %H:%i:%s') from labkesling_permintaan_pengujian_sampel where labkesling_permintaan_pengujian_sampel.no_permintaan=?",4,tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString());
+                            param.put("titiksampling",datalabkeslingpermintaanpengujiansampel5[0]);
+                            param.put("disamplingoleh",datalabkeslingpermintaanpengujiansampel5[1]);
+                            param.put("waktusampling",datalabkeslingpermintaanpengujiansampel5[2]);
+                            param.put("waktuterimasampel",datalabkeslingpermintaanpengujiansampel5[3]);
                             param.put("rentangwaktu",Sequel.cariIsi("select concat(date_format(labkesling_verifikasi_pengujian_sampel.mulai_pengujian,'%d/%m/%Y %H:%i:%s'),' s.d. ',date_format(labkesling_verifikasi_pengujian_sampel.selesai_pengujian,'%d/%m/%Y %H:%i:%s')) from labkesling_verifikasi_pengujian_sampel where labkesling_verifikasi_pengujian_sampel.no_permintaan=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),4).toString()));
                             param.put("tanggalvalidasi",Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString()));
                             param.put("pjlaborat",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),3).toString());
@@ -2191,11 +2226,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                             String finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbValidasi.getValueAt(tbValidasi.getSelectedRow(),2).toString());
                             param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbValidasi.getValueAt(tbValidasi.getSelectedRow(),3).toString()+"\nID "+(finger.equals("")?tbValidasi.getValueAt(tbValidasi.getSelectedRow(),2).toString():finger)+"\n"+Valid.SetTgl5(tbValidasi.getValueAt(tbValidasi.getSelectedRow(),0).toString()));
                             param.put("finger2","#");
-                            if(Valid.MyReportPDF2("rptValidasiPengujianSampelLaboratKeslingTTE.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",param)){
+                            if(Valid.MyReportjsonPDF2("rptValidasiPengujianSampelLaboratKeslingTTE.jasper","report","::[ Laporan Hasil Uji Laboratorium ]::",iyemcetak,param)){
                                 File f = new File("./report/rptValidasiPengujianSampelLaboratKeslingTTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAKSESFILEESIGN());
@@ -2251,6 +2286,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                     JOptionPane.showMessageDialog(null,""+e);
                                 }
                             }
+                            iyemcetak=null;
                             this.setCursor(Cursor.getDefaultCursor());
                         }
                     }else{

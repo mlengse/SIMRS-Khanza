@@ -20,6 +20,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import javax.swing.text.Document;
@@ -33,6 +34,7 @@ import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -667,7 +669,7 @@ public final class TokoBayarPiutang extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void NoNotaKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_NoNotaKeyPressed
-        Valid.pindah(evt,TCari,NoNota);
+        Valid.pindah(evt,TCari,Tanggal);
 }//GEN-LAST:event_NoNotaKeyPressed
 
     private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSimpanActionPerformed
@@ -825,7 +827,6 @@ public final class TokoBayarPiutang extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        BtnCariActionPerformed(evt);
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnKeluar.requestFocus();
@@ -1028,7 +1029,7 @@ public final class TokoBayarPiutang extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());        
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));   
+                        param.put("logo",cachelogo.getLogo());   
                         Valid.MyReportqry("rptBayarToko.jasper","report","::[ Bayar Piutang Toko ]::",
                             "select toko_bayar_piutang.tgl_bayar, toko_bayar_piutang.no_member,tokomember.nama, toko_bayar_piutang.besar_cicilan,"+
                             "toko_bayar_piutang.catatan, toko_bayar_piutang.nota_piutang from toko_bayar_piutang "+
@@ -1098,7 +1099,7 @@ public final class TokoBayarPiutang extends javax.swing.JDialog {
 }//GEN-LAST:event_tbKamarKeyPressed
 
 private void KeteranganKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_KeteranganKeyPressed
-   Valid.pindah(evt,Cicilan,Kdmem);
+   Valid.pindah(evt,Cicilan,AkunBayar);
 }//GEN-LAST:event_KeteranganKeyPressed
 
     private void Kd2KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Kd2KeyPressed
@@ -1258,7 +1259,7 @@ private void BtnSeekActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
 }//GEN-LAST:event_BtnSeekActionPerformed
 
     private void AkunBayarKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_AkunBayarKeyPressed
-        Valid.pindah(evt,Tanggal,NoNota);
+        Valid.pindah(evt,Keterangan,BtnSimpan);
     }//GEN-LAST:event_AkunBayarKeyPressed
 
     private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkInputActionPerformed
@@ -1269,14 +1270,31 @@ private void BtnSeekActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
         if(NoNota.getText().trim().equals("")){
             Valid.textKosong(NoNota,"No.Tagihan/No.Rawat");
         }else{
-            if(Sequel.cariInteger("select count(tokopiutang.nota_piutang) from tokopiutang where tokopiutang.nota_piutang=?",NoNota.getText())>0){
-                Kdmem.setText(Sequel.cariIsi("select tokopiutang.no_member from tokopiutang where tokopiutang.nota_piutang=?",NoNota.getText()));
-                Nmmem.setText(Sequel.cariIsi("select tokopiutang.nm_member from tokopiutang where tokopiutang.nota_piutang=?",NoNota.getText()));
-                sisapiutang=Sequel.cariIsiAngka("SELECT ifnull(SUM(tokopiutang.sisapiutang),0) FROM tokopiutang where tokopiutang.nota_piutang=?",NoNota.getText())
-                        -Sequel.cariIsiAngka("SELECT ifnull(SUM(toko_bayar_piutang.besar_cicilan),0) FROM toko_bayar_piutang where toko_bayar_piutang.nota_piutang=?",NoNota.getText());
-                Sisa.setText(Valid.SetAngka(Valid.roundUp(sisapiutang,100)));
-            }else{
-                JOptionPane.showMessageDialog(null,"No.Nota Piutang tidak ditemukan......!!!");
+            try {
+                ps=koneksi.prepareStatement("select tokopiutang.no_member,tokopiutang.nm_member,tokopiutang.sisapiutang from tokopiutang where tokopiutang.nota_piutang=?");
+                try {
+                    ps.setString(1,NoNota.getText());
+                    rs=ps.executeQuery();
+                    if(rs.next()){
+                        Kdmem.setText(rs.getString("no_member"));
+                        Nmmem.setText(rs.getString("nm_member"));
+                        sisapiutang=rs.getDouble("sisapiutang")-Sequel.cariIsiAngka("SELECT ifnull(SUM(toko_bayar_piutang.besar_cicilan),0) FROM toko_bayar_piutang where toko_bayar_piutang.nota_piutang=?",NoNota.getText());
+                        Sisa.setText(Valid.SetAngka(Valid.roundUp(sisapiutang,100)));
+                    }else{
+                        JOptionPane.showMessageDialog(null,"No.Nota Piutang tidak ditemukan......!!!");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif : "+e);
+                } finally{
+                    if(rs!=null){
+                        rs.close();
+                    }
+                    if(ps!=null){
+                        ps.close();
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Notif : "+e);
             }
         }
     }//GEN-LAST:event_BtnCari1ActionPerformed
@@ -1444,7 +1462,7 @@ private void BtnSeekActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
         if(row!= -1){
             Kdmem.setText(tbKamar.getValueAt(row,1).toString());
             Nmmem.setText(tbKamar.getValueAt(row,2).toString());
-            Cicilan.setText(tbKamar.getValueAt(row,3).toString());
+            Cicilan.setText(new BigDecimal(tbKamar.getValueAt(row,3).toString()).stripTrailingZeros().toPlainString());
             Keterangan.setText(tbKamar.getValueAt(row,4).toString());
             NoNota.setText(tbKamar.getValueAt(row,5).toString());
             Valid.SetTgl(Tanggal,tbKamar.getValueAt(row,0).toString());

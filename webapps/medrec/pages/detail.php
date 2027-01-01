@@ -1,18 +1,21 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
-        if(!strpos($_SERVER['REQUEST_URI'],"pages/upload/")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        if(!strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages/upload/")){
             exit(header("Location:../index.php"));
         }
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 <div id="post">
     <div class="entry">        
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action  = isset($_GET['action'])?$_GET['action']:NULL;
-                $id      = validTeks4((isset($_GET['id'])?$_GET['id']:NULL),15);
-                echo "<input type=hidden name=id  value=$id><input type=hidden name=action value=$action>";
+                $action  = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $id      = validTeks4((isset($iyem['id'])?$iyem['id']:NULL),15);
+                echo "<input type=hidden name=action value=$action>";
+                $datapasien = mysqli_fetch_array(bukaquery("select pasien.nm_pasien,if(pasien.jk='L','Laki-Laki','Perempuan') as jk,pasien.tgl_lahir,pasien.nm_ibu from pasien where pasien.no_rkm_medis='$id'"));
                 echo "<div align='center' class='link'>
                           <a href=?act=List>| List Retensi |</a>
                       </div>";
@@ -25,44 +28,35 @@
                 </tr>
 		        <tr class="head">
                     <td width="31%">Nama Pasien</td><td width="">:</td>
-                    <td width="67%"><?php echo getOne("select pasien.nm_pasien from pasien where pasien.no_rkm_medis='$id'");?></td>
+                    <td width="67%"><?php echo ($datapasien?$datapasien["nm_pasien"]:"");?></td>
                 </tr>
                 <tr class="head">
                     <td width="31%">Jenis Kelamin</td><td width="">:</td>
-                    <td width="67%"><?php echo getOne("select if(pasien.jk='L','Laki-Laki','Perempuan') from pasien where pasien.no_rkm_medis='$id'");?></td>
+                    <td width="67%"><?php echo ($datapasien?$datapasien["jk"]:"");?></td>
                 </tr>
                 <tr class="head">
                     <td width="31%">Tanggal Lahir</td><td width="">:</td>
-                    <td width="67%"><?php echo getOne("select pasien.tgl_lahir from pasien where pasien.no_rkm_medis='$id'");?></td>
+                    <td width="67%"><?php echo ($datapasien?$datapasien["tgl_lahir"]:"");?></td>
                 </tr>
                 <tr class="head">
                     <td width="31%">Nama Ibu</td><td width="">:</td>
-                    <td width="67%"><?php echo getOne("select pasien.nm_ibu from pasien where pasien.no_rkm_medis='$id'");?></td>
+                    <td width="67%"><?php echo ($datapasien?$datapasien["nm_ibu"]:"");?></td>
                 </tr>
                 <tr class="head">
                     <td width="31%" >Terakhir Daftar</td><td width="">:</td>
                     <td width="67%">
                         <select name="TglTerakhir" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi1'));" id="TxtIsi1">
                              <?php
-                                if($action == "UBAH"){
-                                    echo "<option id='TxtIsi1' value=$TglTerakhir>$TglTerakhir</option>";
-                                }
                                 loadTgl2();
                              ?>
                         </select>
 			<select name="BlnTerakhir" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi1'));" id="TxtIsi1">
                              <?php
-                                if($action == "UBAH"){
-                                    echo "<option id='TxtIsi1' value=$BlnTerakhir>$BlnTerakhir</option>";
-                                }
                                 loadBln2();
                              ?>
                         </select>
 			<select name="ThnTerakhir" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi1'));" id="TxtIsi1">
                              <?php
-                                if($action == "UBAH"){
-                                    echo "<option id='TxtIsi1' value=$ThnTerakhir>$ThnTerakhir</option>";
-                                }
                                 loadThn4();
                              ?>
                         </select>
@@ -74,25 +68,16 @@
                     <td width="67%">
                         <select name="TglRetensi" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi2'));" id="TxtIsi2">
                              <?php
-                                if($action == "UBAH"){
-                                    echo "<option id='TxtIsi2' value=$TglRetensi>$TglRetensi</option>";
-                                }
                                 loadTglnow();
                              ?>
                         </select>
 			<select name="BlnRetensi" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi2'));" id="TxtIsi2">
                              <?php
-                                if($action == "UBAH"){
-                                    echo "<option id='TxtIsi2' value=$BlnRetensi>$BlnRetensi</option>";
-                                }
                                 loadBlnnow();
                              ?>
                         </select>
 			<select name="ThnRetensi" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi2'));" id="TxtIsi2">
                              <?php
-                                if($action == "UBAH"){
-                                    echo "<option id='TxtIsi2' value=$ThnRetensi>$ThnRetensi</option>";
-                                }
                                 loadThnnow();
                              ?>
                         </select>
@@ -101,7 +86,7 @@
                 </tr>                
                 <tr class="head">
                     <td width="31%" >File Retensi</td><td width="">:</td>
-                    <td width="67%"><input name="dokumen" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi3'));" type=file id="TxtIsi3" value="<?php echo $dokumen;?>" size="30" maxlength="255" accept="application/pdf,image/jpeg,image/jpg"/>
+                    <td width="67%"><input name="dokumen" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi3'));" type=file id="TxtIsi3" size="30" maxlength="255" accept="application/pdf,image/jpeg,image/jpg"/>
                     <span id="MsgIsi3" style="color:#CC0000; font-size:10px;"></span>
                     </td>
                 </tr>        
@@ -111,21 +96,23 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $id                 = validTeks4(trim($_POST['id']),15);
-                    $terakhir_daftar    = validTeks4(trim($_POST['ThnTerakhir'])."-".trim($_POST['BlnTerakhir'])."-".trim($_POST['TglTerakhir']),20);
-                    $tgl_retensi        = validTeks4(trim($_POST['ThnRetensi'])."-".trim($_POST['BlnRetensi'])."-".trim($_POST['TglRetensi']),20);
-                    $dokumen            = validTeks(str_replace(" ","_","pages/upload/".$_FILES['dokumen']['name']));
-                    if((strtolower(substr($dokumen,-4))==".jpg")||(strtolower(substr($dokumen,-4))==".pdf")||(strtolower(substr($dokumen,-5))==".jpeg")){
+                    $terakhir_daftar    = validTeks4(trim(isset($_POST['ThnTerakhir'])?$_POST['ThnTerakhir']:"")."-".trim(isset($_POST['BlnTerakhir'])?$_POST['BlnTerakhir']:"")."-".trim(isset($_POST['TglTerakhir'])?$_POST['TglTerakhir']:""),20);
+                    $tgl_retensi        = validTeks4(trim(isset($_POST['ThnRetensi'])?$_POST['ThnRetensi']:"")."-".trim(isset($_POST['BlnRetensi'])?$_POST['BlnRetensi']:"")."-".trim(isset($_POST['TglRetensi'])?$_POST['TglRetensi']:""),20);
+                    $dokumen            = "pages/upload/".(isset($_FILES['dokumen']['name'])?namaUploadAcak($_FILES['dokumen']['name']):"");
+                    if(in_array(strtolower(substr($dokumen,-4)),array(".jpg",".pdf"),true)||(strtolower(substr($dokumen,-5))==".jpeg")){
                         if(($_FILES['dokumen']['type'] == 'application/pdf')||($_FILES['dokumen']['type'] == 'image/jpeg')||($_FILES['dokumen']['type'] == 'image/jpg')){
-                            if((@mime_content_type($_FILES['dokumen']['tmp_name'])== 'application/pdf')||(@mime_content_type($_FILES['dokumen']['tmp_name'])== 'image/jpeg')||(@mime_content_type($_FILES['dokumen']['tmp_name'])== 'image/jpg')){
+                            if(in_array(@mime_content_type($_FILES['dokumen']['tmp_name']),array('application/pdf','image/jpeg','image/jpg'),true)&&validIsiUpload($_FILES['dokumen']['tmp_name'])){
                                 if ((!empty($id))&&(!empty($dokumen))) {
                                     switch($action) {
                                         case "TAMBAH":
                                             try {
                                                 if(Tambah(" retensi_pasien "," '$id','$terakhir_daftar','$tgl_retensi','$dokumen' "," Riwayat Retensi ")){
-                                                    move_uploaded_file($_FILES['dokumen']['tmp_name'],$dokumen);
+                                                    if(!@move_uploaded_file($_FILES['dokumen']['tmp_name'],$dokumen)){
+                                                        Hapus2(" retensi_pasien ","lokasi_pdf='$dokumen'");
+                                                        echo "<b style='color:red'>Gagal menyimpan berkas, silahkan ulangi</b>";
+                                                    }
                                                 }
-                                                echo"<meta http-equiv='refresh' content='1;URL=?act=Detail&action=TAMBAH&id=$id'>";
+                                                echo"<meta http-equiv='refresh' content='1;URL=?act=Detail&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$id)),"e")."'>";
                                             } catch(mysqli_sql_exception $e) {
                                                 if($e->getCode()==1062){
                                                     echo "<b style='color:red'>Data retensi sudah ada..!!!</b>";
@@ -154,10 +141,8 @@
                 $_sql = "SELECT * from retensi_pasien where retensi_pasien.no_rkm_medis='$id' ORDER BY retensi_pasien.tgl_retensi ASC ";
                 $hasil=bukaquery($_sql);
                 $jumlah=mysqli_num_rows($hasil);
-                $ttllembur=0;
-                $ttlhr=0;
 
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='5%'><div align='center'>Proses</div></td>
@@ -169,7 +154,7 @@
                       echo "<tr class='isi'>
                                 <td width='70'>
                                     <center>"; ?>
-                                    <a href="?act=Detail&action=HAPUS&tgl_retensi=<?php print $baris[2] ?>&id=<?php echo $id ?>&lokasi_pdf=<?php print $baris[3] ?>" >[hapus]</a>
+                                    <a href="?act=Detail&action=HAPUS&iyem=<?php echo encrypt_decrypt(json_encode(array("tgl_retensi"=>$baris[2],"id"=>$id)),"e"); ?>" >[hapus]</a>
                             <?php
                             echo "</center>
                                 </td>
@@ -194,8 +179,12 @@
         <?php
             if ($action=="HAPUS") {
                 try {
-                    unlink($_GET['lokasi_pdf']);
-                    Hapus(" retensi_pasien "," no_rkm_medis ='".validTeks($_GET['id'])."' and tgl_retensi ='".validTeks($_GET['tgl_retensi'])."' ","?act=Detail&action=TAMBAH&id=$id");
+                    $kondisihapus = "no_rkm_medis ='".validTeks(isset($iyem['id'])?$iyem['id']:"")."' and tgl_retensi ='".validTeks(isset($iyem['tgl_retensi'])?$iyem['tgl_retensi']:"")."'";
+                    $filehapus    = getOne("select retensi_pasien.lokasi_pdf from retensi_pasien where $kondisihapus");
+                    Hapus(" retensi_pasien ",$kondisihapus,"?act=Detail&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$id)),"e"));
+                    if((!empty($filehapus))&&is_file($filehapus)){
+                        unlink($filehapus);
+                    }
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }

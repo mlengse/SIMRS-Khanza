@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -30,6 +31,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -512,7 +514,7 @@ public final class DlgPemasukanLain extends javax.swing.JDialog {
         FormInput.add(btnPetugas);
         btnPetugas.setBounds(409, 42, 28, 23);
 
-        jLabel14.setText("Ketegori :");
+        jLabel14.setText("Kategori :");
         jLabel14.setName("jLabel14"); // NOI18N
         FormInput.add(jLabel14);
         jLabel14.setBounds(0, 12, 80, 23);
@@ -764,13 +766,13 @@ public final class DlgPemasukanLain extends javax.swing.JDialog {
                         psakun=koneksi.prepareStatement(
                             "select kategori_pemasukan_lain.kd_rek,kategori_pemasukan_lain.kd_rek2 from kategori_pemasukan_lain where kategori_pemasukan_lain.kode_kategori=?");
                         try{
-                            psakun.setString(1,KdKategori.getText());
+                            psakun.setString(1,tbResep.getValueAt(tbResep.getSelectedRow(),7).toString());
                             rs=psakun.executeQuery();
                             if(rs.next()){
-                                if(Sequel.menyimpantf2("tampjurnal","?,?,?,?",4,new String[]{rs.getString(1),"Akun",pemasukan.getText(),"0"})==false){
+                                if(Sequel.menyimpantf2("tampjurnal","?,?,?,?",4,new String[]{rs.getString(1),"Akun",tbResep.getValueAt(tbResep.getSelectedRow(),4).toString(),"0"})==false){
                                     sukses=false;
                                 } 
-                                if(Sequel.menyimpantf2("tampjurnal","?,?,?,?",4,new String[]{rs.getString(2),"Kontra Akun","0",pemasukan.getText()})==false){
+                                if(Sequel.menyimpantf2("tampjurnal","?,?,?,?",4,new String[]{rs.getString(2),"Kontra Akun","0",tbResep.getValueAt(tbResep.getSelectedRow(),4).toString()})==false){
                                     sukses=false;
                                 }
                                 if(sukses==true){
@@ -810,6 +812,7 @@ public final class DlgPemasukanLain extends javax.swing.JDialog {
                 Sequel.AutoComitTrue();
                 if(sukses==true){
                     tabMode.removeRow(tbResep.getSelectedRow());
+                    LCount.setText(""+tabMode.getRowCount());
                     emptTeks();
                     hitung();
                 }
@@ -1035,7 +1038,7 @@ public final class DlgPemasukanLain extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                         Valid.MyReportqry("rptPemasukanLain.jasper","report","::[ Data Pemasukan Lain-Lain ]::",
                             "select pemasukan_lain.no_masuk,pemasukan_lain.tanggal, pemasukan_lain.keterangan, pemasukan_lain.keperluan, pemasukan_lain.besar, pemasukan_lain.nip, "+
                             "petugas.nama,pemasukan_lain.kode_kategori,kategori_pemasukan_lain.nama_kategori "+
@@ -1092,8 +1095,8 @@ public final class DlgPemasukanLain extends javax.swing.JDialog {
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
-            runBackground(() ->tampil());
             TCari.setText("");
+            runBackground(() ->tampil());
         }else{
             Valid.pindah(evt, BtnCari, NmPtg);
         }
@@ -1410,7 +1413,7 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
         }
         LCount.setText(""+tabMode.getRowCount());
         if(total>0){
-            tabMode.addRow(new Object[]{"",">> Total Pemasukan :","","",total,"","",""}); 
+            tabMode.addRow(new Object[]{"",">> Total Pemasukan :","","",total,"","","",""}); 
         }        
     }
 
@@ -1429,7 +1432,7 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
             Nomor.setText(tbResep.getValueAt(tbResep.getSelectedRow(),0).toString());
             NmKategori.setText(tbResep.getValueAt(tbResep.getSelectedRow(),2).toString().replaceAll(tbResep.getValueAt(tbResep.getSelectedRow(),6).toString()+" ",""));
             NmPtg.setText(tbResep.getValueAt(tbResep.getSelectedRow(),3).toString().replaceAll(tbResep.getValueAt(tbResep.getSelectedRow(),8).toString()+" ",""));
-            pemasukan.setText(Valid.SetAngka6(Double.parseDouble(tbResep.getValueAt(tbResep.getSelectedRow(),4).toString())));
+            pemasukan.setText(new BigDecimal(tbResep.getValueAt(tbResep.getSelectedRow(),4).toString()).stripTrailingZeros().toPlainString());
             Keterangan.setText(tbResep.getValueAt(tbResep.getSelectedRow(),5).toString());
             Keperluan.setText(tbResep.getValueAt(tbResep.getSelectedRow(),6).toString());
             KdKategori.setText(tbResep.getValueAt(tbResep.getSelectedRow(),7).toString());

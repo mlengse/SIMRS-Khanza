@@ -1,3 +1,10 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+?>
 <div id="post">
     <div align="center" class="link">
         <a href=?act=InputPencapaianKinerja&action=TAMBAH>| Input Data |</a>
@@ -8,21 +15,23 @@
         <form name="frm_pelatihan" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action             = isset($_GET['action'])?$_GET['action']:NULL;
-                $kode_pencapaian    = validTeks(str_replace("_"," ",isset($_GET['kode_pencapaian'])?$_GET['kode_pencapaian']:NULL));
-                if($action == "TAMBAH"){
-                    $kode_pencapaian  = validTeks(str_replace("_"," ",isset($_GET['kode_pencapaian'])?$_GET['kode_pencapaian']:NULL));
+                $action             = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $kode_pencapaian    = validTeks(isset($iyem['kode_pencapaian'])?$iyem['kode_pencapaian']:"");
+                if($action != "UBAH"){
                     $nama_pencapaian  = "";
                     $indek            = "";
-                }else if($action == "UBAH"){
+                }else{
                     $_sql             = "SELECT * FROM pencapaian_kinerja WHERE kode_pencapaian='$kode_pencapaian'";
                     $hasil            = bukaquery($_sql);
                     $baris            = mysqli_fetch_row($hasil);
+                    if(!$baris){
+                        $baris = array_fill(0,3,"");
+                    }
                     $kode_pencapaian  = $baris[0];
                     $nama_pencapaian  = $baris[1];
                     $indek            = $baris[2];
                 }
-                echo"<input type=hidden name=kode_pencapaian value=$kode_pencapaian><input type=hidden name=action value=$action>";
+                echo"<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -48,10 +57,10 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $kode_pencapaian    = validTeks(trim($_POST['kode_pencapaian']));
-                    $nama_pencapaian    = validTeks(trim($_POST['nama_pencapaian']));
-                    $indek              = validangka(trim($_POST['indek']));
-                    if ((isset($kode_pencapaian))&&(isset($nama_pencapaian))&&(isset($indek))) {
+                    $kode_pencapaian    = validTeks(trim(isset($_POST['kode_pencapaian'])?$_POST['kode_pencapaian']:""));
+                    $nama_pencapaian    = validTeks(trim(isset($_POST['nama_pencapaian'])?$_POST['nama_pencapaian']:""));
+                    $indek              = validangka(trim(isset($_POST['indek'])?$_POST['indek']:""));
+                    if (($kode_pencapaian!=="")&&($nama_pencapaian!=="")&&($indek!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {

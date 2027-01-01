@@ -5,6 +5,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -139,6 +140,7 @@ public class DlgCariReturBeli extends javax.swing.JDialog {
         NoRetur.setDocument(new batasInput((byte)25).getKata(NoRetur));
         NoFaktur.setDocument(new batasInput((byte)25).getKata(NoFaktur));
         Kdptg.setDocument(new batasInput((byte)25).getKata(Kdptg));
+        TCari.setDocument(new batasInput((byte)100).getKata(TCari));
     }
     
 
@@ -850,25 +852,47 @@ public class DlgCariReturBeli extends javax.swing.JDialog {
                         break;
                     case "Laporan 5 (Jasper)":
                         if(ceksukses==false){
-                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                            StringBuilder iyemcetak = new StringBuilder();
                             int row=tabMode.getRowCount();
                             for(i=0;i<row;i++){  
-                                Sequel.menyimpan("temporary","'"+i+"','"+
-                                                tabMode.getValueAt(i,0).toString()+"','"+
-                                                tabMode.getValueAt(i,1).toString()+"','"+
-                                                tabMode.getValueAt(i,2).toString()+"','"+
-                                                tabMode.getValueAt(i,3).toString()+"','"+
-                                                tabMode.getValueAt(i,4).toString()+"','"+
-                                                tabMode.getValueAt(i,5).toString()+"','"+
-                                                tabMode.getValueAt(i,6).toString()+"','"+
-                                                tabMode.getValueAt(i,7).toString()+"','"+
-                                                tabMode.getValueAt(i,8).toString()+"','"+
-                                                tabMode.getValueAt(i,9).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi Retur Beli"); 
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString())).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString())).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString())).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString())).append("\",").
+                                                append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(i,4).toString())).append("\",").
+                                                append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(i,5).toString())).append("\",").
+                                                append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(i,6).toString())).append("\",").
+                                                append("\"temp8\":\"").append(Valid.teksJson(tabMode.getValueAt(i,7).toString())).append("\",").
+                                                append("\"temp9\":\"").append(Valid.teksJson(tabMode.getValueAt(i,8).toString())).append("\",").
+                                                append("\"temp10\":\"").append(Valid.teksJson(tabMode.getValueAt(i,9).toString())).append("\"").
+                                            append("},");
                             }
                             i++;
-                            Sequel.menyimpan("temporary","'"+i+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi Retur Beli"); 
-                            i++;
-                            Sequel.menyimpan("temporary","'"+i+"','Jumlah Total :','','','','','','','',' ','"+LTotal.getText()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi Retur Beli"); 
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"\",").
+                                            append("\"temp2\":\"\",").
+                                            append("\"temp3\":\"\",").
+                                            append("\"temp4\":\"\",").
+                                            append("\"temp5\":\"\",").
+                                            append("\"temp6\":\"\",").
+                                            append("\"temp7\":\"\",").
+                                            append("\"temp8\":\"\",").
+                                            append("\"temp9\":\"\",").
+                                            append("\"temp10\":\"\"").
+                                        append("},");
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"Jumlah Total :\",").
+                                            append("\"temp2\":\"\",").
+                                            append("\"temp3\":\"\",").
+                                            append("\"temp4\":\"\",").
+                                            append("\"temp5\":\"\",").
+                                            append("\"temp6\":\"\",").
+                                            append("\"temp7\":\"\",").
+                                            append("\"temp8\":\"\",").
+                                            append("\"temp9\":\" \",").
+                                            append("\"temp10\":\"").append(Valid.teksJson(LTotal.getText())).append("\"").
+                                        append("},");
 
                             Map<String, Object> param = new HashMap<>();  
                             param.put("namars",akses.getnamars());
@@ -877,8 +901,9 @@ public class DlgCariReturBeli extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());   
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-                            Valid.MyReportqry("rptReturBeli.jasper","report","::[ Transaksi Retur Beli ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                            param.put("logo",cachelogo.getLogo()); 
+                            Valid.MyReportjson("rptReturBeli.jasper","report","::[ Transaksi Retur Beli ]::",iyemcetak,param);
+                            iyemcetak=null;
                         }else{
                             JOptionPane.showMessageDialog(null,"Masih proses menampilkan data, harap tunggu terlebih dahulu...!");
                         }
@@ -1019,7 +1044,9 @@ public class DlgCariReturBeli extends javax.swing.JDialog {
     }//GEN-LAST:event_TglRetur2KeyPressed
 
 private void ppHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppHapusActionPerformed
-  if(tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString().trim().equals("")){
+  if(tbDokter.getSelectedRow()== -1){
+      JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data terlebih dahulu...!!!!");
+  }else if(tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString().trim().equals("")){
       Valid.textKosong(TCari,"No.Faktur");
   }else{
      try {
@@ -1062,6 +1089,7 @@ private void ppHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                 }
 
                 if(sukses==true){
+                    Sequel.queryu("delete from tampjurnal");
                     if(Sequel.menyimpantf2("tampjurnal","'"+Sequel.cariIsi("select Retur_Ke_Suplayer from set_akun")+"','RETUR PEMBELIAN','"+Sequel.cariIsi("select sum(total) from detreturbeli where no_retur_beli='"+rs.getString("no_retur_beli")+"'")+"','0'","Rekening")==false){
                         sukses=false;
                     }    

@@ -12,6 +12,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -361,6 +362,27 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
         Latitude.setDocument(new batasInput((byte)30).getKata(Latitude)); 
         Altitude.setDocument(new batasInput((byte)30).getKata(Altitude)); 
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));                  
+        AltitudeKamar.setDocument(new batasInput((byte)30).getKata(AltitudeKamar));
+        LatitudeKamar.setDocument(new batasInput((byte)30).getKata(LatitudeKamar));
+        LongitudeKamar.setDocument(new batasInput((byte)30).getKata(LongitudeKamar));
+        AltitudeRuangOK.setDocument(new batasInput((byte)30).getKata(AltitudeRuangOK));
+        LatitudeRuangOK.setDocument(new batasInput((byte)30).getKata(LatitudeRuangOK));
+        LongitudeRuangOK.setDocument(new batasInput((byte)30).getKata(LongitudeRuangOK));
+        AltitudeRuangLabPK.setDocument(new batasInput((byte)30).getKata(AltitudeRuangLabPK));
+        LatitudeRuangLabPK.setDocument(new batasInput((byte)30).getKata(LatitudeRuangLabPK));
+        LongitudeRuangLabPK.setDocument(new batasInput((byte)30).getKata(LongitudeRuangLabPK));
+        AltitudeRuangLabPA.setDocument(new batasInput((byte)30).getKata(AltitudeRuangLabPA));
+        LatitudeRuangLabPA.setDocument(new batasInput((byte)30).getKata(LatitudeRuangLabPA));
+        LongitudeRuangLabPA.setDocument(new batasInput((byte)30).getKata(LongitudeRuangLabPA));
+        AltitudeRuangLabMB.setDocument(new batasInput((byte)30).getKata(AltitudeRuangLabMB));
+        LatitudeRuangLabMB.setDocument(new batasInput((byte)30).getKata(LatitudeRuangLabMB));
+        LongitudeRuangLabMB.setDocument(new batasInput((byte)30).getKata(LongitudeRuangLabMB));
+        AltitudeRuangRadiologi.setDocument(new batasInput((byte)30).getKata(AltitudeRuangRadiologi));
+        LatitudeRuangRadiologi.setDocument(new batasInput((byte)30).getKata(LatitudeRuangRadiologi));
+        LongitudeRuangRadiologi.setDocument(new batasInput((byte)30).getKata(LongitudeRuangRadiologi));
+        AltitudeFarmasi.setDocument(new batasInput((byte)30).getKata(AltitudeFarmasi));
+        LatitudeFarmasi.setDocument(new batasInput((byte)30).getKata(LatitudeFarmasi));
+        LongitudeFarmasi.setDocument(new batasInput((byte)30).getKata(LongitudeFarmasi));
         
         try {
             link=koneksiDB.URLFHIRSATUSEHAT();
@@ -3747,7 +3769,7 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
             if(KodeDepartemen.getText().trim().equals("")||NamaDepartemen.getText().trim().equals("")){
                 Valid.textKosong(KodeDepartemen,"Departemen/Organisasi");
             }else if(KodePoli.getText().trim().equals("")||NamaPoli.getText().trim().equals("")){
-                Valid.textKosong(KodeDepartemen,"Poli/Unit");
+                Valid.textKosong(KodePoli,"Poli/Unit");
             }else if(Longitude.getText().trim().equals("")){
                 Valid.textKosong(Longitude,"Longitude");
             }else if(Latitude.getText().trim().equals("")){
@@ -4978,7 +5000,7 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     param.put("parameter","%"+TCari.getText().trim()+"%");
                                     Valid.MyReport("rptMapingLokasiSatuSehat.jasper","report","::[ Mapping Poli/Lokasi Satu Sehat Kemenkes ]::",param);
 
@@ -5204,7 +5226,7 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     param.put("parameter","%"+TCari.getText().trim()+"%");
                                     Valid.MyReport("rptMapingLokasiSatuSehat2.jasper","report","::[ Mapping Kamar Inap/Ruang Inap Satu Sehat Kemenkes ]::",param);
 
@@ -5418,7 +5440,7 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     Valid.MyReport("rptMapingLokasiSatuSehat3.jasper","report","::[ Mapping Lokasi Ruang Operasi Satu Sehat Kemenkes ]::",param);
 
                             break;
@@ -5631,7 +5653,7 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     Valid.MyReport("rptMapingLokasiSatuSehat4.jasper","report","::[ Mapping Lokasi Ruang Laboratorium Patologi Klinis Satu Sehat Kemenkes ]::",param);
 
                             break;
@@ -5844,7 +5866,7 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     Valid.MyReport("rptMapingLokasiSatuSehat5.jasper","report","::[ Mapping Lokasi Ruang Laboratorium Patologi Anatomi Satu Sehat Kemenkes ]::",param);
 
                             break;
@@ -6057,7 +6079,7 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     Valid.MyReport("rptMapingLokasiSatuSehat6.jasper","report","::[ Mapping Lokasi Ruang Laboratorium Mikrobiologi & Bio Molekuler Satu Sehat Kemenkes ]::",param);
 
                             break;
@@ -6270,7 +6292,7 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     Valid.MyReport("rptMapingLokasiSatuSehat7.jasper","report","::[ Mapping Lokasi Ruang Radiologi Satu Sehat Kemenkes ]::",param);
 
                             break;
@@ -6495,7 +6517,7 @@ public final class SatuSehatMapingLokasi extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     param.put("parameter","%"+TCari.getText().trim()+"%");
                                     Valid.MyReport("rptMapingLokasiSatuSehat8.jasper","report","::[ Mapping Lokasi Depo/Farmasi Satu Sehat Kemenkes ]::",param);
 

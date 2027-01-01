@@ -16,6 +16,7 @@ import fungsi.akses;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -688,20 +689,22 @@ public class GrafikPegawaiPerJenjangJabatan extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                        Sequel.queryu("delete from temporary_grafik");
+                        param.put("logo",cachelogo.getLogo());
+                        StringBuilder iyemcetak = new StringBuilder();
                         for(int r=0;r<tabMode.getRowCount();r++){
-                            Sequel.menyimpan("temporary_grafik","'0','"+
-                                tabMode.getValueAt(r,0).toString()+"','"+
-                                tabMode.getValueAt(r,1).toString()+"','"+
-                                tabMode.getValueAt(r,2).toString()+"','"+
-                                tabMode.getValueAt(r,3).toString()+"','"+
-                                tabMode.getValueAt(r,4).toString()+"','"+
-                                tabMode.getValueAt(r,5).toString()+"','"+
-                                tabMode.getValueAt(r,6).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',''","Rekap");
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(r,0).toString())).append("\",").
+                                            append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(r,1).toString())).append("\",").
+                                            append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(r,2).toString())).append("\",").
+                                            append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(r,3).toString())).append("\",").
+                                            append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(r,4).toString())).append("\",").
+                                            append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(r,5).toString())).append("\",").
+                                            append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(r,6).toString())).append("\"").
+                                        append("},");
                         }
 
-                        Valid.MyReport("rptPegawaiPerJenjangJabatan.jasper","report","::[ Laporan Jumlah Pegawai Per Jenjang Jabatan ]::",param);
+                        Valid.MyReportjson("rptPegawaiPerJenjangJabatan.jasper","report","::[ Laporan Jumlah Pegawai Per Jenjang Jabatan ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){
@@ -744,7 +747,7 @@ public class GrafikPegawaiPerJenjangJabatan extends javax.swing.JDialog {
         Valid.tabelKosong(tabMode);
         try{
             ps=koneksi.prepareStatement(
-               "select jnj_jabatan.kode,count(jnj_jabatan.kode) as jumlah,jnj_jabatan.nama from pegawai inner join jnj_jabatan "+
+               "select jnj_jabatan.kode,count(jnj_jabatan.kode) as jumlah,jnj_jabatan.nama,sum(pegawai.jk='Pria') as pria,sum(pegawai.jk='Wanita') as wanita from pegawai inner join jnj_jabatan "+
                "on jnj_jabatan.kode=pegawai.jnj_jabatan where pegawai.stts_aktif='AKTIF' or pegawai.stts_aktif='CUTI' group by jnj_jabatan.kode");
             try {
                 rs=ps.executeQuery();
@@ -753,10 +756,8 @@ public class GrafikPegawaiPerJenjangJabatan extends javax.swing.JDialog {
                 totalp=0;
                 while(rs.next()){
                     total=total+rs.getDouble(2);
-                    jmll=Sequel.cariInteger("select count(jnj_jabatan.kode) from pegawai inner join jnj_jabatan "+
-                        "on jnj_jabatan.kode=pegawai.jnj_jabatan where pegawai.jk='Pria' and (pegawai.stts_aktif='AKTIF' or pegawai.stts_aktif='CUTI') and jnj_jabatan.kode=?",rs.getString(1));
-                    jmlp=Sequel.cariInteger("select count(jnj_jabatan.kode) from pegawai inner join jnj_jabatan "+
-                        "on jnj_jabatan.kode=pegawai.jnj_jabatan where pegawai.jk='Wanita' and (pegawai.stts_aktif='AKTIF' or pegawai.stts_aktif='CUTI') and jnj_jabatan.kode=?",rs.getString(1));
+                    jmll=rs.getInt("pria");
+                    jmlp=rs.getInt("wanita");
                     totall=totall+jmll;
                     totalp=totalp+jmlp;
                     tabMode.addRow(new Object[]{

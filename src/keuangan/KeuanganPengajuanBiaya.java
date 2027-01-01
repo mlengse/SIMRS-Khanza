@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -28,6 +29,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -1254,7 +1256,7 @@ public final class KeuanganPengajuanBiaya extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
                         Valid.MyReportqry("rptPengajuanBiaya.jasper","report","::[ Data Pengajuan Biaya ]::",
                                "select pengajuan_biaya.no_pengajuan,pengajuan_biaya.tanggal,pengajuan_biaya.nik,peg1.nama as namapengaju,"+
                                "peg1.bidang,peg1.departemen,pengajuan_biaya.urgensi,pengajuan_biaya.uraian_latar_belakang,pengajuan_biaya.tujuan_pengajuan,"+
@@ -1655,9 +1657,9 @@ private void NmPetugasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
             Tujuan.setText(tbObat.getValueAt(tbObat.getSelectedRow(),8).toString());
             TargetSasaran.setText(tbObat.getValueAt(tbObat.getSelectedRow(),9).toString());
             Lokasi.setText(tbObat.getValueAt(tbObat.getSelectedRow(),10).toString());
-            Jumlah.setText(tbObat.getValueAt(tbObat.getSelectedRow(),11).toString());
-            Harga.setText(tbObat.getValueAt(tbObat.getSelectedRow(),12).toString());
-            Total.setText(tbObat.getValueAt(tbObat.getSelectedRow(),13).toString());
+            Jumlah.setText(new BigDecimal(tbObat.getValueAt(tbObat.getSelectedRow(),11).toString()).stripTrailingZeros().toPlainString());
+            Harga.setText(new BigDecimal(tbObat.getValueAt(tbObat.getSelectedRow(),12).toString()).stripTrailingZeros().toPlainString());
+            Total.setText(Valid.SetAngka(Double.parseDouble(tbObat.getValueAt(tbObat.getSelectedRow(),13).toString())));
             Keterangan.setText(tbObat.getValueAt(tbObat.getSelectedRow(),14).toString());
             KdPetugasPJ.setText(tbObat.getValueAt(tbObat.getSelectedRow(),15).toString());
             NmPetugasPJ.setText(tbObat.getValueAt(tbObat.getSelectedRow(),16).toString());

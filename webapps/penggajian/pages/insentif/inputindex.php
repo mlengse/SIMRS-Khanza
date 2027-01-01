@@ -1,7 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
     
     $_sql         = "SELECT * FROM set_tahun";
     $hasil        = bukaquery($_sql);
@@ -19,19 +21,21 @@
         <form name="frm_pelatihan" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action      = isset($_GET['action'])?$_GET['action']:NULL;
-                $dep_id      = validTeks(str_replace("_"," ",isset($_GET['dep_id']))?str_replace("_"," ",$_GET['dep_id']):NULL);
-                if($action == "TAMBAH"){
-                    $dep_id       = validTeks(str_replace("_"," ",isset($_GET['dep_id']))?str_replace("_"," ",$_GET['dep_id']):NULL);
+                $action      = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $dep_id      = validTeks(isset($iyem['dep_id'])?$iyem['dep_id']:NULL);
+                if($action != "UBAH"){
                     $persen       = "";
-                }else if($action == "UBAH"){
+                }else{
                     $_sql         = "SELECT indexins.dep_id,indexins.persen FROM indexins WHERE indexins.dep_id='$dep_id' ";
                     $hasil        = bukaquery($_sql);
                     $baris        = mysqli_fetch_row($hasil);
+                    if(!$baris){
+                        $baris = array_fill(0,2,"");
+                    }
                     $dep_id       = $baris[0];
                     $persen       = $baris[1];
                 }
-                echo"<input type=hidden name=dep_id value=$dep_id><input type=hidden name=action value=$action>";
+                echo"<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -69,10 +73,10 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $dep_id    = validTeks(trim($_POST['dep_id']));
-                    $persen    = trim($_POST['persen']);
+                    $dep_id    = validTeks(trim(isset($_POST['dep_id'])?$_POST['dep_id']:""));
+                    $persen    = trim(isset($_POST['persen'])?$_POST['persen']:"");
                     $persen    = validangka($persen);
-                    if ((isset($dep_id))&&(isset($persen))) {
+                    if (($dep_id!=="")&&($persen!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {

@@ -1,9 +1,8 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $namars        = getOne("select setting.nama_instansi from setting");
     $nopernyataan  = "";
     $norawat       = "";
     

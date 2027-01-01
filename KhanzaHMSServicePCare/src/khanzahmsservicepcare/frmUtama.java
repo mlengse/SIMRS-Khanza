@@ -36,7 +36,7 @@ public class frmUtama extends javax.swing.JFrame {
     private PreparedStatement ps,pscari;
     private ResultSet rs,rscari;
     private ApiPcare api=new ApiPcare();
-    private String URL="",requestJson="",diagnosa2="",diagnosa3="",otorisasi,terapiobat="",bmhp="";
+    private String URL="",considapi="",userkeyapi="",requestJson="",diagnosa2="",diagnosa3="",otorisasi,terapiobat="",bmhp="",waktuterakhir="";
     private HttpHeaders headers,headerscari;
     private HttpEntity requestEntity;
     private ObjectMapper mapper = new ObjectMapper();
@@ -53,7 +53,9 @@ public class frmUtama extends javax.swing.JFrame {
         initComponents();
         try {
             otorisasi=koneksiDB.USERPCARE()+":"+koneksiDB.PASSPCARE()+":095";
-            URL=koneksiDB.URLAPIPCARE(); 
+            URL=koneksiDB.URLAPIPCARE();
+            considapi=koneksiDB.CONSIDAPIPCARE();
+            userkeyapi=koneksiDB.USERKEYAPIPCARE(); 
         } catch (Exception e) {
             TeksArea.append("E : "+e);
         } 
@@ -428,8 +430,10 @@ public class frmUtama extends javax.swing.JFrame {
                 String jam = nol_jam + Integer.toString(nilai_jam);
                 String menit = nol_menit + Integer.toString(nilai_menit);
                 String detik = nol_detik + Integer.toString(nilai_detik);
-                if(menit.equals("01")||menit.equals("10")||menit.equals("20")||menit.equals("30")||menit.equals("40")||menit.equals("50")){
-                    if(menit.equals("01")&&detik.equals("01")){
+                if((menit.equals("01")||menit.equals("10")||menit.equals("20")||menit.equals("30")||menit.equals("40")||menit.equals("50"))&&(!waktuterakhir.equals(jam+":"+menit))){
+                    //sekali saja di menit tersebut, sebelumnya diulang setiap detik selama satu menit
+                    waktuterakhir=jam+":"+menit;
+                    if(menit.equals("01")){
                         TeksArea.setText("");
                     }
                     
@@ -451,12 +455,12 @@ public class frmUtama extends javax.swing.JFrame {
                                 try {
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.TEXT_PLAIN);
-                                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                    headers.add("X-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("X-timestamp",utc);            
-                                    headers.add("X-signature",api.getHmac());
+                                    headers.add("X-signature",api.getHmac(utc));
                                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                                     "\"kdProviderPeserta\": \""+rs.getString("kdProviderPeserta")+"\"," +
                                                     "\"tglDaftar\": \""+Valid.SetTgl3(rs.getString("tglDaftar"))+"\"," +
@@ -492,7 +496,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             });
                                         }
                                             
-                                        Sequel.mengedit("pcare_pendaftaran","no_rawat=?","noUrut=?,status='Terkirim'",2,new String[]{response.asText(),rs.getString("no_rawat")});
+                                        Sequel.mengedit3("pcare_pendaftaran","no_rawat=?","noUrut=?,status='Terkirim'",2,new String[]{response.asText(),rs.getString("no_rawat")});
                                     }
                                 }catch (Exception ex) {
                                     TeksArea.append("Notifikasi Bridging : "+ex+"\n");
@@ -534,7 +538,7 @@ public class frmUtama extends javax.swing.JFrame {
                             "pcare_pendaftaran.kdPoli,pcare_pendaftaran.nmPoli,pcare_pendaftaran.keluhan,pcare_pendaftaran.kunjSakit,"+
                             "pcare_pendaftaran.sistole,pcare_pendaftaran.diastole,pcare_pendaftaran.beratBadan,pcare_pendaftaran.tinggiBadan,"+
                             "pcare_pendaftaran.respRate,pcare_pendaftaran.heartRate,pcare_pendaftaran.rujukBalik,pcare_pendaftaran.kdTkp,"+
-                            "pcare_pendaftaran.noUrut,pcare_pendaftaran.status from pcare_pendaftaran where pcare_pendaftaran.status='Terkirim' ");
+                            "pcare_pendaftaran.noUrut,pcare_pendaftaran.status from pcare_pendaftaran where pcare_pendaftaran.status='Terkirim' and pcare_pendaftaran.tglDaftar>=DATE_SUB(CURRENT_DATE(),INTERVAL 30 DAY)");
                         try {
                             rs=ps.executeQuery();
                             while(rs.next()){
@@ -559,12 +563,12 @@ public class frmUtama extends javax.swing.JFrame {
                                                     try {
                                                         headerscari = new HttpHeaders();
                                                         headerscari.setContentType(MediaType.TEXT_PLAIN);
-                                                        headerscari.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                        headerscari.add("X-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
-                                                        headerscari.add("X-timestamp",utc);            
-                                                        headerscari.add("X-signature",api.getHmac());
+                                                        headerscari.add("X-timestamp",utc);
+                                                        headerscari.add("X-signature",api.getHmac(utc));
                                                         headerscari.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                        headerscari.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                        headerscari.add("user_key",userkeyapi);
                                                         if(ChkRujukLanjut.isSelected()==false){
                                                             diagnosa2="null";
                                                             if(!KdDiagnosa2.getText().equals("")){
@@ -635,8 +639,8 @@ public class frmUtama extends javax.swing.JFrame {
                                                     }catch (Exception ex) {
                                                         TeksArea.append(ex+"\n");
                                                         if(ex.toString().contains("UnknownHostException")){
-                                                            Sequel.menyimpan2("pcare_kunjungan_umum","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'Terkirim',?,?,?,?,?,?,?,?,?,?","No.Urut",40,new String[]{
-                                                                TNoRw.getText(),response.asText(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),
+                                                            Sequel.menyimpan2("pcare_kunjungan_umum","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'Gagal',?,?,?,?,?,?,?,?,?,?","No.Urut",40,new String[]{
+                                                                TNoRw.getText(),"",Valid.SetTgl(TanggalKunjungan.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),
                                                                 NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Valid.MaxTeks(Keluhan.getText(),400),KdSadar.getText(),NmSadar.getText(),
                                                                 Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),Respiratory.getText(),Heartrate.getText(),
                                                                 LingkarPerut.getText(),Valid.MaxTeks(TerapiObat.getText(),2000),"3","Berobat Jalan",Valid.SetTgl(TanggalPulang.getSelectedItem()+""),
@@ -647,8 +651,8 @@ public class frmUtama extends javax.swing.JFrame {
                                                             });
                                                             TeksArea.append("Koneksi ke server PCare terputus. Data disimpan secara lokal, dan dapat dikirimkan kembali ke server PCare..!!\n");
                                                         }else if(ex.toString().contains("500")){
-                                                            Sequel.menyimpan2("pcare_kunjungan_umum","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'Terkirim',?,?,?,?,?,?,?,?,?,?","No.Urut",40,new String[]{
-                                                                TNoRw.getText(),response.asText(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),
+                                                            Sequel.menyimpan2("pcare_kunjungan_umum","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'Gagal',?,?,?,?,?,?,?,?,?,?","No.Urut",40,new String[]{
+                                                                TNoRw.getText(),"",Valid.SetTgl(TanggalKunjungan.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),
                                                                 NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Valid.MaxTeks(Keluhan.getText(),400),KdSadar.getText(),NmSadar.getText(),
                                                                 Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),Respiratory.getText(),Heartrate.getText(),
                                                                 LingkarPerut.getText(),Valid.MaxTeks(TerapiObat.getText(),2000),"3","Berobat Jalan",Valid.SetTgl(TanggalPulang.getSelectedItem()+""),
@@ -661,8 +665,8 @@ public class frmUtama extends javax.swing.JFrame {
                                                         }else if(ex.toString().contains("401")){
                                                             TeksArea.append("Username/Password salah. Lupa password? Wani piro...!\n");
                                                         }else if(ex.toString().contains("408")){
-                                                            Sequel.menyimpan2("pcare_kunjungan_umum","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'Terkirim',?,?,?,?,?,?,?,?,?,?","No.Urut",40,new String[]{
-                                                                TNoRw.getText(),response.asText(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),
+                                                            Sequel.menyimpan2("pcare_kunjungan_umum","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'Gagal',?,?,?,?,?,?,?,?,?,?","No.Urut",40,new String[]{
+                                                                TNoRw.getText(),"",Valid.SetTgl(TanggalKunjungan.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),
                                                                 NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Valid.MaxTeks(Keluhan.getText(),400),KdSadar.getText(),NmSadar.getText(),
                                                                 Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),Respiratory.getText(),Heartrate.getText(),
                                                                 LingkarPerut.getText(),Valid.MaxTeks(TerapiObat.getText(),2000),"3","Berobat Jalan",Valid.SetTgl(TanggalPulang.getSelectedItem()+""),
@@ -707,88 +711,102 @@ public class frmUtama extends javax.swing.JFrame {
                         try {
                             rs=ps.executeQuery();
                             while(rs.next()){
-                                NoKartu.setText(rs.getString("noKartu"));
-                                TPasien.setText(rs.getString("nm_pasien"));
-                                setNoRm2(rs.getString("no_rawat")); 
-                                TeksArea.append("No.Rawat : "+rs.getString("no_rawat")+" ditemukan, proses mengirim kunjungan ke server PCare BPJS.. "+"\n");
-                                headerscari = new HttpHeaders();
-                                headerscari.setContentType(MediaType.TEXT_PLAIN);
-                                headerscari.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
-                                utc=String.valueOf(api.GetUTCdatetimeAsString());
-                                headerscari.add("X-timestamp",utc);            
-                                headerscari.add("X-signature",api.getHmac());
-                                headerscari.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                headerscari.add("user_key",koneksiDB.USERKEYAPIPCARE());
-                                requestJson ="{" +
-                                                "\"noKunjungan\": null," +
-                                                "\"noKartu\": \""+NoKartu.getText()+"\"," +
-                                                "\"tglDaftar\": \""+TanggalDaftar.getSelectedItem()+"\"," +
-                                                "\"kdPoli\": \""+KdPoliTujuan.getText()+"\"," +
-                                                "\"keluhan\": \""+(Keluhan.getText().equals("")?"Tidak Ada":Keluhan.getText())+"\"," +
-                                                "\"kdSadar\": \""+KdSadar.getText()+"\"," +
-                                                "\"sistole\": "+Sistole.getText()+"," +
-                                                "\"diastole\": "+Diastole.getText()+"," +
-                                                "\"beratBadan\": "+BeratBadan.getText()+"," +
-                                                "\"tinggiBadan\": "+TinggiBadan.getText()+"," +
-                                                "\"respRate\": "+Respiratory.getText()+"," +
-                                                "\"heartRate\": "+Heartrate.getText()+"," +
-                                                "\"lingkarPerut\": "+LingkarPerut.getText()+"," +
-                                                "\"kdStatusPulang\": \"3\"," +
-                                                "\"tglPulang\": \""+TanggalPulang.getSelectedItem()+"\"," +
-                                                "\"kdDokter\": \""+KdTenagaMedis.getText()+"\"," +
-                                                "\"kdDiag1\": \""+KdDiagnosa1.getText()+"\"," +
-                                                "\"kdDiag2\": "+diagnosa2+"," +
-                                                "\"kdDiag3\": "+diagnosa3+"," +
-                                                "\"kdPoliRujukInternal\":null," +
-                                                "\"rujukLanjut\": null," +
-                                                "\"kdTacc\": -1," +
-                                                "\"alasanTacc\": null," +
-                                                "\"anamnesa\": \""+(Keluhan.getText().equals("")?"Tidak Ada":Keluhan.getText())+"\"," +
-                                                "\"alergiMakan\": \""+KdAlergiMakanan.getText()+"\"," +
-                                                "\"alergiUdara\": \""+KdAlergiUdara.getText()+"\"," +
-                                                "\"alergiObat\": \""+KdAlergiObat.getText()+"\"," +
-                                                "\"kdPrognosa\": \""+KdPrognosa.getText()+"\"," +
-                                                "\"terapiObat\": \""+(TerapiObat.getText().equals("")?"Tidak Ada":TerapiObat.getText())+"\"," +
-                                                "\"terapiNonObat\": \""+(TerapiNonObat.getText().equals("")?"Tidak Ada":TerapiNonObat.getText())+"\"," +
-                                                "\"bmhp\": \""+(BMHP.getText().equals("")?"Tidak Ada":BMHP.getText())+"\"," +
-                                                "\"suhu\": \""+TSuhu.getText()+"\"" +
-                                              "}";
-                                TeksArea.append(requestJson+"\n");
-                                requestEntity = new HttpEntity(requestJson,headerscari);
-                                requestJson=api.getRest().exchange(URL+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append(requestJson+"\n");
-                                root = mapper.readTree(requestJson);
-                                nameNode = root.path("metaData");
-                                TeksArea.append("code : "+nameNode.path("code").asText()+"\n");
-                                TeksArea.append("message : "+nameNode.path("message").asText()+"\n");
-                                if(nameNode.path("code").asText().equals("201")){
-                                    for(JsonNode list:mapper.readTree(api.Decrypt(root.path("response").asText(),utc))){
-                                        response=list.path("message");
+                                emptTeks();
+                                try {
+                                    NoKartu.setText(rs.getString("noKartu"));
+                                    TPasien.setText(rs.getString("nm_pasien"));
+                                    setNoRm2(rs.getString("no_rawat"));
+                                    diagnosa2="null";
+                                    if(!KdDiagnosa2.getText().equals("")){
+                                        diagnosa2="\""+KdDiagnosa2.getText()+"\"";
                                     }
-                                    Sequel.mengedit("pcare_kunjungan_umum","no_rawat=?","noKunjungan=?,status='Terkirim'", 2,new String[]{
-                                        response.asText(),rs.getString("no_rawat")
-                                    });
+                                    diagnosa3="null";
+                                    if(!KdDiagnosa3.getText().equals("")){
+                                        diagnosa3="\""+KdDiagnosa3.getText()+"\"";
+                                    }
+                                    TeksArea.append("No.Rawat : "+rs.getString("no_rawat")+" ditemukan, proses mengirim kunjungan ke server PCare BPJS.. "+"\n");
+                                    headerscari = new HttpHeaders();
+                                    headerscari.setContentType(MediaType.TEXT_PLAIN);
+                                    headerscari.add("X-cons-id",considapi);
+                                    utc=String.valueOf(api.GetUTCdatetimeAsString());
+                                    headerscari.add("X-timestamp",utc);
+                                    headerscari.add("X-signature",api.getHmac(utc));
+                                    headerscari.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
+                                    headerscari.add("user_key",userkeyapi);
+                                    requestJson ="{" +
+                                                    "\"noKunjungan\": null," +
+                                                    "\"noKartu\": \""+NoKartu.getText()+"\"," +
+                                                    "\"tglDaftar\": \""+TanggalDaftar.getSelectedItem()+"\"," +
+                                                    "\"kdPoli\": \""+KdPoliTujuan.getText()+"\"," +
+                                                    "\"keluhan\": \""+(Keluhan.getText().equals("")?"Tidak Ada":Keluhan.getText())+"\"," +
+                                                    "\"kdSadar\": \""+KdSadar.getText()+"\"," +
+                                                    "\"sistole\": "+Sistole.getText()+"," +
+                                                    "\"diastole\": "+Diastole.getText()+"," +
+                                                    "\"beratBadan\": "+BeratBadan.getText()+"," +
+                                                    "\"tinggiBadan\": "+TinggiBadan.getText()+"," +
+                                                    "\"respRate\": "+Respiratory.getText()+"," +
+                                                    "\"heartRate\": "+Heartrate.getText()+"," +
+                                                    "\"lingkarPerut\": "+LingkarPerut.getText()+"," +
+                                                    "\"kdStatusPulang\": \"3\"," +
+                                                    "\"tglPulang\": \""+TanggalPulang.getSelectedItem()+"\"," +
+                                                    "\"kdDokter\": \""+KdTenagaMedis.getText()+"\"," +
+                                                    "\"kdDiag1\": \""+KdDiagnosa1.getText()+"\"," +
+                                                    "\"kdDiag2\": "+diagnosa2+"," +
+                                                    "\"kdDiag3\": "+diagnosa3+"," +
+                                                    "\"kdPoliRujukInternal\":null," +
+                                                    "\"rujukLanjut\": null," +
+                                                    "\"kdTacc\": -1," +
+                                                    "\"alasanTacc\": null," +
+                                                    "\"anamnesa\": \""+(Keluhan.getText().equals("")?"Tidak Ada":Keluhan.getText())+"\"," +
+                                                    "\"alergiMakan\": \""+KdAlergiMakanan.getText()+"\"," +
+                                                    "\"alergiUdara\": \""+KdAlergiUdara.getText()+"\"," +
+                                                    "\"alergiObat\": \""+KdAlergiObat.getText()+"\"," +
+                                                    "\"kdPrognosa\": \""+KdPrognosa.getText()+"\"," +
+                                                    "\"terapiObat\": \""+(TerapiObat.getText().equals("")?"Tidak Ada":TerapiObat.getText())+"\"," +
+                                                    "\"terapiNonObat\": \""+(TerapiNonObat.getText().equals("")?"Tidak Ada":TerapiNonObat.getText())+"\"," +
+                                                    "\"bmhp\": \""+(BMHP.getText().equals("")?"Tidak Ada":BMHP.getText())+"\"," +
+                                                    "\"suhu\": \""+TSuhu.getText()+"\"" +
+                                                  "}";
+                                    TeksArea.append(requestJson+"\n");
+                                    requestEntity = new HttpEntity(requestJson,headerscari);
+                                    requestJson=api.getRest().exchange(URL+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    TeksArea.append(requestJson+"\n");
+                                    root = mapper.readTree(requestJson);
+                                    nameNode = root.path("metaData");
+                                    TeksArea.append("code : "+nameNode.path("code").asText()+"\n");
+                                    TeksArea.append("message : "+nameNode.path("message").asText()+"\n");
+                                    if(nameNode.path("code").asText().equals("201")){
+                                        for(JsonNode list:mapper.readTree(api.Decrypt(root.path("response").asText(),utc))){
+                                            response=list.path("message");
+                                        }
+                                        Sequel.mengedit3("pcare_kunjungan_umum","no_rawat=?","noKunjungan=?,status='Terkirim'", 2,new String[]{
+                                            response.asText(),rs.getString("no_rawat")
+                                        });
+                                    }
+                                } catch (Exception ex) {
+                                    TeksArea.append("Notif : "+ex+"\n");
+                                    if(ex.toString().contains("UnknownHostException")||ex.toString().contains("unreachable")){
+                                        TeksArea.append("Koneksi ke server PCare terputus. Data disimpan secara lokal, dan dapat dikirimkan kembali ke server PCare..!!"+"\n");
+                                    }else if(ex.toString().contains("500")){
+                                        TeksArea.append("Server PCare baru ngambek broooh. Data disimpan secara lokal, dan dapat dikirimkan kembali ke server PCare..!!"+"\n");
+                                    }else if(ex.toString().contains("401")){
+                                        TeksArea.append("Username/Password salah. Lupa password? Wani piro...!"+"\n");
+                                    }else if(ex.toString().contains("408")){
+                                        TeksArea.append("Time out, hayati lelah baaaang. Data disimpan secara lokal, dan dapat dikirimkan kembali ke server PCare..!!"+"\n");
+                                    }else if(ex.toString().contains("424")){
+                                        TeksArea.append("Ambil data masternya yang bener dong coy...!"+"\n");
+                                    }else if(ex.toString().contains("412")){
+                                        TeksArea.append("Tidak sesuai kondisi. Aku, kamu end...!"+"\n");
+                                    }else if(ex.toString().contains("204")){
+                                        TeksArea.append("Data tidak ditemukan...!"+"\n");
+                                    }else if(ex.toString().contains("refused")){
+                                        TeksArea.append("BPJSe ngelu...!"+"\n");
+                                    }
                                 }
+                                emptTeks();
                             }
                         } catch (Exception ex) {
                             TeksArea.append("Notif : "+ex+"\n");
-                            if(ex.toString().contains("UnknownHostException")||ex.toString().contains("unreachable")){
-                                TeksArea.append("Koneksi ke server PCare terputus. Data disimpan secara lokal, dan dapat dikirimkan kembali ke server PCare..!!"+"\n");
-                            }else if(ex.toString().contains("500")){
-                                TeksArea.append("Server PCare baru ngambek broooh. Data disimpan secara lokal, dan dapat dikirimkan kembali ke server PCare..!!"+"\n");
-                            }else if(ex.toString().contains("401")){
-                                TeksArea.append("Username/Password salah. Lupa password? Wani piro...!"+"\n");
-                            }else if(ex.toString().contains("408")){
-                                TeksArea.append("Time out, hayati lelah baaaang. Data disimpan secara lokal, dan dapat dikirimkan kembali ke server PCare..!!"+"\n");
-                            }else if(ex.toString().contains("424")){
-                                TeksArea.append("Ambil data masternya yang bener dong coy...!"+"\n");
-                            }else if(ex.toString().contains("412")){
-                                TeksArea.append("Tidak sesuai kondisi. Aku, kamu end...!"+"\n");
-                            }else if(ex.toString().contains("204")){
-                                TeksArea.append("Data tidak ditemukan...!"+"\n");
-                            }else if(ex.toString().contains("refused")){
-                                TeksArea.append("BPJSe ngelu...!"+"\n");
-                            }
                         } finally{
                             if(rs!=null){
                                 rs.close();
@@ -802,7 +820,7 @@ public class frmUtama extends javax.swing.JFrame {
                         
                         TeksArea.append("Pengiriman data obat & tindakan PCare dimulai\n");
                         ps=koneksi.prepareStatement(
-                            "select pcare_kunjungan_umum.no_rawat,pcare_kunjungan_umum.noKunjungan,pcare_kunjungan_umum.no_rkm_medis,pcare_kunjungan_umum.nm_pasien from pcare_kunjungan_umum where pcare_kunjungan_umum.status='Terkirim'");
+                            "select pcare_kunjungan_umum.no_rawat,pcare_kunjungan_umum.noKunjungan,pcare_kunjungan_umum.no_rkm_medis,pcare_kunjungan_umum.nm_pasien from pcare_kunjungan_umum where pcare_kunjungan_umum.status='Terkirim' and pcare_kunjungan_umum.tglDaftar>=DATE_SUB(CURRENT_DATE(),INTERVAL 30 DAY)");
                         try {
                             rs=ps.executeQuery();
                             while(rs.next()){
@@ -837,12 +855,12 @@ public class frmUtama extends javax.swing.JFrame {
                                             try {
                                                 headers = new HttpHeaders();
                                                 headers.setContentType(MediaType.TEXT_PLAIN);
-                                                headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                headers.add("X-cons-id",considapi);
                                                 utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                 headers.add("X-timestamp",utc);            
-                                                headers.add("X-signature",api.getHmac());
+                                                headers.add("X-signature",api.getHmac(utc));
                                                 headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                headers.add("user_key",userkeyapi);
                                                 requestJson ="{" +
                                                     "\"kdObatSK\": 0," +
                                                     "\"noKunjungan\": \""+rs.getString("noKunjungan")+"\"," +
@@ -920,16 +938,16 @@ public class frmUtama extends javax.swing.JFrame {
                                     pscari.setString(1,rs.getString("no_rawat"));
                                     rscari=pscari.executeQuery();
                                     while(rscari.next()){
-                                        if(Sequel.cariInteger("select count(kd_jenis_prw) from pcare_tindakan_ralan_diberikan where tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
+                                        if(Sequel.cariInteger("select count(kd_jenis_prw) from pcare_tindakan_ralan_diberikan where tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam_rawat")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
                                             try {
                                                 headers = new HttpHeaders();
                                                 headers.setContentType(MediaType.APPLICATION_JSON);
-                                                headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                headers.add("X-cons-id",considapi);
                                                 utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                 headers.add("X-timestamp",utc);            
-                                                headers.add("X-signature",api.getHmac());
+                                                headers.add("X-signature",api.getHmac(utc));
                                                 headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                headers.add("user_key",userkeyapi);
                                                 requestJson ="{" +
                                                     "\"kdTindakanSK\": 0," +
                                                     "\"noKunjungan\": \""+rs.getString("noKunjungan")+"\"," +
@@ -997,16 +1015,16 @@ public class frmUtama extends javax.swing.JFrame {
                                     pscari.setString(1,rs.getString("no_rawat"));
                                     rscari=pscari.executeQuery();
                                     while(rscari.next()){
-                                        if(Sequel.cariInteger("select count(kd_jenis_prw) from pcare_tindakan_ralan_diberikan where tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
+                                        if(Sequel.cariInteger("select count(kd_jenis_prw) from pcare_tindakan_ralan_diberikan where tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam_rawat")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
                                             try {
                                                 headers = new HttpHeaders();
                                                 headers.setContentType(MediaType.APPLICATION_JSON);
-                                                headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                headers.add("X-cons-id",considapi);
                                                 utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                 headers.add("X-timestamp",utc);            
-                                                headers.add("X-signature",api.getHmac());
+                                                headers.add("X-signature",api.getHmac(utc));
                                                 headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                headers.add("user_key",userkeyapi);
                                                 requestJson ="{" +
                                                     "\"kdTindakanSK\": 0," +
                                                     "\"noKunjungan\": \""+rs.getString("noKunjungan")+"\"," +
@@ -1074,16 +1092,16 @@ public class frmUtama extends javax.swing.JFrame {
                                     pscari.setString(1,rs.getString("no_rawat"));
                                     rscari=pscari.executeQuery();
                                     while(rscari.next()){
-                                        if(Sequel.cariInteger("select count(kd_jenis_prw) from pcare_tindakan_ralan_diberikan where tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
+                                        if(Sequel.cariInteger("select count(kd_jenis_prw) from pcare_tindakan_ralan_diberikan where tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam_rawat")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
                                             try {
                                                 headers = new HttpHeaders();
                                                 headers.setContentType(MediaType.APPLICATION_JSON);
-                                                headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                headers.add("X-cons-id",considapi);
                                                 utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                 headers.add("X-timestamp",utc);            
-                                                headers.add("X-signature",api.getHmac());
+                                                headers.add("X-signature",api.getHmac(utc));
                                                 headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                headers.add("user_key",userkeyapi);
                                                 requestJson ="{" +
                                                     "\"kdTindakanSK\": 0," +
                                                     "\"noKunjungan\": \""+rs.getString("noKunjungan")+"\"," +
@@ -1151,16 +1169,16 @@ public class frmUtama extends javax.swing.JFrame {
                                     pscari.setString(1,rs.getString("no_rawat"));
                                     rscari=pscari.executeQuery();
                                     while(rscari.next()){
-                                        if(Sequel.cariInteger("select count(pcare_tindakan_ranap_diberikan.kd_jenis_prw) from pcare_tindakan_ranap_diberikan where pcare_tindakan_ranap_diberikan.tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
+                                        if(Sequel.cariInteger("select count(pcare_tindakan_ranap_diberikan.kd_jenis_prw) from pcare_tindakan_ranap_diberikan where pcare_tindakan_ranap_diberikan.tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam_rawat")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
                                             try {
                                                 headers = new HttpHeaders();
                                                 headers.setContentType(MediaType.APPLICATION_JSON);
-                                                headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                headers.add("X-cons-id",considapi);
                                                 utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                 headers.add("X-timestamp",utc);            
-                                                headers.add("X-signature",api.getHmac());
+                                                headers.add("X-signature",api.getHmac(utc));
                                                 headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                headers.add("user_key",userkeyapi);
                                                 requestJson ="{" +
                                                     "\"kdTindakanSK\": 0," +
                                                     "\"noKunjungan\": \""+rs.getString("noKunjungan")+"\"," +
@@ -1228,16 +1246,16 @@ public class frmUtama extends javax.swing.JFrame {
                                     pscari.setString(1,rs.getString("no_rawat"));
                                     rscari=pscari.executeQuery();
                                     while(rscari.next()){
-                                        if(Sequel.cariInteger("select count(pcare_tindakan_ranap_diberikan.kd_jenis_prw) from pcare_tindakan_ranap_diberikan where pcare_tindakan_ranap_diberikan.tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
+                                        if(Sequel.cariInteger("select count(pcare_tindakan_ranap_diberikan.kd_jenis_prw) from pcare_tindakan_ranap_diberikan where pcare_tindakan_ranap_diberikan.tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam_rawat")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
                                             try {
                                                 headers = new HttpHeaders();
                                                 headers.setContentType(MediaType.APPLICATION_JSON);
-                                                headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                headers.add("X-cons-id",considapi);
                                                 utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                 headers.add("X-timestamp",utc);            
-                                                headers.add("X-signature",api.getHmac());
+                                                headers.add("X-signature",api.getHmac(utc));
                                                 headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                headers.add("user_key",userkeyapi);
                                                 requestJson ="{" +
                                                     "\"kdTindakanSK\": 0," +
                                                     "\"noKunjungan\": \""+rs.getString("noKunjungan")+"\"," +
@@ -1305,16 +1323,16 @@ public class frmUtama extends javax.swing.JFrame {
                                     pscari.setString(1,rs.getString("no_rawat"));
                                     rscari=pscari.executeQuery();
                                     while(rscari.next()){
-                                        if(Sequel.cariInteger("select count(pcare_tindakan_ranap_diberikan.kd_jenis_prw) from pcare_tindakan_ranap_diberikan where pcare_tindakan_ranap_diberikan.tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
+                                        if(Sequel.cariInteger("select count(pcare_tindakan_ranap_diberikan.kd_jenis_prw) from pcare_tindakan_ranap_diberikan where pcare_tindakan_ranap_diberikan.tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and jam='"+rscari.getString("jam_rawat")+"' and no_rawat='"+rs.getString("no_rawat")+"' and kd_jenis_prw='"+rscari.getString("kd_jenis_prw")+"'")==0){
                                             try {
                                                 headers = new HttpHeaders();
                                                 headers.setContentType(MediaType.APPLICATION_JSON);
-                                                headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                headers.add("X-cons-id",considapi);
                                                 utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                 headers.add("X-timestamp",utc);            
-                                                headers.add("X-signature",api.getHmac());
+                                                headers.add("X-signature",api.getHmac(utc));
                                                 headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                headers.add("user_key",userkeyapi);
                                                 requestJson ="{" +
                                                     "\"kdTindakanSK\": 0," +
                                                     "\"noKunjungan\": \""+rs.getString("noKunjungan")+"\"," +
@@ -1558,7 +1576,7 @@ public class frmUtama extends javax.swing.JFrame {
                         "pemeriksaan_ralan.berat,pemeriksaan_ralan.kesadaran,pemeriksaan_ralan.keluhan,pemeriksaan_ralan.lingkar_perut,"+
                         "pemeriksaan_ralan.penilaian,pemeriksaan_ralan.alergi,pemeriksaan_ralan.suhu_tubuh,pemeriksaan_ralan.pemeriksaan,"+
                         "pemeriksaan_ralan.instruksi from pemeriksaan_ralan where pemeriksaan_ralan.no_rawat=? "+
-                        "order by pemeriksaan_ralan.tgl_perawatan,pemeriksaan_ralan.jam_rawat desc limit 1");
+                        "order by pemeriksaan_ralan.tgl_perawatan desc,pemeriksaan_ralan.jam_rawat desc limit 1");
                 try{
                     pscari.setString(1,norwt);
                     rscari=pscari.executeQuery();
@@ -1710,13 +1728,13 @@ public class frmUtama extends javax.swing.JFrame {
                     }
                 }
             }else if(Perawatan.getSelectedIndex()==1){
-                pscari=koneksi.prepareStatement("select if(kamar_inap.tgl_keluar='0000-00-00',CURRENT_DATE(),kamar_inap.tgl_keluar) as tgl_keluar,kamar_inap.stts_pulang from kamar_inap where kamar_inap.no_rawat=? order by kamar_inap.tgl_masuk,kamar_inap.jam_masuk desc limit 1 ");
+                pscari=koneksi.prepareStatement("select if(kamar_inap.tgl_keluar='0000-00-00',CURRENT_DATE(),kamar_inap.tgl_keluar) as tgl_keluar,kamar_inap.stts_pulang from kamar_inap where kamar_inap.no_rawat=? order by kamar_inap.tgl_masuk desc,kamar_inap.jam_masuk desc limit 1 ");
                 try{
                     pscari.setString(1,norwt);
                     rscari=pscari.executeQuery();
                     if(rscari.next()){
                         TanggalPulang.setDate(rscari.getDate("tgl_keluar"));
-                        if(rscari.getString("stts_pulang").equals("Sehat")||rscari.getString("stts_pulang").equals("Sembuh")||rscari.getString("stts_pulang").equals("Membaik")||rscari.getString("stts_pulang").equals("Atas Perscarietujuan Dokter")){
+                        if(rscari.getString("stts_pulang").equals("Sehat")||rscari.getString("stts_pulang").equals("Sembuh")||rscari.getString("stts_pulang").equals("Membaik")||rscari.getString("stts_pulang").equals("Atas Persetujuan Dokter")){
                             KdStatusPulang.setText("0");
                             NmStatusPulang.setText("Sembuh");
                         }else if(rscari.getString("stts_pulang").equals("Rujuk")){
@@ -1746,7 +1764,7 @@ public class frmUtama extends javax.swing.JFrame {
                 
                 pscari=koneksi.prepareStatement(
                         "select pemeriksaan_ranap.tensi, pemeriksaan_ranap.nadi, pemeriksaan_ranap.respirasi, pemeriksaan_ranap.tinggi, pemeriksaan_ranap.berat, pemeriksaan_ranap.keluhan,pemeriksaan_ranap.kesadaran,pemeriksaan_ranap.penilaian,"+
-                        "pemeriksaan_ranap.alergi,pemeriksaan_ranap.suhu_tubuh,pemeriksaan_ranap.pemeriksaan,pemeriksaan_ranap.instruksi from pemeriksaan_ranap where pemeriksaan_ranap.no_rawat=? order by pemeriksaan_ranap.tgl_perawatan,pemeriksaan_ranap.jam_rawat desc limit 1");
+                        "pemeriksaan_ranap.alergi,pemeriksaan_ranap.suhu_tubuh,pemeriksaan_ranap.pemeriksaan,pemeriksaan_ranap.instruksi from pemeriksaan_ranap where pemeriksaan_ranap.no_rawat=? order by pemeriksaan_ranap.tgl_perawatan desc,pemeriksaan_ranap.jam_rawat desc limit 1");
                 try{
                     pscari.setString(1,norwt);
                     rscari=pscari.executeQuery();

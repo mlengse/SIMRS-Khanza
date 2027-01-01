@@ -11,6 +11,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -93,15 +94,11 @@ public final class DlgAuditSterilisasiAlat extends javax.swing.JDialog {
 
         tabMode=new DefaultTableModel(null,new Object[]{
             "Tanggal Audit","ID Ruang","Ruang/Unit","1.Petugas pakai alat pelindung diri ( masker, sarung tangan, gaun) lengkap",
-            "2.Perendaman alat sampai seluruh permukaan alat",
-            "3.Perendaman menggunakan cairan enzymatic selama 10-15 menit",
+            "2.Perendaman alat sampai seluruh permukaan alat","3.Perendaman menggunakan cairan enzymatic selama 10-15 menit",
             "4.Petugas membersihkan alat dengan sikat lembut dan sampai ke sela - sela alat ",
-            "5.Peralatan dibersihkan dengan air mengalir setelah direndam dengan enzmatic",
-            "6.Petugas mengeringkan alat yang telah dibersihkan",
-            "7.Petugas melepaskan APD yang sudah dipakai",
-            "8.Petugas melakukan kebersihan tangan",
-            "9.Petugas melakukan pengepakan alat dan pelebelan alat",
-            "10.Petugas membawa alat yang sudah siap untuk disterilkan ke ruang steril",
+            "5.Peralatan dibersihkan dengan air mengalir setelah direndam dengan enzmatic","6.Petugas mengeringkan alat yang telah dibersihkan",
+            "7.Petugas melepaskan APD yang sudah dipakai","8.Petugas melakukan kebersihan tangan",
+            "9.Petugas melakukan pengepakan alat dan pelebelan alat","10.Petugas membawa alat yang sudah siap untuk disterilkan ke ruang steril",
             "11.Alat yang sudah steril disimpan dalam lemari tertutup dengan jarak dari lantai ± 60cm tidak tercampur dengan barang lain","Ttl.Nilai(%)"
         }){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
@@ -1139,7 +1136,7 @@ public final class DlgAuditSterilisasiAlat extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                        param.put("logo",cachelogo.getLogo()); 
             
                         if(TCari.getText().trim().equals("")){
                             Valid.MyReportqry("rptAuditSterilisasiAlat.jasper","report","::[ Data Audit Sterilisasi Alat ]::",

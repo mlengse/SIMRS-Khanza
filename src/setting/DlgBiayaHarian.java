@@ -21,6 +21,7 @@ import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.WindowEvent;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -66,6 +67,14 @@ public class DlgBiayaHarian extends javax.swing.JDialog {
         Object[] row={"Nomer Kamar","Nama Kamar","Nama Biaya","Jumlah","Besar Biaya"};
         tabMode=new DefaultTableModel(null,row){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
+              Class[] types = new Class[] {
+                 java.lang.Object.class,java.lang.Object.class,java.lang.Object.class,java.lang.Object.class,
+                 java.lang.Double.class
+              };
+              @Override
+              public Class getColumnClass(int columnIndex) {
+                 return types [columnIndex];
+              }
         };
 
         tbSpesialis.setModel(tabMode);
@@ -653,7 +662,7 @@ private void BtnSeek1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
 }//GEN-LAST:event_BtnSeek1KeyPressed
 
 private void JumlahKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_JumlahKeyPressed
-      Valid.pindah(evt,NmBiaya,NmBiaya);
+      Valid.pindah(evt,NmBiaya,BiayaHarian);
 }//GEN-LAST:event_JumlahKeyPressed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
@@ -749,7 +758,7 @@ private void JumlahKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Ju
                 rs=ps.executeQuery();
                 while(rs.next()){
                     tabMode.addRow(new Object[]{
-                        rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4),Valid.SetAngka(rs.getDouble(5))
+                        rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getDouble(5)
                     });
                  }
             } catch (Exception e) {
@@ -785,7 +794,7 @@ private void JumlahKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Ju
             isKmr();
             NmBiaya.setText(tabMode.getValueAt(row,2).toString());
             Jumlah.setText(tabMode.getValueAt(row,3).toString());
-            BiayaHarian.setText(tabMode.getValueAt(row,4).toString());
+            BiayaHarian.setText(new BigDecimal(tabMode.getValueAt(row,4).toString()).stripTrailingZeros().toPlainString());
         }
     }
     

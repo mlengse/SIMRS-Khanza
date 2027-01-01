@@ -32,7 +32,7 @@ import org.springframework.http.MediaType;
 public class frmUtama extends javax.swing.JFrame {
     private  Connection koneksi=koneksiDB.condb();
     private  sekuel Sequel=new sekuel();
-    private  String requestJson,URL="",utc="",link="",datajam="",nol_jam = "",nol_menit = "",nol_detik = "",jam="",menit="",
+    private  String requestJson,URL="",utc="",link="",considapi="",userkeyapi="",datajam="",nol_jam = "",nol_menit = "",nol_detik = "",jam="",menit="",
                 detik="",hari="",noresep="",kodepoli="",kodedokter="",kodebpjs=Sequel.cariIsi("select password_asuransi.kd_pj from password_asuransi");
     private  ApiMobileJKN api=new ApiMobileJKN();
     private  HttpHeaders headers;
@@ -43,6 +43,7 @@ public class frmUtama extends javax.swing.JFrame {
     private  PreparedStatement ps,ps2;
     private  ResultSet rs,rs2;
     private  Calendar cal = Calendar.getInstance();
+    private  String tanggalreset="";
     private  int day = cal.get(Calendar.DAY_OF_WEEK);
     private  SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     private  SimpleDateFormat tanggalFormat = new SimpleDateFormat("yyyy-MM-dd");
@@ -56,6 +57,8 @@ public class frmUtama extends javax.swing.JFrame {
         initComponents();
         try {
             link=koneksiDB.URLAPIMOBILEJKN();
+            considapi=koneksiDB.CONSIDAPIMOBILEJKN();
+            userkeyapi=koneksiDB.USERKEYAPIMOBILEJKN();
         } catch (Exception e) {
             System.out.println("E : "+e);
         }
@@ -179,6 +182,10 @@ public class frmUtama extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     // End of variables declaration//GEN-END:variables
     private void jam(){
+        date = new Date();
+        if(((date.getHours()*60)+date.getMinutes())>=61){
+            tanggalreset=tanggalFormat.format(date);
+        }
         ActionListener taskPerformer = new ActionListener(){
             private int nilai_jam;
             private int nilai_menit;
@@ -211,13 +218,15 @@ public class frmUtama extends javax.swing.JFrame {
                 jam = nol_jam + Integer.toString(nilai_jam);
                 menit = nol_menit + Integer.toString(nilai_menit);
                 detik = nol_detik + Integer.toString(nilai_detik);
-                if(jam.equals("01")&&menit.equals("01")&&detik.equals("01")){
+                if((((nilai_jam*60)+nilai_menit)>=61)&&(!tanggalreset.equals(tanggalFormat.format(now)))){
+                    tanggalreset=tanggalFormat.format(now);
                     TeksArea.setText("");
                     date = new Date();  
                     Tanggal1.setText(tanggalFormat.format(date)); 
                     Tanggal2.setText(tanggalFormat.format(date)); 
                 }
                 if(detik.equals("01")&&((nilai_menit%10)==0)){
+                    cal=Calendar.getInstance();
                     day=cal.get(Calendar.DAY_OF_WEEK);
                     switch (day) {
                         case 1:
@@ -269,11 +278,11 @@ public class frmUtama extends javax.swing.JFrame {
                                 try {     
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                    headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                    headers.add("x-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("x-timestamp",utc);
                                     headers.add("x-signature",api.getHmac(utc));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                                     "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                     "\"jenispasien\": \"JKN\"," +
@@ -334,11 +343,11 @@ public class frmUtama extends javax.swing.JFrame {
                                 try {     
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                    headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                    headers.add("x-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("x-timestamp",utc);
                                     headers.add("x-signature",api.getHmac(utc));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                                      "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                      "\"keterangan\": \""+rs.getString("keterangan")+"\"" +
@@ -350,21 +359,22 @@ public class frmUtama extends javax.swing.JFrame {
                                     //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                     root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                     nameNode = root.path("metadata");
+                                    TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                     if(nameNode.path("code").asText().equals("200")){
-                                        Sequel.queryu2("update referensi_mobilejkn_bpjs_batal set statuskirim='Sudah' where nomorreferensi='"+rs.getString("nomorreferensi")+"'");
+                                        Sequel.queryu2("update referensi_mobilejkn_bpjs_batal set statuskirim='Sudah' where nobooking='"+rs.getString("nobooking")+"'");
                                         datajam=rs.getString("tanggalbatal");
                                         if(!datajam.equals("")){
-                                            if(Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid","?,?,?","task id",3,new String[]{rs.getString("no_rawat"),"99",datajam})==true){
+                                            if(Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid","?,?,?","task id",3,new String[]{rs.getString("no_rawat_batal"),"99",datajam})==true){
                                                 parsedDate = dateFormat.parse(datajam);
                                                 try {     
                                                     TeksArea.append("Menjalankan WS taskid batal pelayanan poli Mobile JKN Pasien BPJS\n");
                                                     headers = new HttpHeaders();
                                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                                    headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                                    headers.add("x-cons-id",considapi);
                                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                     headers.add("x-timestamp",utc);
                                                     headers.add("x-signature",api.getHmac(utc));
-                                                    headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                                    headers.add("user_key",userkeyapi);
                                                     requestJson ="{" +
                                                                      "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                                      "\"taskid\": \"99\"," +
@@ -377,17 +387,17 @@ public class frmUtama extends javax.swing.JFrame {
                                                     //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                     root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                     nameNode = root.path("metadata");
-                                                    if(!nameNode.path("code").asText().equals("200")){
-                                                        Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
+                                                    if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
+                                                        Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat_batal")+"'");
                                                     }  
                                                     TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                 }catch (Exception ex) {
                                                     System.out.println("Notifikasi Bridging : "+ex);
+                                                    Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat_batal")+"'");
                                                 }
                                             }
                                         }
                                     }  
-                                    TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                 }catch (Exception ex) {
                                     System.out.println("Notifikasi Bridging : "+ex);
                                 }
@@ -427,11 +437,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             TeksArea.append("Menjalankan WS taskid mulai tunggu poli Mobile JKN Pasien BPJS\n");
                                             headers = new HttpHeaders();
                                             headers.setContentType(MediaType.APPLICATION_JSON);
-                                            headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                            headers.add("x-cons-id",considapi);
                                             utc=String.valueOf(api.GetUTCdatetimeAsString());
                                             headers.add("x-timestamp",utc);
                                             headers.add("x-signature",api.getHmac(utc));
-                                            headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                            headers.add("user_key",userkeyapi);
                                             requestJson ="{" +
                                                              "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                              "\"taskid\": \"3\"," +
@@ -444,12 +454,13 @@ public class frmUtama extends javax.swing.JFrame {
                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             nameNode = root.path("metadata");
-                                            if(!nameNode.path("code").asText().equals("200")){
+                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='3' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }  
                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                         }catch (Exception ex) {
                                             System.out.println("Notifikasi Bridging : "+ex);
+                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='3' and no_rawat='"+rs.getString("no_rawat")+"'");
                                         }
                                     }
                                 }
@@ -462,11 +473,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             TeksArea.append("Menjalankan WS taskid mulai pelayanan poli Mobile JKN Pasien BPJS\n");
                                             headers = new HttpHeaders();
                                             headers.setContentType(MediaType.APPLICATION_JSON);
-                                            headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                            headers.add("x-cons-id",considapi);
                                             utc=String.valueOf(api.GetUTCdatetimeAsString());
                                             headers.add("x-timestamp",utc);
                                             headers.add("x-signature",api.getHmac(utc));
-                                            headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                            headers.add("user_key",userkeyapi);
                                             requestJson ="{" +
                                                              "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                              "\"taskid\": \"4\"," +
@@ -479,12 +490,13 @@ public class frmUtama extends javax.swing.JFrame {
                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             nameNode = root.path("metadata");
-                                            if(!nameNode.path("code").asText().equals("200")){
+                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='4' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }   
                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                         }catch (Exception ex) {
                                             System.out.println("Notifikasi Bridging : "+ex);
+                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='4' and no_rawat='"+rs.getString("no_rawat")+"'");
                                         }
                                     }
                                 }
@@ -497,11 +509,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             TeksArea.append("Menjalankan WS taskid selesai pelayanan poli Mobile JKN Pasien BPJS\n");
                                             headers = new HttpHeaders();
                                             headers.setContentType(MediaType.APPLICATION_JSON);
-                                            headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                            headers.add("x-cons-id",considapi);
                                             utc=String.valueOf(api.GetUTCdatetimeAsString());
                                             headers.add("x-timestamp",utc);
                                             headers.add("x-signature",api.getHmac(utc));
-                                            headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                            headers.add("user_key",userkeyapi);
                                             requestJson ="{" +
                                                              "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                              "\"taskid\": \"5\"," +
@@ -514,12 +526,13 @@ public class frmUtama extends javax.swing.JFrame {
                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             nameNode = root.path("metadata");
-                                            if(!nameNode.path("code").asText().equals("200")){
+                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='5' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }  
                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                         }catch (Exception ex) {
                                             System.out.println("Notifikasi Bridging : "+ex);
+                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='5' and no_rawat='"+rs.getString("no_rawat")+"'");
                                         }
                                     }
                                 }
@@ -530,11 +543,11 @@ public class frmUtama extends javax.swing.JFrame {
                                         TeksArea.append("Menjalankan WS tambah antrian farmasi Mobile JKN Pasien BPJS\n");
                                         headers = new HttpHeaders();
                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                        headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                        headers.add("x-cons-id",considapi);
                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                         headers.add("x-timestamp",utc);
                                         headers.add("x-signature",api.getHmac(utc));
-                                        headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                        headers.add("user_key",userkeyapi);
                                         requestJson ="{" +
                                                          "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                          "\"jenisresep\": \""+(Sequel.cariInteger("select count(resep_dokter_racikan.no_resep) from resep_dokter_racikan where resep_dokter_racikan.no_resep=?",noresep)>0?"Racikan":"Non Racikan")+"\"," +
@@ -562,11 +575,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             TeksArea.append("Menjalankan WS taskid permintaan resep poli Mobile JKN Pasien BPJS\n");
                                             headers = new HttpHeaders();
                                             headers.setContentType(MediaType.APPLICATION_JSON);
-                                            headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                            headers.add("x-cons-id",considapi);
                                             utc=String.valueOf(api.GetUTCdatetimeAsString());
                                             headers.add("x-timestamp",utc);
                                             headers.add("x-signature",api.getHmac(utc));
-                                            headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                            headers.add("user_key",userkeyapi);
                                             requestJson ="{" +
                                                              "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                              "\"taskid\": \"6\"," +
@@ -579,12 +592,13 @@ public class frmUtama extends javax.swing.JFrame {
                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             nameNode = root.path("metadata");
-                                            if(!nameNode.path("code").asText().equals("200")){
+                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='6' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }  
                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                         }catch (Exception ex) {
                                             System.out.println("Notifikasi Bridging : "+ex);
+                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='6' and no_rawat='"+rs.getString("no_rawat")+"'");
                                         }
                                     }
                                 }
@@ -597,11 +611,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             TeksArea.append("Menjalankan WS taskid validasi resep poli Mobile JKN Pasien BPJS\n");
                                             headers = new HttpHeaders();
                                             headers.setContentType(MediaType.APPLICATION_JSON);
-                                            headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                            headers.add("x-cons-id",considapi);
                                             utc=String.valueOf(api.GetUTCdatetimeAsString());
                                             headers.add("x-timestamp",utc);
                                             headers.add("x-signature",api.getHmac(utc));
-                                            headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                            headers.add("user_key",userkeyapi);
                                             requestJson ="{" +
                                                              "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                              "\"taskid\": \"7\"," +
@@ -614,12 +628,13 @@ public class frmUtama extends javax.swing.JFrame {
                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             nameNode = root.path("metadata");
-                                            if(!nameNode.path("code").asText().equals("200")){
+                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='7' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }  
                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                         }catch (Exception ex) {
                                             System.out.println("Notifikasi Bridging : "+ex);
+                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='7' and no_rawat='"+rs.getString("no_rawat")+"'");
                                         }
                                     }
                                 }
@@ -632,11 +647,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             TeksArea.append("Menjalankan WS taskid batal pelayanan poli Mobile JKN Pasien BPJS\n");
                                             headers = new HttpHeaders();
                                             headers.setContentType(MediaType.APPLICATION_JSON);
-                                            headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                            headers.add("x-cons-id",considapi);
                                             utc=String.valueOf(api.GetUTCdatetimeAsString());
                                             headers.add("x-timestamp",utc);
                                             headers.add("x-signature",api.getHmac(utc));
-                                            headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                            headers.add("user_key",userkeyapi);
                                             requestJson ="{" +
                                                              "\"kodebooking\": \""+rs.getString("nobooking")+"\"," +
                                                              "\"taskid\": \"99\"," +
@@ -649,12 +664,13 @@ public class frmUtama extends javax.swing.JFrame {
                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                             nameNode = root.path("metadata");
-                                            if(!nameNode.path("code").asText().equals("200")){
+                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }  
                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                         }catch (Exception ex) {
                                             System.out.println("Notifikasi Bridging : "+ex);
+                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                         }
                                     }
                                 }
@@ -696,11 +712,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 if(!rs.getString("kd_pj").equals(kodebpjs)){
                                                     headers = new HttpHeaders();
                                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                                    headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                                    headers.add("x-cons-id",considapi);
                                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                     headers.add("x-timestamp",utc);
                                                     headers.add("x-signature",api.getHmac(utc));
-                                                    headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                                    headers.add("user_key",userkeyapi);
                                                     requestJson ="{" +
                                                                     "\"kodebooking\": \""+rs.getString("no_rawat")+"\"," +
                                                                     "\"jenispasien\": \"NON JKN\"," +
@@ -744,14 +760,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                 if(Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid","?,?,?","task id",3,new String[]{rs.getString("no_rawat"),"3",datajam})==true){
                                                     parsedDate = dateFormat.parse(datajam);
                                                     try {     
-                                                        TeksArea.append("Menjalankan WS taskid mulai tunggu poli Mobile JKN Pasien Non BPJS/BPS Onsite\n");
+                                                        TeksArea.append("Menjalankan WS taskid mulai tunggu poli Mobile JKN Pasien Non BPJS/BPJS Onsite\n");
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                                        headers.add("x-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("x-timestamp",utc);
                                                         headers.add("x-signature",api.getHmac(utc));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                                          "\"kodebooking\": \""+rs.getString("no_rawat")+"\"," +
                                                                          "\"taskid\": \"3\"," +
@@ -764,12 +780,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                         //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         nameNode = root.path("metadata");
-                                                        if(!nameNode.path("code").asText().equals("200")){
+                                                        if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                             Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='3' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }  
                                                         TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                     }catch (Exception ex) {
                                                         System.out.println("Notifikasi Bridging : "+ex);
+                                                        Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='3' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                     }
                                                 }
                                             }
@@ -779,14 +796,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                 if(Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid","?,?,?","task id",3,new String[]{rs.getString("no_rawat"),"4",datajam})==true){
                                                     parsedDate = dateFormat.parse(datajam);
                                                     try {     
-                                                        TeksArea.append("Menjalankan WS taskid mulai pelayanan poli Mobile JKN Pasien Non BPJS/BPS Onsite\n");
+                                                        TeksArea.append("Menjalankan WS taskid mulai pelayanan poli Mobile JKN Pasien Non BPJS/BPJS Onsite\n");
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                                        headers.add("x-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("x-timestamp",utc);
                                                         headers.add("x-signature",api.getHmac(utc));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                                          "\"kodebooking\": \""+rs.getString("no_rawat")+"\"," +
                                                                          "\"taskid\": \"4\"," +
@@ -799,12 +816,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                         //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         nameNode = root.path("metadata");
-                                                        if(!nameNode.path("code").asText().equals("200")){
+                                                        if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                             Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='4' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }   
                                                         TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                     }catch (Exception ex) {
                                                         System.out.println("Notifikasi Bridging : "+ex);
+                                                        Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='4' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                     }
                                                 }
                                             }
@@ -814,14 +832,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                 if(Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid","?,?,?","task id",3,new String[]{rs.getString("no_rawat"),"5",datajam})==true){
                                                     parsedDate = dateFormat.parse(datajam);
                                                     try {     
-                                                        TeksArea.append("Menjalankan WS taskid selesai pelayanan poli Mobile JKN Pasien Non BPJS/BPS Onsite\n");
+                                                        TeksArea.append("Menjalankan WS taskid selesai pelayanan poli Mobile JKN Pasien Non BPJS/BPJS Onsite\n");
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                                        headers.add("x-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("x-timestamp",utc);
                                                         headers.add("x-signature",api.getHmac(utc));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                                          "\"kodebooking\": \""+rs.getString("no_rawat")+"\"," +
                                                                          "\"taskid\": \"5\"," +
@@ -834,12 +852,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                         //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         nameNode = root.path("metadata");
-                                                        if(!nameNode.path("code").asText().equals("200")){
+                                                        if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                             Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='5' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }  
                                                         TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                     }catch (Exception ex) {
                                                         System.out.println("Notifikasi Bridging : "+ex);
+                                                        Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='5' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                     }
                                                 }
                                             }
@@ -847,14 +866,14 @@ public class frmUtama extends javax.swing.JFrame {
                                             noresep=Sequel.cariIsi("select resep_obat.no_resep from resep_obat where resep_obat.no_rawat=?",rs.getString("no_rawat"));
                                             if(!noresep.equals("")){
                                                 try {     
-                                                    TeksArea.append("Menjalankan WS tambah antrian farmasi Mobile JKN Pasien Non BPJS/BPS Onsite\n");
+                                                    TeksArea.append("Menjalankan WS tambah antrian farmasi Mobile JKN Pasien Non BPJS/BPJS Onsite\n");
                                                     headers = new HttpHeaders();
                                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                                    headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                                    headers.add("x-cons-id",considapi);
                                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                     headers.add("x-timestamp",utc);
                                                     headers.add("x-signature",api.getHmac(utc));
-                                                    headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                                    headers.add("user_key",userkeyapi);
                                                     requestJson ="{" +
                                                                      "\"kodebooking\": \""+rs.getString("no_rawat")+"\"," +
                                                                      "\"jenisresep\": \""+(Sequel.cariInteger("select count(resep_dokter_racikan.no_resep) from resep_dokter_racikan where resep_dokter_racikan.no_resep=?",noresep)>0?"Racikan":"Non Racikan")+"\"," +
@@ -879,14 +898,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                 if(Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid","?,?,?","task id",3,new String[]{rs.getString("no_rawat"),"6",datajam})==true){
                                                     parsedDate = dateFormat.parse(datajam);
                                                     try {     
-                                                        TeksArea.append("Menjalankan WS taskid permintaan resep poli Mobile JKN Pasien Non BPJS/BPS Onsite\n");
+                                                        TeksArea.append("Menjalankan WS taskid permintaan resep poli Mobile JKN Pasien Non BPJS/BPJS Onsite\n");
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                                        headers.add("x-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("x-timestamp",utc);
                                                         headers.add("x-signature",api.getHmac(utc));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                                          "\"kodebooking\": \""+rs.getString("no_rawat")+"\"," +
                                                                          "\"taskid\": \"6\"," +
@@ -899,12 +918,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                         //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         nameNode = root.path("metadata");
-                                                        if(!nameNode.path("code").asText().equals("200")){
+                                                        if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                             Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='6' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }  
                                                         TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                     }catch (Exception ex) {
                                                         System.out.println("Notifikasi Bridging : "+ex);
+                                                        Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='6' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                     }
                                                 }
                                             }
@@ -914,14 +934,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                 if(Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid","?,?,?","task id",3,new String[]{rs.getString("no_rawat"),"7",datajam})==true){
                                                     parsedDate = dateFormat.parse(datajam);
                                                     try {     
-                                                        TeksArea.append("Menjalankan WS taskid validasi resep poli Mobile JKN Pasien Non BPJS/BPS Onsite\n");
+                                                        TeksArea.append("Menjalankan WS taskid validasi resep poli Mobile JKN Pasien Non BPJS/BPJS Onsite\n");
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                                        headers.add("x-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("x-timestamp",utc);
                                                         headers.add("x-signature",api.getHmac(utc));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                                          "\"kodebooking\": \""+rs.getString("no_rawat")+"\"," +
                                                                          "\"taskid\": \"7\"," +
@@ -934,12 +954,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                         //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         nameNode = root.path("metadata");
-                                                        if(!nameNode.path("code").asText().equals("200")){
+                                                        if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                             Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='7' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }  
                                                         TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                     }catch (Exception ex) {
                                                         System.out.println("Notifikasi Bridging : "+ex);
+                                                        Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='7' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                     }
                                                 }
                                             }
@@ -949,14 +970,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                 if(Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid","?,?,?","task id",3,new String[]{rs.getString("no_rawat"),"99",datajam})==true){
                                                     parsedDate = dateFormat.parse(datajam);
                                                     try {     
-                                                        TeksArea.append("Menjalankan WS taskid batal pelayanan poli Mobile JKN Pasien Non BPJS/BPS Onsite\n");
+                                                        TeksArea.append("Menjalankan WS taskid batal pelayanan poli Mobile JKN Pasien Non BPJS/BPJS Onsite\n");
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("x-cons-id",koneksiDB.CONSIDAPIMOBILEJKN());
+                                                        headers.add("x-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("x-timestamp",utc);
                                                         headers.add("x-signature",api.getHmac(utc));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIMOBILEJKN());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                                          "\"kodebooking\": \""+rs.getString("no_rawat")+"\"," +
                                                                          "\"taskid\": \"99\"," +
@@ -969,12 +990,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                         //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                         nameNode = root.path("metadata");
-                                                        if(!nameNode.path("code").asText().equals("200")){
+                                                        if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                             Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }  
                                                         TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                     }catch (Exception ex) {
                                                         System.out.println("Notifikasi Bridging : "+ex);
+                                                        Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                     }
                                                 }
                                             }

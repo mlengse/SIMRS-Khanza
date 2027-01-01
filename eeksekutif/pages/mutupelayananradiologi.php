@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncarirad2 = $blnsekarang;
     $tglcarirad2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncarirad  = validTeks(trim(isset($_POST['tgl_cari_rad']))?substr($_POST['tgl_cari_rad'],6,4):$thnsekarang);
-        $blncarirad  = validTeks(trim(isset($_POST['tgl_cari_rad']))?substr($_POST['tgl_cari_rad'],3,2):$blnsekarang);
-        $tglcarirad  = validTeks(trim(isset($_POST['tgl_cari_rad']))?substr($_POST['tgl_cari_rad'],0,2):$tglsekarang);
-        $thncarirad2 = validTeks(trim(isset($_POST['tgl_cari_rad2']))?substr($_POST['tgl_cari_rad2'],6,4):$thnsekarang);
-        $blncarirad2 = validTeks(trim(isset($_POST['tgl_cari_rad2']))?substr($_POST['tgl_cari_rad2'],3,2):$blnsekarang);
-        $tglcarirad2 = validTeks(trim(isset($_POST['tgl_cari_rad2']))?substr($_POST['tgl_cari_rad2'],0,2):$tglsekarang);
+        $thncarirad  = validTeks(isset($_POST['tgl_cari_rad'])?substr($_POST['tgl_cari_rad'],6,4):$thnsekarang);
+        $blncarirad  = validTeks(isset($_POST['tgl_cari_rad'])?substr($_POST['tgl_cari_rad'],3,2):$blnsekarang);
+        $tglcarirad  = validTeks(isset($_POST['tgl_cari_rad'])?substr($_POST['tgl_cari_rad'],0,2):$tglsekarang);
+        $thncarirad2 = validTeks(isset($_POST['tgl_cari_rad2'])?substr($_POST['tgl_cari_rad2'],6,4):$thnsekarang);
+        $blncarirad2 = validTeks(isset($_POST['tgl_cari_rad2'])?substr($_POST['tgl_cari_rad2'],3,2):$blnsekarang);
+        $tglcarirad2 = validTeks(isset($_POST['tgl_cari_rad2'])?substr($_POST['tgl_cari_rad2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -82,9 +87,9 @@
                             $jumlahData     = 0;
                             $queryMutuRad   = bukaquery(
                                 "select reg_periksa.no_rkm_medis,dokter.nm_dokter,permintaan_radiologi.noorder,".
-                                "round((TIME_TO_SEC(concat(permintaan_radiologi.tgl_sampel,' ',permintaan_radiologi.jam_sampel))-TIME_TO_SEC(concat(permintaan_radiologi.tgl_permintaan,' ',permintaan_radiologi.jam_permintaan)))/60,2) as permintaansampel,".
-                                "round((TIME_TO_SEC(concat(permintaan_radiologi.tgl_hasil,' ',permintaan_radiologi.jam_hasil))-TIME_TO_SEC(concat(permintaan_radiologi.tgl_sampel,' ',permintaan_radiologi.jam_sampel)))/60,2) as sampelhasil,".
-                                "round((TIME_TO_SEC(concat(permintaan_radiologi.tgl_hasil,' ',permintaan_radiologi.jam_hasil))-TIME_TO_SEC(concat(permintaan_radiologi.tgl_permintaan,' ',permintaan_radiologi.jam_permintaan)))/60,2) as permintaanhasil ".
+                                "round(TIMESTAMPDIFF(SECOND,concat(permintaan_radiologi.tgl_permintaan,' ',permintaan_radiologi.jam_permintaan),concat(permintaan_radiologi.tgl_sampel,' ',permintaan_radiologi.jam_sampel))/60,2) as permintaansampel,".
+                                "round(TIMESTAMPDIFF(SECOND,concat(permintaan_radiologi.tgl_sampel,' ',permintaan_radiologi.jam_sampel),concat(permintaan_radiologi.tgl_hasil,' ',permintaan_radiologi.jam_hasil))/60,2) as sampelhasil,".
+                                "round(TIMESTAMPDIFF(SECOND,concat(permintaan_radiologi.tgl_permintaan,' ',permintaan_radiologi.jam_permintaan),concat(permintaan_radiologi.tgl_hasil,' ',permintaan_radiologi.jam_hasil))/60,2) as permintaanhasil ".
                                 "from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter ".
                                 "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis ".
                                 "inner join permintaan_radiologi on reg_periksa.no_rawat=permintaan_radiologi.no_rawat ".
@@ -181,5 +186,4 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>

@@ -1,7 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 
     $_sql         = "SELECT * FROM set_tahun";
     $hasil        = bukaquery($_sql);
@@ -22,7 +24,7 @@
         $hasil  = bukaquery($_sql);
         $jumlah = mysqli_num_rows($hasil);
         $total_insentif = "0";
-        if(mysqli_num_rows($hasil)!=0) {
+        if($jumlah!=0) {
             echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
                         <td width='12%'><div align='center'>Proses</div></td>
@@ -36,7 +38,7 @@
                                 <td>
                                  <center>
 			    <a href=?act=InputInsentif&action=UBAH>[edit]</a>";?>
-                                    <a href="?act=ListInsentif&action=HAPUSINSENTIF&pendapatan=<?php print $baris[0] ?>" >[hapus]</a>
+                                    <a href="?act=ListInsentif&action=HAPUSINSENTIF&iyem=<?php echo encrypt_decrypt(json_encode(array("pendapatan"=>$baris[0])),"e"); ?>" >[hapus]</a>
                             <?php
                             echo "</center>
                                 </td>
@@ -61,10 +63,10 @@
     &nbsp;Insentif :
     <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
         <?php
-            $action  = isset($_GET['action'])?$_GET['action']:NULL;
-            $keyword = trim(isset($_POST['keyword']))?trim($_POST['keyword']):NULL;
+            $action  = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+            $keyword = isset($_POST['keyword'])?trim($_POST['keyword']):NULL;
             $keyword = validTeks($keyword);
-            echo "<input type=hidden name=keyword value=$keyword><input type=hidden name=action value=$action>";
+            echo "<input type=hidden name=action value=$action>";
         ?>
         <table width="100%" align="center">
             <tr class="head">
@@ -83,7 +85,7 @@
         $jumlah = mysqli_num_rows($hasil);
         $ttl    = 0;
         $prosen = 0;
-        if(mysqli_num_rows($hasil)!=0) {
+        if($jumlah!=0) {
             echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
                         <td width='12%'><div align='center'>Proses</div></td>
@@ -96,11 +98,12 @@
                         $insentifindex = ($baris[1]/100)*$total_insentif;
 		$ttl = $ttl+$insentifindex;
 		$prosen = $prosen+$baris[1];
+                        $iyemlink = encrypt_decrypt(json_encode(array("dep_id"=>$baris[0])),"e");
                         echo "<tr class='isi'>
                                 <td>
                                     <center>
-			        <a href=?act=InputIndex&action=UBAH&dep_id=".str_replace(" ","_",$baris[0]).">[edit]</a>";?>
-                                        <a href="?act=ListInsentif&action=HAPUSINDEX&dep_id=<?php print $baris[0] ?>" >[hapus]</a>
+			        <a href=?act=InputIndex&action=UBAH&iyem=".$iyemlink.">[edit]</a>";?>
+                                        <a href="?act=ListInsentif&action=HAPUSINDEX&iyem=<?php echo $iyemlink; ?>" >[hapus]</a>
                             <?php
                             echo "  </center>
                                 </td>
@@ -125,25 +128,26 @@
     
     </div>
     <?php
-        $aksi = isset($_GET['action']);
+        $aksi = isset($_GET['action'])?$_GET['action']:NULL;
         if ($aksi=="HAPUSINSENTIF") {
             try {
-                Hapus(" set_insentif  "," pendapatan ='".validTeks($_GET['pendapatan'])."' and tahun='$tahun' and bulan='$bulan' ","?act=ListInsentif");
+                Hapus(" set_insentif  "," pendapatan ='".validTeks(isset($iyem['pendapatan'])?$iyem['pendapatan']:"")."' and tahun='$tahun' and bulan='$bulan' ","?act=ListInsentif");
             } catch(mysqli_sql_exception $e) {
                 echo "<b style='color:red'>Gagal menghapus</b>";
             }
         }
         if ($aksi=="HAPUSINDEX") {
             try {
-                Hapus(" indexins "," dep_id ='".validTeks($_GET['dep_id'])."'","?act=ListInsentif");
+                Hapus(" indexins "," dep_id ='".validTeks(isset($iyem['dep_id'])?$iyem['dep_id']:"")."'","?act=ListInsentif");
             } catch(mysqli_sql_exception $e) {
                 echo "<b style='color:red'>Gagal menghapus</b>";
             }
         }
         if(mysqli_num_rows($hasil)!=0) {
+            $iyemlaporan = encrypt_decrypt(json_encode(array("keyword"=>$keyword,"usere"=>USERHYBRIDWEB,"passwordte"=>buatPassHybrid())),"e");
             echo("<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
-                        <td><div align='left'>Data : $jumlah, Ttl Prosen : ".$prosen."%, Ttl Insentif : ".formatDuit($ttl)." | <a target=_blank href=../penggajian/pages/insentif/LaporanInsentif.php?iyem=".encrypt_decrypt("{\"keyword\":\"".$keyword."\",\"usere\":\"".USERHYBRIDWEB."\",\"passwordte\":\"".PASHYBRIDWEB."\"}","e").">Laporan</a> | <a target=_blank href=../penggajian/pages/insentif/LaporanInsentifExel.php?iyem=".encrypt_decrypt("{\"keyword\":\"".$keyword."\",\"usere\":\"".USERHYBRIDWEB."\",\"passwordte\":\"".PASHYBRIDWEB."\"}","e").">Excel</a> |</div></td>                        
+                        <td><div align='left'>Data : $jumlah, Ttl Prosen : ".$prosen."%, Ttl Insentif : ".formatDuit($ttl)." | <a target=_blank href=../penggajian/pages/insentif/LaporanInsentif.php?iyem=".$iyemlaporan.">Laporan</a> | <a target=_blank href=../penggajian/pages/insentif/LaporanInsentifExel.php?iyem=".$iyemlaporan.">Excel</a> |</div></td>                        
                     </tr>     
                  </table>");
         }

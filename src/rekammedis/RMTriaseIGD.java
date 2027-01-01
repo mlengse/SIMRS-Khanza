@@ -18,6 +18,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Desktop;
@@ -2166,8 +2167,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
             Valid.textKosong(TNoRw,"Pasien");
         }else if(KdKasus.getText().trim().equals("")||NmKasus.getText().trim().equals("")){
             Valid.textKosong(btnKasus,"Macam Kasus");
-        }else if(KeteranganKedatangan.equals("")){
-            Valid.textKosong(btnKasus,"Keterangan");
+        }else if(KeteranganKedatangan.getText().trim().equals("")){
+            Valid.textKosong(KeteranganKedatangan,"Keterangan");
         }else{
             Sequel.AutoComitFalse();
             sukses=true;
@@ -2436,8 +2437,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
             Valid.textKosong(TNoRw,"Pasien");
         }else if(KdKasus.getText().trim().equals("")||NmKasus.getText().trim().equals("")){
             Valid.textKosong(btnKasus,"Macam Kasus");
-        }else if(KeteranganKedatangan.equals("")){
-            Valid.textKosong(btnKasus,"Keterangan");
+        }else if(KeteranganKedatangan.getText().trim().equals("")){
+            Valid.textKosong(KeteranganKedatangan,"Keterangan");
         }else{
             if(tbTriase.getSelectedRow()> -1){
                 if(akses.getkode().equals("Admin Utama")){
@@ -2487,7 +2488,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                     param.put("propinsirs",akses.getpropinsirs());
                     param.put("kontakrs",akses.getkontakrs());
                     param.put("emailrs",akses.getemailrs());   
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                    param.put("logo",cachelogo.getLogo()); 
                     Valid.MyReportqry("rptDataTriaseIGD.jasper","report","::[ Data Triase IGD ]::",
                         "select reg_periksa.no_rawat,pasien.no_rkm_medis,pasien.nm_pasien,data_triase_igd.tgl_kunjungan,"+
                         "data_triase_igd.cara_masuk,data_triase_igd.alat_transportasi,data_triase_igd.alasan_kedatangan,"+
@@ -4083,7 +4084,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
             }else{
                 if(tbTriase.getSelectedRow()> -1){
                     this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                    i=0;
                     if(LoadHTML.getText().contains("#AA0000")){
                         Map<String, Object> param = new HashMap<>();
                         param.put("namars",akses.getnamars());
@@ -4092,7 +4092,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
+                        StringBuilder iyemcetak = new StringBuilder();
                         try {
                             ps=koneksi.prepareStatement(
                                 "select data_triase_igdprimer.keluhan_utama,data_triase_igdprimer.kebutuhan_khusus,data_triase_igdprimer.catatan,"+
@@ -4134,7 +4135,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                         "master_triase_skala1.kode_skala1=data_triase_igddetail_skala1.kode_skala1 where data_triase_igddetail_skala1.no_rawat=? "+
                                         "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                     try {
-                                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                         ps2.setString(1,rs.getString("no_rawat"));
                                         rs2=ps2.executeQuery();
                                         while(rs2.next()){
@@ -4165,8 +4165,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             if(datatriase.endsWith(", ")){
                                                 datatriase = datatriase.substring(0,datatriase.length() - 2);
                                             }
-                                            Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                            i++;
+                                            iyemcetak.append("{").
+                                                            append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                            append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                        append("},");
                                         }
                                     } catch (Exception e) {
                                         System.out.println("Notif : "+e);
@@ -4197,14 +4199,15 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             pilihan = (String)JOptionPane.showInputDialog(null,"Silahkan pilih Lembar/PDF Triase Skala 1..!","Pilihan",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Lembar Triase Skala 1","PDF Triase Skala 1"},"Lambar Triase Skala 1");
                             switch (pilihan) {
                                 case "Lembar Triase Skala 1":
-                                    Valid.MyReportqry("rptLembarTriaseSkala1.jasper","report","::[ Triase Skala 1 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjson("rptLembarTriaseSkala1.jasper","report","::[ Triase Skala 1 ]::",iyemcetak,param);
                                     break;
                                 case "PDF Triase Skala 1":
-                                    Valid.MyReportqrypdf("rptLembarTriaseSkala1.jasper","report","::[ Triase Skala 1 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjsonPDF("rptLembarTriaseSkala1.jasper","report","::[ Triase Skala 1 ]::",iyemcetak,param);
                                     break;
                             }
                         } catch (Exception e) {
                         }
+                        iyemcetak=null;
                     }else if(LoadHTML.getText().contains("#FF0000")){
                         Map<String, Object> param = new HashMap<>();
                         param.put("namars",akses.getnamars());
@@ -4213,7 +4216,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
+                        StringBuilder iyemcetak = new StringBuilder();
                         try {
                             ps=koneksi.prepareStatement(
                                 "select data_triase_igdprimer.keluhan_utama,data_triase_igdprimer.kebutuhan_khusus,data_triase_igdprimer.catatan,"+
@@ -4255,7 +4259,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                         "master_triase_skala2.kode_skala2=data_triase_igddetail_skala2.kode_skala2 where data_triase_igddetail_skala2.no_rawat=? "+
                                         "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                     try {
-                                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                         ps2.setString(1,rs.getString("no_rawat"));
                                         rs2=ps2.executeQuery();
                                         while(rs2.next()){
@@ -4286,8 +4289,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             if(datatriase.endsWith(", ")){
                                                 datatriase = datatriase.substring(0,datatriase.length() - 2);
                                             }
-                                            Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                            i++;
+                                            iyemcetak.append("{").
+                                                            append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                            append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                        append("},");
                                         }
                                     } catch (Exception e) {
                                         System.out.println("Notif : "+e);
@@ -4318,14 +4323,15 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             pilihan = (String)JOptionPane.showInputDialog(null,"Silahkan pilih Lembar/PDF Triase Skala 2..!","Pilihan",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Lembar Triase Skala 2","PDF Triase Skala 2"},"Lambar Triase Skala 2");
                             switch (pilihan) {
                                 case "Lembar Triase Skala 2":
-                                    Valid.MyReportqry("rptLembarTriaseSkala2.jasper","report","::[ Triase Skala 2 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjson("rptLembarTriaseSkala2.jasper","report","::[ Triase Skala 2 ]::",iyemcetak,param);
                                     break;
                                 case "PDF Triase Skala 2":
-                                    Valid.MyReportqrypdf("rptLembarTriaseSkala2.jasper","report","::[ Triase Skala 2 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjsonPDF("rptLembarTriaseSkala2.jasper","report","::[ Triase Skala 2 ]::",iyemcetak,param);
                                     break;
                             }
                         } catch (Exception e) {
                         }
+                        iyemcetak=null;
                     }else if(LoadHTML.getText().contains("#C8C800")){
                         Map<String, Object> param = new HashMap<>();
                         param.put("namars",akses.getnamars());
@@ -4334,7 +4340,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
+                        StringBuilder iyemcetak = new StringBuilder();
                         try {
                             ps=koneksi.prepareStatement(
                                 "select data_triase_igdsekunder.anamnesa_singkat,data_triase_igdsekunder.catatan,"+
@@ -4375,7 +4382,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                         "master_triase_skala3.kode_skala3=data_triase_igddetail_skala3.kode_skala3 where data_triase_igddetail_skala3.no_rawat=? "+
                                         "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                     try {
-                                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                         ps2.setString(1,rs.getString("no_rawat"));
                                         rs2=ps2.executeQuery();
                                         while(rs2.next()){
@@ -4406,8 +4412,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             if(datatriase.endsWith(", ")){
                                                 datatriase = datatriase.substring(0,datatriase.length() - 2);
                                             }
-                                            Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                            i++;
+                                            iyemcetak.append("{").
+                                                            append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                            append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                        append("},");
                                         }
                                     } catch (Exception e) {
                                         System.out.println("Notif : "+e);
@@ -4438,14 +4446,15 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             pilihan = (String)JOptionPane.showInputDialog(null,"Silahkan pilih Lembar/PDF Triase Skala 3..!","Pilihan",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Lembar Triase Skala 3","PDF Triase Skala 3"},"Lembar Triase Skala 3");
                             switch (pilihan) {
                                 case "Lembar Triase Skala 3":
-                                    Valid.MyReportqry("rptLembarTriaseSkala3.jasper","report","::[ Triase Skala 3 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjson("rptLembarTriaseSkala3.jasper","report","::[ Triase Skala 3 ]::",iyemcetak,param);
                                     break;
                                 case "PDF Triase Skala 3":
-                                    Valid.MyReportqrypdf("rptLembarTriaseSkala3.jasper","report","::[ Triase Skala 3 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjsonPDF("rptLembarTriaseSkala3.jasper","report","::[ Triase Skala 3 ]::",iyemcetak,param);
                                     break;
                             }
                         } catch (Exception e) {
                         }
+                        iyemcetak=null;
                     }else if(LoadHTML.getText().contains("#00AA00")){
                         Map<String, Object> param = new HashMap<>();
                         param.put("namars",akses.getnamars());
@@ -4454,7 +4463,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
+                        StringBuilder iyemcetak = new StringBuilder();
                         try {
                             ps=koneksi.prepareStatement(
                                 "select data_triase_igdsekunder.anamnesa_singkat,data_triase_igdsekunder.catatan,"+
@@ -4495,7 +4505,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                         "master_triase_skala4.kode_skala4=data_triase_igddetail_skala4.kode_skala4 where data_triase_igddetail_skala4.no_rawat=? "+
                                         "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                     try {
-                                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                         ps2.setString(1,rs.getString("no_rawat"));
                                         rs2=ps2.executeQuery();
                                         while(rs2.next()){
@@ -4526,8 +4535,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             if(datatriase.endsWith(", ")){
                                                 datatriase = datatriase.substring(0,datatriase.length() - 2);
                                             }
-                                            Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                            i++;
+                                            iyemcetak.append("{").
+                                                            append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                            append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                        append("},");
                                         }
                                     } catch (Exception e) {
                                         System.out.println("Notif : "+e);
@@ -4558,14 +4569,15 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             pilihan = (String)JOptionPane.showInputDialog(null,"Silahkan pilih Lembar/PDF Triase Skala 4..!","Pilihan",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Lembar Triase Skala 4","PDF Triase Skala 4"},"Lembar Triase Skala 4");
                             switch (pilihan) {
                                 case "Lembar Triase Skala 4":
-                                    Valid.MyReportqry("rptLembarTriaseSkala4.jasper","report","::[ Triase Skala 4 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjson("rptLembarTriaseSkala4.jasper","report","::[ Triase Skala 4 ]::",iyemcetak,param);
                                     break;
                                 case "PDF Triase Skala 4":
-                                    Valid.MyReportqrypdf("rptLembarTriaseSkala4.jasper","report","::[ Triase Skala 4 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjsonPDF("rptLembarTriaseSkala4.jasper","report","::[ Triase Skala 4 ]::",iyemcetak,param);
                                     break;
                             }
                         } catch (Exception e) {
                         }
+                        iyemcetak=null;
                     }else if(LoadHTML.getText().contains("#969696")){
                         Map<String, Object> param = new HashMap<>();
                         param.put("namars",akses.getnamars());
@@ -4574,7 +4586,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
+                        StringBuilder iyemcetak = new StringBuilder();
                         try {
                             ps=koneksi.prepareStatement(
                                 "select data_triase_igdsekunder.anamnesa_singkat,data_triase_igdsekunder.catatan,"+
@@ -4615,7 +4628,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                         "master_triase_skala5.kode_skala5=data_triase_igddetail_skala5.kode_skala5 where data_triase_igddetail_skala5.no_rawat=? "+
                                         "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                     try {
-                                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                         ps2.setString(1,rs.getString("no_rawat"));
                                         rs2=ps2.executeQuery();
                                         while(rs2.next()){
@@ -4646,8 +4658,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             if(datatriase.endsWith(", ")){
                                                 datatriase = datatriase.substring(0,datatriase.length() - 2);
                                             }
-                                            Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                            i++;
+                                            iyemcetak.append("{").
+                                                            append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                            append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                        append("},");
                                         }
                                     } catch (Exception e) {
                                         System.out.println("Notif : "+e);
@@ -4678,14 +4692,15 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             pilihan = (String)JOptionPane.showInputDialog(null,"Silahkan pilih Lembar/PDF Triase Skala 5..!","Pilihan",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Lembar Triase Skala 5","PDF Triase Skala 5"},"Lembar Triase Skala 5");
                             switch (pilihan) {
                                 case "Lembar Triase Skala 5":
-                                    Valid.MyReportqry("rptLembarTriaseSkala5.jasper","report","::[ Triase Skala 5 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjson("rptLembarTriaseSkala5.jasper","report","::[ Triase Skala 5 ]::",iyemcetak,param);
                                     break;
                                 case "PDF Triase Skala 5":
-                                    Valid.MyReportqry("rptLembarTriaseSkala5.jasper","report","::[ Triase Skala 5 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    Valid.MyReportjson("rptLembarTriaseSkala5.jasper","report","::[ Triase Skala 5 ]::",iyemcetak,param);
                                     break;
                             }
                         } catch (Exception e) {
                         }
+                        iyemcetak=null;
                     }
                     this.setCursor(Cursor.getDefaultCursor());
                 }else{
@@ -4748,7 +4763,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
             }else{
                 if(tbTriase.getSelectedRow()> -1){
                     this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                    i=0;
                     if(LoadHTML.getText().contains("#AA0000")){
                         if(akses.getkode().equals(kodepetugas)){
                             Map<String, Object> param = new HashMap<>();
@@ -4758,7 +4772,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdprimer.keluhan_utama,data_triase_igdprimer.kebutuhan_khusus,data_triase_igdprimer.catatan,"+
@@ -4799,7 +4814,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala1.kode_skala1=data_triase_igddetail_skala1.kode_skala1 where data_triase_igddetail_skala1.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -4830,8 +4844,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -4858,7 +4874,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala1TTE.jasper","report","::[ Triase Skala 1 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala1TTE.jasper","report","::[ Triase Skala 1 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala1TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAPISERTISIGN());
@@ -4899,6 +4915,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,"Pengiriman ke Sertisign gagal : "+e);
                                 }
                             }
+                            iyemcetak=null;
                         }else{
                             JOptionPane.showMessageDialog(null,"Hanya bisa ditandatangani oleh petugas yang bersangkutan..!!");
                         }
@@ -4911,7 +4928,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdprimer.keluhan_utama,data_triase_igdprimer.kebutuhan_khusus,data_triase_igdprimer.catatan,"+
@@ -4952,7 +4970,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala2.kode_skala2=data_triase_igddetail_skala2.kode_skala2 where data_triase_igddetail_skala2.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -4983,8 +5000,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -5011,7 +5030,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala2TTE.jasper","report","::[ Triase Skala 2 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala2TTE.jasper","report","::[ Triase Skala 2 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala2TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAPISERTISIGN());
@@ -5052,6 +5071,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,"Pengiriman ke Sertisign gagal : "+e);
                                 }
                             }
+                            iyemcetak=null;
                         }else{
                             JOptionPane.showMessageDialog(null,"Hanya bisa ditandatangani oleh petugas yang bersangkutan..!!");
                         }
@@ -5064,7 +5084,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdsekunder.anamnesa_singkat,data_triase_igdsekunder.catatan,"+
@@ -5104,7 +5125,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala3.kode_skala3=data_triase_igddetail_skala3.kode_skala3 where data_triase_igddetail_skala3.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -5135,8 +5155,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -5163,7 +5185,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala3TTE.jasper","report","::[ Triase Skala 3 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala3TTE.jasper","report","::[ Triase Skala 3 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala3TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAPISERTISIGN());
@@ -5204,6 +5226,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,"Pengiriman ke Sertisign gagal : "+e);
                                 }
                             }
+                            iyemcetak=null;
                         }else{
                             JOptionPane.showMessageDialog(null,"Hanya bisa ditandatangani oleh petugas yang bersangkutan..!!");
                         }
@@ -5216,7 +5239,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdsekunder.anamnesa_singkat,data_triase_igdsekunder.catatan,"+
@@ -5256,7 +5280,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala4.kode_skala4=data_triase_igddetail_skala4.kode_skala4 where data_triase_igddetail_skala4.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -5287,8 +5310,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -5315,7 +5340,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala4TTE.jasper","report","::[ Triase Skala 4 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala4TTE.jasper","report","::[ Triase Skala 4 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala4TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAPISERTISIGN());
@@ -5356,6 +5381,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,"Pengiriman ke Sertisign gagal : "+e);
                                 }
                             }
+                            iyemcetak=null;
                         }else{
                             JOptionPane.showMessageDialog(null,"Hanya bisa ditandatangani oleh petugas yang bersangkutan..!!");
                         }
@@ -5368,7 +5394,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdsekunder.anamnesa_singkat,data_triase_igdsekunder.catatan,"+
@@ -5408,7 +5435,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala5.kode_skala5=data_triase_igddetail_skala5.kode_skala5 where data_triase_igddetail_skala5.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -5439,8 +5465,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -5467,7 +5495,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala5TTE.jasper","report","::[ Triase Skala 5 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala5TTE.jasper","report","::[ Triase Skala 5 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala5TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAPISERTISIGN());
@@ -5508,6 +5536,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,"Pengiriman ke Sertisign gagal : "+e);
                                 }
                             }
+                            iyemcetak=null;
                         }else{
                             JOptionPane.showMessageDialog(null,"Hanya bisa ditandatangani oleh petugas yang bersangkutan..!!");
                         }
@@ -5575,7 +5604,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
             }else{
                 if(tbTriase.getSelectedRow()> -1){
                     this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                    i=0;
                     if(LoadHTML.getText().contains("#AA0000")){
                         if(akses.getkode().equals(kodepetugas)){
                             Map<String, Object> param = new HashMap<>();
@@ -5585,7 +5613,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdprimer.keluhan_utama,data_triase_igdprimer.kebutuhan_khusus,data_triase_igdprimer.catatan,"+
@@ -5626,7 +5655,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala1.kode_skala1=data_triase_igddetail_skala1.kode_skala1 where data_triase_igddetail_skala1.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -5657,8 +5685,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -5685,7 +5715,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala1TTE.jasper","report","::[ Triase Skala 1 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala1TTE.jasper","report","::[ Triase Skala 1 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala1TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAKSESFILEESIGN());
@@ -5741,6 +5771,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,""+e);
                                 }
                             }
+                            iyemcetak=null;
                         }
                     }else if(LoadHTML.getText().contains("#FF0000")){
                         if(akses.getkode().equals(kodepetugas)){
@@ -5751,7 +5782,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdprimer.keluhan_utama,data_triase_igdprimer.kebutuhan_khusus,data_triase_igdprimer.catatan,"+
@@ -5792,7 +5824,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala2.kode_skala2=data_triase_igddetail_skala2.kode_skala2 where data_triase_igddetail_skala2.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -5823,8 +5854,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -5851,7 +5884,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala2TTE.jasper","report","::[ Triase Skala 2 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala2TTE.jasper","report","::[ Triase Skala 2 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala2TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAKSESFILEESIGN());
@@ -5907,6 +5940,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,""+e);
                                 }
                             }
+                            iyemcetak=null;
                         }
                     }else if(LoadHTML.getText().contains("#C8C800")){
                         if(akses.getkode().equals(kodepetugas)){
@@ -5917,7 +5951,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdsekunder.anamnesa_singkat,data_triase_igdsekunder.catatan,"+
@@ -5957,7 +5992,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala3.kode_skala3=data_triase_igddetail_skala3.kode_skala3 where data_triase_igddetail_skala3.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -5988,8 +6022,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -6016,7 +6052,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala3TTE.jasper","report","::[ Triase Skala 3 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala3TTE.jasper","report","::[ Triase Skala 3 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala3TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAKSESFILEESIGN());
@@ -6072,6 +6108,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,""+e);
                                 }
                             }
+                            iyemcetak=null;
                         }
                     }else if(LoadHTML.getText().contains("#00AA00")){
                         if(akses.getkode().equals(kodepetugas)){
@@ -6082,7 +6119,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdsekunder.anamnesa_singkat,data_triase_igdsekunder.catatan,"+
@@ -6122,7 +6160,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala4.kode_skala4=data_triase_igddetail_skala4.kode_skala4 where data_triase_igddetail_skala4.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -6153,8 +6190,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -6181,7 +6220,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala4TTE.jasper","report","::[ Triase Skala 4 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala4TTE.jasper","report","::[ Triase Skala 4 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala4TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAKSESFILEESIGN());
@@ -6237,6 +6276,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,""+e);
                                 }
                             }
+                            iyemcetak=null;
                         }
                     }else if(LoadHTML.getText().contains("#969696")){
                         if(akses.getkode().equals(kodepetugas)){
@@ -6247,7 +6287,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             try {
                                 ps=koneksi.prepareStatement(
                                     "select data_triase_igdsekunder.anamnesa_singkat,data_triase_igdsekunder.catatan,"+
@@ -6287,7 +6328,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                             "master_triase_skala5.kode_skala5=data_triase_igddetail_skala5.kode_skala5 where data_triase_igddetail_skala5.no_rawat=? "+
                                             "group by master_triase_pemeriksaan.kode_pemeriksaan order by master_triase_pemeriksaan.kode_pemeriksaan");
                                         try {
-                                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
                                             ps2.setString(1,rs.getString("no_rawat"));
                                             rs2=ps2.executeQuery();
                                             while(rs2.next()){
@@ -6318,8 +6358,10 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                                 if(datatriase.endsWith(", ")){
                                                     datatriase = datatriase.substring(0,datatriase.length() - 2);
                                                 }
-                                                Sequel.menyimpan2("temporary","'"+i+"','"+rs2.getString("nama_pemeriksaan")+"','"+datatriase+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
-                                                i++;
+                                                iyemcetak.append("{").
+                                                                append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_pemeriksaan"))).append("\",").
+                                                                append("\"temp2\":\"").append(Valid.teksJson(datatriase)).append("\"").
+                                                            append("},");
                                             }
                                         } catch (Exception e) {
                                             System.out.println("Notif : "+e);
@@ -6346,7 +6388,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 System.out.println("Notif : "+e);
                             }
 
-                            if(Valid.MyReportqryPDF2("rptLembarTriaseSkala5TTE.jasper","report","::[ Triase Skala 5 ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param)){
+                            if(Valid.MyReportjsonPDF2("rptLembarTriaseSkala5TTE.jasper","report","::[ Triase Skala 5 ]::",iyemcetak,param)){
                                 File f = new File("./report/rptLembarTriaseSkala5TTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAKSESFILEESIGN());
@@ -6402,6 +6444,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                     JOptionPane.showMessageDialog(null,""+e);
                                 }
                             }
+                            iyemcetak=null;
                         }
                     }
                     this.setCursor(Cursor.getDefaultCursor());

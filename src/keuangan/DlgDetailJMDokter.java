@@ -5,6 +5,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -539,7 +540,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                 JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
                 //TCari.requestFocus();
             }else if(tabMode.getRowCount()!=0){
-                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                StringBuilder iyemcetak = new StringBuilder();
                 for(i=0;i<tabMode.getRowCount();i++){
                     try {
                         uangrs=Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,11).toString()));
@@ -571,19 +572,20 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     } catch (Exception e) {
                         tarif="";
                     }
-                    Sequel.menyimpan("temporary","'"+i+"','"+
-                                    tabMode.getValueAt(i,0).toString().replaceAll("'","`") +"','"+
-                                    tabMode.getValueAt(i,1).toString().replaceAll("'","`")+"','"+
-                                    tabMode.getValueAt(i,2).toString().replaceAll("'","`")+"','"+
-                                    tabMode.getValueAt(i,3).toString().replaceAll("'","`")+"','"+
-                                    tabMode.getValueAt(i,4).toString().replaceAll("'","`")+"','"+
-                                    tabMode.getValueAt(i,5).toString().replaceAll("'","`")+"','"+
-                                    tarif+"','"+
-                                    jml+"','"+
-                                    biaya+"','"+
-                                    bhp+"','"+
-                                    jm+"','"+
-                                    uangrs+"','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","JM Dokter");
+                    iyemcetak.append("{").
+                                    append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString().replaceAll("'","`"))).append("\",").
+                                    append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString().replaceAll("'","`"))).append("\",").
+                                    append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString().replaceAll("'","`"))).append("\",").
+                                    append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString().replaceAll("'","`"))).append("\",").
+                                    append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(i,4).toString().replaceAll("'","`"))).append("\",").
+                                    append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(i,5).toString().replaceAll("'","`"))).append("\",").
+                                    append("\"temp7\":\"").append(Valid.teksJson(tarif)).append("\",").
+                                    append("\"temp8\":\"").append(Valid.teksJson(jml)).append("\",").
+                                    append("\"temp9\":\"").append(Valid.teksJson(biaya)).append("\",").
+                                    append("\"temp10\":\"").append(Valid.teksJson(bhp)).append("\",").
+                                    append("\"temp11\":\"").append(Valid.teksJson(jm)).append("\",").
+                                    append("\"temp12\":\"").append(Valid.teksJson(uangrs)).append("\"").
+                                append("},");
                 }
 
                 Map<String, Object> param = new HashMap<>();
@@ -593,8 +595,9 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     param.put("propinsirs",akses.getpropinsirs());
                     param.put("kontakrs",akses.getkontakrs());
                     param.put("emailrs",akses.getemailrs());
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                Valid.MyReportqry("rptJMRanapDokter.jasper","report","[ Detail J.M. Dokter  ]","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                    param.put("logo",cachelogo.getLogo());
+                Valid.MyReportjson("rptJMRanapDokter.jasper","report","[ Detail J.M. Dokter  ]",iyemcetak,param);
+                iyemcetak=null;
             }
         }else if(TabRawat.getSelectedIndex()==1){
             try {
@@ -928,7 +931,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                     JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
                     //TCari.requestFocus();
                 }else if(tabMode.getRowCount()!=0){
-                    Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                    StringBuilder iyemcetak = new StringBuilder();
                     for(i=1;i<tabMode.getRowCount();i++){  
                         try {
                             uangrs=Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,11).toString()));
@@ -960,19 +963,20 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         } catch (Exception e) {
                             tarif="";
                         }
-                        Sequel.menyimpan("temporary","'"+i+"','"+
-                                        tabMode.getValueAt(i,0).toString().replaceAll("'","`") +"','"+
-                                        tabMode.getValueAt(i,1).toString().replaceAll("'","`")+"','"+
-                                        tabMode.getValueAt(i,2).toString().replaceAll("'","`")+"','"+
-                                        tabMode.getValueAt(i,3).toString().replaceAll("'","`")+"','"+
-                                        tabMode.getValueAt(i,4).toString().replaceAll("'","`")+"','"+
-                                        tabMode.getValueAt(i,5).toString().replaceAll("'","`")+"','"+
-                                        tarif+"','"+
-                                        jml+"','"+
-                                        biaya+"','"+
-                                        bhp+"','"+
-                                        jm+"','"+
-                                        uangrs+"','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","JM Dokter"); 
+                        iyemcetak.append("{").
+                                        append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(i,4).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(i,5).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp7\":\"").append(Valid.teksJson(tarif)).append("\",").
+                                        append("\"temp8\":\"").append(Valid.teksJson(jml)).append("\",").
+                                        append("\"temp9\":\"").append(Valid.teksJson(biaya)).append("\",").
+                                        append("\"temp10\":\"").append(Valid.teksJson(bhp)).append("\",").
+                                        append("\"temp11\":\"").append(Valid.teksJson(jm)).append("\",").
+                                        append("\"temp12\":\"").append(Valid.teksJson(uangrs)).append("\"").
+                                    append("},");
                     }
 
                     Map<String, Object> param = new HashMap<>();   
@@ -984,8 +988,9 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                     param.put("emailrs",akses.getemailrs());   
                     param.put("dokter",nmdokter.getText());   
                     param.put("bulan",Tgl1.getSelectedItem().toString().substring(3,10));   
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-                    Valid.MyReportqry("rptSlipJMDokter.jasper","report","[ Slip J.M. Dokter  ]","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                    param.put("logo",cachelogo.getLogo()); 
+                    Valid.MyReportjson("rptSlipJMDokter.jasper","report","[ Slip J.M. Dokter  ]",iyemcetak,param);
+                    iyemcetak=null;
                 }
             }else if(TabRawat.getSelectedIndex()==1){
                 jasamedis();
@@ -1205,7 +1210,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                     JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
                     //TCari.requestFocus();
                 }else if(tabMode.getRowCount()!=0){
-                    Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                    StringBuilder iyemcetak = new StringBuilder();
                     for(i=1;i<tabMode.getRowCount();i++){  
                         try {
                             uangrs=Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,11).toString()));
@@ -1237,19 +1242,20 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         } catch (Exception e) {
                             tarif="";
                         }
-                        Sequel.menyimpan("temporary","'"+i+"','"+
-                                        tabMode.getValueAt(i,0).toString().replaceAll("'","`") +"','"+
-                                        tabMode.getValueAt(i,1).toString().replaceAll("'","`")+"','"+
-                                        tabMode.getValueAt(i,2).toString().replaceAll("'","`")+"','"+
-                                        tabMode.getValueAt(i,3).toString().replaceAll("'","`")+"','"+
-                                        tabMode.getValueAt(i,4).toString().replaceAll("'","`")+"','"+
-                                        tabMode.getValueAt(i,5).toString().replaceAll("'","`")+"','"+
-                                        tarif+"','"+
-                                        jml+"','"+
-                                        biaya+"','"+
-                                        bhp+"','"+
-                                        jm+"','"+
-                                        uangrs+"','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","JM Dokter"); 
+                        iyemcetak.append("{").
+                                        append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(i,4).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(i,5).toString().replaceAll("'","`"))).append("\",").
+                                        append("\"temp7\":\"").append(Valid.teksJson(tarif)).append("\",").
+                                        append("\"temp8\":\"").append(Valid.teksJson(jml)).append("\",").
+                                        append("\"temp9\":\"").append(Valid.teksJson(biaya)).append("\",").
+                                        append("\"temp10\":\"").append(Valid.teksJson(bhp)).append("\",").
+                                        append("\"temp11\":\"").append(Valid.teksJson(jm)).append("\",").
+                                        append("\"temp12\":\"").append(Valid.teksJson(uangrs)).append("\"").
+                                    append("},");
                     }
 
                     Map<String, Object> param = new HashMap<>();   
@@ -1261,8 +1267,9 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                     param.put("emailrs",akses.getemailrs());   
                     param.put("dokter",nmdokter.getText());   
                     param.put("bulan",Tgl1.getSelectedItem().toString().substring(3,10));   
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-                    Valid.MyReportqry("rptSlipJMDokter.jasper","report","[ Slip J.M. Dokter  ]","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                    param.put("logo",cachelogo.getLogo()); 
+                    Valid.MyReportjson("rptSlipJMDokter.jasper","report","[ Slip J.M. Dokter  ]",iyemcetak,param);
+                    iyemcetak=null;
                 }
             }else if(TabRawat.getSelectedIndex()==1){
                 jasamedis();
@@ -1711,7 +1718,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                                 }
                             }
                         } catch (Exception e) {
-                            System.out.println("Notifikasi tidakan ralan drpr : "+e);
+                            System.out.println("Notifikasi tindakan ralan drpr : "+e);
                         } finally{
                             if(rspasien!=null){
                                 rspasien.close();
@@ -1726,7 +1733,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                    if(chkRadiologi.isSelected()==true){
                         pspasienradiologi=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,periksa_radiologi.tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.kd_dokter=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");
@@ -1795,7 +1802,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         //jmradiologiperujuk
                         pspasienradiologi2=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,periksa_radiologi.tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.dokter_perujuk=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");
@@ -3385,7 +3392,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                                 }
                             }
                         } catch (Exception e) {
-                            System.out.println("Notifikasi tidakan ralan drpr : "+e);
+                            System.out.println("Notifikasi tindakan ralan drpr : "+e);
                         } finally{
                             if(rspasien!=null){
                                 rspasien.close();
@@ -3400,7 +3407,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                     if(chkRadiologi.isSelected()==true){
                         pspasienradiologi=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,date_format(periksa_radiologi.tgl_periksa,'%d-%m-%Y')as tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.kd_dokter=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");
@@ -3501,7 +3508,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         //jmradiologiperujuk
                         pspasienradiologi2=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,date_format(periksa_radiologi.tgl_periksa,'%d-%m-%Y')as tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.dokter_perujuk=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");
@@ -5639,7 +5646,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                                 }
                             }
                         } catch (Exception e) {
-                            System.out.println("Notifikasi tidakan ralan drpr : "+e);
+                            System.out.println("Notifikasi tindakan ralan drpr : "+e);
                         } finally{
                             if(rspasien!=null){
                                 rspasien.close();
@@ -5654,7 +5661,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                     if(chkRadiologi.isSelected()==true){
                         pspasienradiologi=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,date_format(periksa_radiologi.tgl_periksa,'%d-%m-%Y')as tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.kd_dokter=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");
@@ -5755,7 +5762,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         //jmradiologiperujuk
                         pspasienradiologi2=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,date_format(periksa_radiologi.tgl_periksa,'%d-%m-%Y')as tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.dokter_perujuk=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");
@@ -7887,7 +7894,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                                 }
                             }
                         } catch (Exception e) {
-                            System.out.println("Notifikasi tidakan ralan drpr : "+e);
+                            System.out.println("Notifikasi tindakan ralan drpr : "+e);
                         } finally{
                             if(rspasien!=null){
                                 rspasien.close();
@@ -7902,7 +7909,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                     if(chkRadiologi.isSelected()==true){
                         pspasienradiologi=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,date_format(periksa_radiologi.tgl_periksa,'%d-%m-%Y')as tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.kd_dokter=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");
@@ -7995,7 +8002,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         //jmradiologiperujuk
                         pspasienradiologi2=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,date_format(periksa_radiologi.tgl_periksa,'%d-%m-%Y')as tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.dokter_perujuk=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");
@@ -10016,7 +10023,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                                 }
                             }
                         } catch (Exception e) {
-                            System.out.println("Notifikasi tidakan ralan drpr : "+e);
+                            System.out.println("Notifikasi tindakan ralan drpr : "+e);
                         } finally{
                             if(rspasien!=null){
                                 rspasien.close();
@@ -10031,7 +10038,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                     if(chkRadiologi.isSelected()==true){
                         pspasienradiologi=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,date_format(periksa_radiologi.tgl_periksa,'%d-%m-%Y')as tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.kd_dokter=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");
@@ -10124,7 +10131,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         //jmradiologiperujuk
                         pspasienradiologi2=koneksi.prepareStatement(
                             "select periksa_radiologi.no_rawat,reg_periksa.no_rkm_medis,date_format(periksa_radiologi.tgl_periksa,'%d-%m-%Y')as tgl_periksa,"+
-                            "pasien.nm_pasien,penjab.png_jawab,'Radiolgi' as nm_poli "+
+                            "pasien.nm_pasien,penjab.png_jawab,'Radiologi' as nm_poli "+
                             "from periksa_radiologi inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat "+
                             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
                             "where periksa_radiologi.dokter_perujuk=? and periksa_radiologi.tgl_periksa between ? and ? and reg_periksa.kd_pj like ? group by periksa_radiologi.no_rawat");

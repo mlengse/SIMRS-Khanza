@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -746,8 +747,8 @@ public final class PerpustakaanAnggota extends javax.swing.JDialog {
                     Alamat.getText(),NoTelp.getText(),Email.getText(),Valid.SetTgl(Gabung.getSelectedItem()+""),Valid.SetTgl(Habis.getSelectedItem()+""),
                     Jenis.getSelectedItem().toString(),NoID.getText()
                 })==true){
-                    runBackground(() ->tampil());
                     emptTeks();
+                    runBackground(() ->tampil());
             }
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
@@ -807,8 +808,8 @@ public final class PerpustakaanAnggota extends javax.swing.JDialog {
                         NoAnggota.getText(),NmAnggota.getText(),TmpLahir.getText(),Valid.SetTgl(TglLahir.getSelectedItem()+""),JK.getSelectedItem().toString().substring(0,1),Alamat.getText(),NoTelp.getText(),Email.getText(),
                         Valid.SetTgl(Gabung.getSelectedItem()+""),Valid.SetTgl(Habis.getSelectedItem()+""),Jenis.getSelectedItem().toString(),NoID.getText(),tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),0).toString()
                     })==true){
-                        runBackground(() ->tampil());
                         emptTeks();
+                        runBackground(() ->tampil());
                 }
             }
         }
@@ -1070,7 +1071,7 @@ public final class PerpustakaanAnggota extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                        param.put("logo",cachelogo.getLogo()); 
                         Valid.MyReportqry("rptAnggotaPerpustakaan.jasper","report","::[ Data Anggota Perpustakaan ]::",
                                 "select no_anggota, nama_anggota, tmp_lahir, tgl_lahir, j_kel, alamat, no_telp, email,"+
                                 "tgl_gabung, masa_berlaku, jenis_anggota, nomer_id from perpustakaan_anggota where "+
@@ -1131,8 +1132,8 @@ public final class PerpustakaanAnggota extends javax.swing.JDialog {
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
-            runBackground(() ->tampil());
             TCari.setText("");
+            runBackground(() ->tampil());
         }else{
             Valid.pindah(evt, BtnPrint,BtnKeluar);
         }
@@ -1263,7 +1264,7 @@ private void EmailKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Ema
                 param.put("propinsirs",akses.getpropinsirs());
                 param.put("kontakrs",akses.getkontakrs());
                 param.put("emailrs",akses.getemailrs());   
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                param.put("logo",cachelogo.getLogo()); 
                 Valid.MyReportqry("rptKartuAnggota.jasper","report","::[ Kartu Anggota Perpustakaan ]::",
                         "select no_anggota, nama_anggota, tmp_lahir, tgl_lahir, j_kel, alamat, no_telp, email,"+
                         "tgl_gabung, masa_berlaku, jenis_anggota, nomer_id from perpustakaan_anggota where no_anggota='"+NoAnggota.getText()+"'",param);

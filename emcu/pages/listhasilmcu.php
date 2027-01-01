@@ -1,13 +1,13 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 
-    $nomcuhasil = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
-    $halaman    = trim(isset($_GET['halaman']))?trim($_GET['halaman']):NULL;
+    $nomcuhasil = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
+    $halaman    = isset($_GET['halaman'])?preg_replace('/[^A-Za-z0-9]/','',$_GET['halaman']):NULL;
+    $iyem       = isset($_GET['iyem'])?htmlspecialchars($_GET['iyem'],ENT_QUOTES):"";
     $nomcuhasil = json_decode(encrypt_decrypt($nomcuhasil,"d"),true);
     if (isset($nomcuhasil["nomcuhasil"])) {
-        $iyem         = $_GET['iyem'];
         $nomcuhasil   = validTeks($nomcuhasil["nomcuhasil"]);
         $querynorawat = bukaquery("select booking_mcu_perusahaan_berhasil_registrasi.no_rawat from booking_mcu_perusahaan_berhasil_registrasi where booking_mcu_perusahaan_berhasil_registrasi.no_mcu='$nomcuhasil'");
         if($rsquerynorawat = mysqli_fetch_array($querynorawat)) {
@@ -597,7 +597,7 @@
                                         <td valign='top' align='center'></td>
                                         <td valign='top' align='center'></td>
                                         <td valign='top' colspan='2'>Subjek</td>
-                                        <td valign='top' colspan='8'> : ".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerysoap["keluhan"])))."</td>
+                                        <td valign='top' colspan='8'> : ".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerysoap["keluhan"])))."</td>
                                     </tr>";
                     }
 
@@ -606,7 +606,7 @@
                                         <td valign='top' align='center'></td>
                                         <td valign='top' align='center'></td>
                                         <td valign='top' colspan='2'>Objek</td>
-                                        <td valign='top' colspan='8'> : ".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerysoap["pemeriksaan"])))."</td>
+                                        <td valign='top' colspan='8'> : ".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerysoap["pemeriksaan"])))."</td>
                                     </tr>";
                     }
 
@@ -711,6 +711,18 @@
                         "and periksa_lab.tgl_periksa='".$rsquerytanggalperiksalab["tgl_periksa"]."' and periksa_lab.jam='".$rsquerytanggalperiksalab["jam"]."'"
                     );
                     $s=1;
+                    //detail semua pemeriksaan pada tanggal dan jam ini diambil sekali lalu dikelompokkan per pemeriksaan
+                    $detailperiksalab      = [];
+                    $querydetailperiksalab = bukaquery(
+                        "select detail_periksa_lab.kd_jenis_prw,template_laboratorium.Pemeriksaan, detail_periksa_lab.nilai,template_laboratorium.satuan,detail_periksa_lab.nilai_rujukan,".
+                        "detail_periksa_lab.keterangan from detail_periksa_lab inner join template_laboratorium on detail_periksa_lab.id_template=template_laboratorium.id_template ".
+                        "where detail_periksa_lab.no_rawat='".$rsquerynorawat["no_rawat"]."' and ".
+                        "detail_periksa_lab.tgl_periksa='".$rsquerytanggalperiksalab["tgl_periksa"]."' and detail_periksa_lab.jam='".$rsquerytanggalperiksalab["jam"]."' ".
+                        "order by detail_periksa_lab.kd_jenis_prw,template_laboratorium.urut"
+                    );
+                    while($rsdetailperiksalab = mysqli_fetch_array($querydetailperiksalab)){
+                        $detailperiksalab[$rsdetailperiksalab["kd_jenis_prw"]][] = $rsdetailperiksalab;
+                    }
                     while($rsqueryperiksalab = mysqli_fetch_array($queryperiksalab)){
                         if($s==1){
                             echo"   <tr>
@@ -730,14 +742,8 @@
                                     </tr>";
                         }
 
-                        $querydetailperiksalab = bukaquery(
-                            "select template_laboratorium.Pemeriksaan, detail_periksa_lab.nilai,template_laboratorium.satuan,detail_periksa_lab.nilai_rujukan,".
-                            "detail_periksa_lab.keterangan from detail_periksa_lab inner join template_laboratorium on detail_periksa_lab.id_template=template_laboratorium.id_template ".
-                            "where detail_periksa_lab.no_rawat='".$rsquerynorawat["no_rawat"]."' and detail_periksa_lab.kd_jenis_prw='".$rsqueryperiksalab["kd_jenis_prw"]."' and ".
-                            "detail_periksa_lab.tgl_periksa='".$rsquerytanggalperiksalab["tgl_periksa"]."' and detail_periksa_lab.jam='".$rsquerytanggalperiksalab["jam"]."' ".
-                            "order by detail_periksa_lab.kd_jenis_prw,template_laboratorium.urut"
-                        );
-                        if(mysqli_num_rows($querydetailperiksalab)!=0) {
+                        $daftardetailperiksalab = isset($detailperiksalab[$rsqueryperiksalab["kd_jenis_prw"]])?$detailperiksalab[$rsqueryperiksalab["kd_jenis_prw"]]:[];
+                        if(count($daftardetailperiksalab)!=0) {
                             echo "  <tr>
                                         <td valign='top' align='center'></td>
                                         <td valign='top'></td>
@@ -745,15 +751,15 @@
                                         <td valign='top' align='center' bgcolor='#FCFCFC'>Hasil</td>
                                         <td valign='top' align='center' bgcolor='#FCFCFC'>Nilai Rujukan</td>
                                     </tr>";
-                            while($rsquerydetailperiksalab = mysqli_fetch_array($querydetailperiksalab)){
+                            foreach($daftardetailperiksalab as $rsquerydetailperiksalab){
                                 switch (strtolower($rsquerydetailperiksalab["keterangan"])) {
                                     case "l":
                                         echo "<tr>
                                                 <td valign='top' align='center'></td>
                                                 <td valign='top'></td>
                                                 <td valign='top'>".$rsquerydetailperiksalab["Pemeriksaan"]."</td>
-                                                <td valign='top' style='color:#0000FF'>".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai"])))." ".$rsquerydetailperiksalab["satuan"]."</td>
-                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai_rujukan"])))."</td>
+                                                <td valign='top' style='color:#0000FF'>".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai"])))." ".$rsquerydetailperiksalab["satuan"]."</td>
+                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai_rujukan"])))."</td>
                                               </tr>";
                                         break;
                                     case "h":
@@ -761,8 +767,8 @@
                                                 <td valign='top' align='center'></td>
                                                 <td valign='top'></td>
                                                 <td valign='top'>".$rsquerydetailperiksalab["Pemeriksaan"]."</td>
-                                                <td valign='top' style='color:#FF0000'>".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai"])))." ".$rsquerydetailperiksalab["satuan"]."</td>
-                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai_rujukan"])))."</td>
+                                                <td valign='top' style='color:#FF0000'>".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai"])))." ".$rsquerydetailperiksalab["satuan"]."</td>
+                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai_rujukan"])))."</td>
                                               </tr>";
                                         break;
                                     case "t":
@@ -770,8 +776,8 @@
                                                 <td valign='top' align='center'></td>
                                                 <td valign='top'></td>
                                                 <td valign='top'>".$rsquerydetailperiksalab["Pemeriksaan"]."</td>
-                                                <td valign='top'><b>".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai"])))." ".$rsquerydetailperiksalab["satuan"]."</b></td>
-                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai_rujukan"])))."</td>
+                                                <td valign='top'><b>".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai"])))." ".$rsquerydetailperiksalab["satuan"]."</b></td>
+                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai_rujukan"])))."</td>
                                               </tr>";
                                         break;
                                     default:
@@ -779,8 +785,8 @@
                                                 <td valign='top' align='center'></td>
                                                 <td valign='top'></td>
                                                 <td valign='top'>".$rsquerydetailperiksalab["Pemeriksaan"]."</td>
-                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai"])))." ".$rsquerydetailperiksalab["satuan"]."</td>
-                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai_rujukan"])))."</td>
+                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai"])))." ".$rsquerydetailperiksalab["satuan"]."</td>
+                                                <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsquerydetailperiksalab["nilai_rujukan"])))."</td>
                                               </tr>";
                                 }
                             }
@@ -863,7 +869,7 @@
                     echo "          <tr>
                                         <td valign='top' align='center'>".$w."</td>
                                         <td valign='top'>".$rsqueryhasilradiologi["tgl_periksa"]." ".$rsqueryhasilradiologi["jam"]."</td>
-                                        <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r","\\n","\\r\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsqueryhasilradiologi["hasil"])))."</td>
+                                        <td valign='top'>".str_replace(array("\r\n","\r","\n","\\r\\n","\\r","\\n"),"<br/>",str_replace(">","&gt;",str_replace("<","&lt;",$rsqueryhasilradiologi["hasil"])))."</td>
                                     </tr>";
                     $w++;
                 }
@@ -882,7 +888,7 @@
                                     </tr>";
                 $w=1;
                 while($rsquerygambarradiologi= mysqli_fetch_array($querygambarradiologi)){
-                    $src = 'data: image/jpeg;base64,'.base64_encode(file_get_contents("http://".host()."/webapps/radiologi/".$rsquerygambarradiologi["lokasi_gambar"]));
+                    $src = 'data: image/jpeg;base64,'.base64_encode((string)@file_get_contents("http://".host()."/webapps/radiologi/".$rsquerygambarradiologi["lokasi_gambar"]));
                     echo "          <tr>
                                         <td valign='top' align='center'>".$w."</td>
                                         <td valign='top'>".$rsquerygambarradiologi["tgl_periksa"]." ".$rsquerygambarradiologi["jam"]."</td>

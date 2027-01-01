@@ -18,6 +18,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -163,6 +164,8 @@ public final class DlgObatPenyakit extends javax.swing.JDialog {
         kdobat.setDocument(new batasInput((byte)15).getKata(kdobat));
         kdpenyakit.setDocument(new batasInput((byte)10).getKata(kdpenyakit));
         TRef.setDocument(new batasInput((byte)60).getKata(TRef));
+        KtgCari.setDocument(new batasInput((byte)100).getKata(KtgCari));
+        PenyakitCari.setDocument(new batasInput((byte)100).getKata(PenyakitCari));
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));
     }
 
@@ -904,7 +907,7 @@ public final class DlgObatPenyakit extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());   
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                            param.put("logo",cachelogo.getLogo()); 
                             sql=" nm_kategori like '%"+KtgCari.getText()+"%' "+
                             " and nm_penyakit like '%"+PenyakitCari.getText()+"%' ";
 
@@ -1355,7 +1358,6 @@ private void btnPenyakitCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST
         TPenyakit.setText("");
         kdobat.setText("");
         nmobat.setText("");
-        TPenyakit.setText("");
         kdpenyakit.requestFocus();
     }
 

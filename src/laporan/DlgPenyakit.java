@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -1016,7 +1017,7 @@ public final class DlgPenyakit extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                         Valid.MyReportqry("rptPenyakit.jasper","report","::[ Data Penyakit ]::","select penyakit.kd_penyakit,penyakit.nm_penyakit,penyakit.ciri_ciri,penyakit.keterangan, "+
                             "kategori_penyakit.nm_kategori,kategori_penyakit.ciri_umum "+
                             "from kategori_penyakit inner join penyakit "+
@@ -1159,7 +1160,7 @@ private void kd_ktgKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_kd
         }else if(evt.getKeyCode()==KeyEvent.VK_UP){
             btnKtgActionPerformed(null);
         }else{
-            Valid.pindah(evt, kd_ktg,BtnSimpan);
+            Valid.pindah(evt, cmbStatus,BtnSimpan);
         }
 }//GEN-LAST:event_kd_ktgKeyPressed
 
@@ -1392,11 +1393,11 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
             TKeterangan.setText(tbPenyakit.getValueAt(row,4).toString());
             TKtg.setText(tbPenyakit.getValueAt(row,5).toString());
             Sequel.cariIsi("select penyakit.kd_ktg from penyakit where penyakit.kd_penyakit=?", kd_ktg,tbPenyakit.getValueAt(row,1).toString());
-            cmbStatus.setSelectedItem(tbPenyakit.getValueAt(row,6).toString());
-            cmbValidCode.setSelectedItem(tbPenyakit.getValueAt(row,7).toString());
-            cmbACCPDX.setSelectedItem(tbPenyakit.getValueAt(row,8).toString());
-            cmbAsterisk.setSelectedItem(tbPenyakit.getValueAt(row,9).toString());
-            cmbIM.setSelectedItem(tbPenyakit.getValueAt(row,10).toString());
+            cmbStatus.setSelectedItem(tbPenyakit.getValueAt(row,7).toString());
+            cmbValidCode.setSelectedItem(tbPenyakit.getValueAt(row,8).toString());
+            cmbACCPDX.setSelectedItem(tbPenyakit.getValueAt(row,9).toString());
+            cmbAsterisk.setSelectedItem(tbPenyakit.getValueAt(row,10).toString());
+            cmbIM.setSelectedItem(tbPenyakit.getValueAt(row,11).toString());
         }
     }
 

@@ -1,4 +1,10 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+
    $_sql     = "SELECT * FROM set_tahun";
    $hasil    = bukaquery($_sql);
    $baris    = mysqli_fetch_row($hasil);
@@ -13,25 +19,27 @@
     <div class="entry">
         <form name="frm_pelatihan" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $action             = isset($_GET['action'])?$_GET['action']:NULL;
-                $pendapatan_resume  = validangka(str_replace("_"," ",isset($_GET['pendapatan_resume']))?str_replace("_"," ",$_GET['pendapatan_resume']):NULL);
-                if($action == "TAMBAH"){
-                    $pendapatan_resume = validangka(str_replace("_"," ",isset($_GET['pendapatan_resume']))?str_replace("_"," ",$_GET['pendapatan_resume']):NULL);
+                $action             = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $pendapatan_resume  = validangka(isset($iyem['pendapatan_resume'])?$iyem['pendapatan_resume']:NULL);
+                if($action != "UBAH"){
                     $persen_rs         = "";
 		    $bagian_rs         = "";
                     $persen_kry        = "";
 		    $bagian_kry        = "";
-                }else if($action == "UBAH"){
+                }else{
                     $_sql              = "SELECT set_resume.pendapatan_resume,set_resume.persen_rs,set_resume.bagian_rs,set_resume.persen_kry,set_resume.bagian_kry FROM set_resume WHERE set_resume.tahun='$tahun' and set_resume.bulan='$bulan'";
                     $hasil             = bukaquery($_sql);
                     $baris             = mysqli_fetch_row($hasil);
+                    if(!$baris){
+                        $baris = array_fill(0,5,"");
+                    }
                     $pendapatan_resume = $baris[0];
                     $persen_rs         = $baris[1];
 		    $bagian_rs         = $baris[2];
                     $persen_kry        = $baris[3];
 		    $bagian_kry        = $baris[4];
                 }
-                echo"<input type=hidden name=pendapatan_resume value=$pendapatan_resume><input type=hidden name=action value=$action>";
+                echo"<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -57,10 +65,10 @@
             <?php
                 $BtnSimpan = isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;	
                 if (isset($BtnSimpan)) {
-                    $pendapatan_resume  = validangka(trim($_POST['pendapatan_resume']));
-                    $persen_rs          = validangka(trim($_POST['persen_rs']));
+                    $pendapatan_resume  = validangka(trim(isset($_POST['pendapatan_resume'])?$_POST['pendapatan_resume']:""));
+                    $persen_rs          = validangka(trim(isset($_POST['persen_rs'])?$_POST['persen_rs']:""));
 		    $bagian_rs          = ($persen_rs/100)*$pendapatan_resume;
-                    $persen_kry         = validangka(trim($_POST['persen_kry']));
+                    $persen_kry         = validangka(trim(isset($_POST['persen_kry'])?$_POST['persen_kry']:""));
 		    $bagian_kry         = ($persen_kry/100)*$pendapatan_resume;
                     if ((isset($pendapatan_resume))&&(isset($persen_rs))&&(isset($persen_kry))) {
                         switch($action) {

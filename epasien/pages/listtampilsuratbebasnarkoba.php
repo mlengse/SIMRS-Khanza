@@ -1,15 +1,15 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $nosurat = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $nosurat = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $nosurat = json_decode(encrypt_decrypt($nosurat,"d"),true); 
     if (isset($nosurat["nosurat"])) {
         $nosurat = cleankar2($nosurat["nosurat"]);
         $querysurathamil = bukaquery("select surat_skbn.no_surat,surat_skbn.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.pekerjaan,pasien.umur,DAYNAME(surat_skbn.tanggalsurat) as hari,date_format(surat_skbn.tanggalsurat,'%d/%m/%Y') as tanggalsurat,
                 date_format(surat_skbn.tanggalsurat,'%d') as tanggal,date_format(surat_skbn.tanggalsurat,'%m') as bulan,date_format(surat_skbn.tanggalsurat,'%Y') as tahun,surat_skbn.keperluan,if(pasien.jk='L','Laki-Laki','Perempuan') as jk,
-                concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) as alamat,dokter.nm_dokter,reg_periksa.kd_dokter,surat_skbn.kategori,pasien.tmp_lahir,suku_bangsa.nama_suku_bangsa,pasien.pekerjaan,
+                concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) as alamat,dokter.nm_dokter,reg_periksa.kd_dokter,surat_skbn.kategori,pasien.tmp_lahir,suku_bangsa.nama_suku_bangsa,
                 date_format(pasien.tgl_lahir,'%d/%m/%Y') as tgl_lahir,pasien.agama,surat_skbn.opiat,surat_skbn.ganja,surat_skbn.amphetamin,surat_skbn.methamphetamin,surat_skbn.benzodiazepin,surat_skbn.cocain from surat_skbn 
                 inner join reg_periksa on surat_skbn.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join kelurahan on pasien.kd_kel=kelurahan.kd_kel 
                 inner join kecamatan on pasien.kd_kec=kecamatan.kd_kec inner join kabupaten on pasien.kd_kab=kabupaten.kd_kab inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter inner join suku_bangsa on pasien.suku_bangsa=suku_bangsa.id
@@ -71,7 +71,7 @@
                                     </tr>
                                     <tr>
                                         <td width='4%' valign='top'>2.</td>
-                                        <td width='96%' valign='top' align='justify'>Berdasarkan pemeriksaan Fisik dan pemeriksaan Urine dengan menggunakan alat ANSWER yang dilaksanakan pada hari/tanggal ".konversiHari($rsquerysurathamil["hari"]).", ".$rsquerysurathamil["tanggal"]." ". konversiBulan($rsquerysurathamil["bulan"])." ".$rsquerysurathamil["tahun"].", bahwa pada saat pemeriksaaan didapatkan hasil sebagai berikut  :
+                                        <td width='96%' valign='top' align='justify'>Berdasarkan pemeriksaan Fisik dan pemeriksaan Urine dengan menggunakan alat ANSWER yang dilaksanakan pada hari/tanggal ".konversiHari($rsquerysurathamil["hari"]).", ".$rsquerysurathamil["tanggal"]." ". konversiBulan($rsquerysurathamil["bulan"])." ".$rsquerysurathamil["tahun"].", bahwa pada saat pemeriksaan didapatkan hasil sebagai berikut  :
                                             <table width='100%' class='table-hover' border='0' align='right' cellpadding='5' cellspacing='5' class='tbl_form'>
                                                 <tr> 
                                                     <td width='3%' valign='top'>&nbsp;</td><td width='28%' valign='top'>&nbsp;</td><td width='1%' valign='top'>&nbsp;</td><td width='68%' valign='top'>&nbsp;</td>

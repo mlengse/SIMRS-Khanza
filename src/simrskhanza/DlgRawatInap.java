@@ -25,6 +25,7 @@ import fungsi.akses;
 import fungsi.akuntindakanranap;
 import fungsi.cacherawatinap;
 import fungsi.copypastesoapranap;
+import fungsi.cachelogo;
 import inventory.DlgCariObat2;
 import inventory.DlgCariObat3;
 import inventory.DlgCopyResep;
@@ -213,6 +214,12 @@ import rekammedis.RMReaksiTransfusi;
  */
 public final class DlgRawatInap extends javax.swing.JDialog {
     private Timer timerJam;
+    private final String[] tabelsatusehat={
+        "satu_sehat_observationttvsuhu","satu_sehat_observationttvtensi","satu_sehat_observationttvnadi","satu_sehat_observationttvrespirasi",
+        "satu_sehat_observationttvspo2","satu_sehat_observationttvgcs","satu_sehat_observationttvkesadaran","satu_sehat_observationttvtb",
+        "satu_sehat_observationttvbb","satu_sehat_observationttvlp","satu_sehat_clinicalimpression","satu_sehat_careplan",
+        "satu_sehat_allergy_intolerance"
+    };
     private final DefaultTableModel tabModeDr,tabModePr,tabModeDrPr,
             tabModePemeriksaan,tabModeObstetri,tabModeGinekologi;
     private sekuel Sequel=new sekuel();
@@ -772,6 +779,16 @@ public final class DlgRawatInap extends javax.swing.JDialog {
         TAdnexaKanan.setDocument(new batasInput((byte)50).getKata(TAdnexaKanan));
         TAdnexaKiri.setDocument(new batasInput((byte)50).getKata(TAdnexaKiri));
         TCavumDouglas.setDocument(new batasInput((byte)50).getKata(TCavumDouglas));
+        TDenominator.setDocument(new batasInput((byte)50).getKata(TDenominator));
+        TDenyut.setDocument(new batasInput((byte)5).getKata(TDenyut));
+        TKualitas_dtk.setDocument(new batasInput((byte)5).getKata(TKualitas_dtk));
+        TKualitas_mnt.setDocument(new batasInput((byte)5).getKata(TKualitas_mnt));
+        TPembukaan.setDocument(new batasInput((byte)50).getKata(TPembukaan));
+        TPenurunan.setDocument(new batasInput((byte)50).getKata(TPenurunan));
+        TPortio.setDocument(new batasInput((byte)50).getKata(TPortio));
+        TTebal.setDocument(new batasInput((byte)5).getKata(TTebal));
+        TTinggi_uteri.setDocument(new batasInput((byte)5).getKata(TTinggi_uteri));
+        TVulva.setDocument(new batasInput((byte)50).getKata(TVulva));
         
         ChkInput.setSelected(false);
         isForm(); 
@@ -2570,7 +2587,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
         panelGlass14.add(jLabel51);
         jLabel51.setBounds(753, 40, 90, 23);
 
-        cmbArah.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Depan", "Axial", "Belakang" }));
+        cmbArah.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "depan", "axial", "belakang" }));
         cmbArah.setName("cmbArah"); // NOI18N
         cmbArah.setPreferredSize(new java.awt.Dimension(55, 28));
         cmbArah.addKeyListener(new java.awt.event.KeyAdapter() {
@@ -4876,6 +4893,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                             }
                         }
                     }
+                    LCount.setText(""+tabModePemeriksaan.getRowCount());
                 }   break;
             case 4:
                 if(tabModeObstetri.getRowCount()==0){
@@ -4901,6 +4919,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                             }
                         }
                     }
+                    LCount.setText(""+tabModeObstetri.getRowCount());
                 }   break;
             case 5:
                 if(tabModeGinekologi.getRowCount()==0){
@@ -4927,6 +4946,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                             }
                         }
                     }
+                    LCount.setText(""+tabModeGinekologi.getRowCount());
                 }   break;
             default:
                 break;
@@ -4945,9 +4965,6 @@ public final class DlgRawatInap extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        if(! TCari.getText().trim().equals("")){
-            BtnCariActionPerformed(evt);
-        }
         switch (TabRawat.getSelectedIndex()) {
             case 0:
                 if(tabModeDr.getRowCount()==0){
@@ -5213,7 +5230,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                param.put("logo",cachelogo.getLogo());
                                 String pas=" and reg_periksa.no_rkm_medis like '%"+TCariPasien.getText()+"%' ";
                     
                                 String tgl=" rawat_inap_dr.tgl_perawatan between '"+Valid.SetTgl(DTPCari1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari2.getSelectedItem()+"")+"' "+pas;
@@ -5506,7 +5523,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                param.put("logo",cachelogo.getLogo());
                                 String pas=" and reg_periksa.no_rkm_medis like '%"+TCariPasien.getText()+"%' ";
                     
                                 String tgl=" rawat_inap_pr.tgl_perawatan between '"+Valid.SetTgl(DTPCari1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari2.getSelectedItem()+"")+"' "+pas;
@@ -5816,7 +5833,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                param.put("logo",cachelogo.getLogo());
                                 String pas=" and reg_periksa.no_rkm_medis like '%"+TCariPasien.getText()+"%' ";
                     
                                 String tgl=" rawat_inap_drpr.tgl_perawatan between '"+Valid.SetTgl(DTPCari1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari2.getSelectedItem()+"")+"' "+pas;
@@ -6165,7 +6182,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                param.put("logo",cachelogo.getLogo());
                                 String pas=" and reg_periksa.no_rkm_medis like '%"+TCariPasien.getText()+"%' ";
                     
                                 String tgl=" pemeriksaan_ranap.tgl_perawatan between '"+Valid.SetTgl(DTPCari1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari2.getSelectedItem()+"")+"' "+pas;
@@ -6513,11 +6530,11 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                param.put("logo",cachelogo.getLogo());
                                 String pas=" and reg_periksa.no_rkm_medis like '%"+TCariPasien.getText()+"%' ";
                     
                                 String tgl=" pemeriksaan_obstetri_ranap.tgl_perawatan between '"+Valid.SetTgl(DTPCari1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari2.getSelectedItem()+"")+"' "+pas;
-                                Valid.MyReportqry("rptInapObstetri.jasper","report","::[ Data Pemeriksaan Obstetri Rawat Jalan ]::",
+                                Valid.MyReportqry("rptInapObstetri.jasper","report","::[ Data Pemeriksaan Obstetri Rawat Inap ]::",
                                         "select pemeriksaan_obstetri_ranap.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,"+
                                         "pemeriksaan_obstetri_ranap.tgl_perawatan,pemeriksaan_obstetri_ranap.jam_rawat,pemeriksaan_obstetri_ranap.tinggi_uteri,pemeriksaan_obstetri_ranap.janin,pemeriksaan_obstetri_ranap.letak, " +
                                         "pemeriksaan_obstetri_ranap.panggul,pemeriksaan_obstetri_ranap.denyut,pemeriksaan_obstetri_ranap.kontraksi, " +
@@ -6527,6 +6544,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                                         "from pasien inner join reg_periksa inner join pemeriksaan_obstetri_ranap "+
                                         "on pemeriksaan_obstetri_ranap.no_rawat=reg_periksa.no_rawat and reg_periksa.no_rkm_medis=pasien.no_rkm_medis where  "+
                                         tgl+"and pemeriksaan_obstetri_ranap.no_rawat like '%"+TCari.getText().trim()+"%' or "+
+                                        tgl+"and reg_periksa.no_rkm_medis like '%"+TCari.getText().trim()+"%' or "+
                                         tgl+"and pasien.nm_pasien like '%"+TCari.getText().trim()+"%' or  "+
                                         tgl+"and pemeriksaan_obstetri_ranap.tinggi_uteri like '%"+TCari.getText().trim()+"%' or "+
                                         tgl+"and pemeriksaan_obstetri_ranap.janin like '%"+TCari.getText().trim()+"%' or "+
@@ -6844,7 +6862,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                param.put("logo",cachelogo.getLogo());
                                 String pas=" and reg_periksa.no_rkm_medis like '%"+TCariPasien.getText()+"%' ";
                     
                                 String tgl=" pemeriksaan_ginekologi_ranap.tgl_perawatan between '"+Valid.SetTgl(DTPCari1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari2.getSelectedItem()+"")+"' "+pas;
@@ -7164,6 +7182,16 @@ private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                                     "gcs='"+TGCS.getText()+"',kesadaran='"+cmbKesadaran.getSelectedItem()+"',alergi='"+TAlergi.getText()+"',tgl_perawatan='"+Valid.SetTgl(DTPTgl.getSelectedItem()+"")+"',"+
                                     "jam_rawat='"+cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem()+"',"+
                                     "rtl='"+TindakLanjut.getText()+"',penilaian='"+TPenilaian.getText()+"',instruksi='"+TInstruksi.getText()+"',evaluasi='"+TEvaluasi.getText()+"',nip='"+KdPeg.getText()+"'")==true){
+                                    if(!(tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),1)+" "+tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),4)+" "+tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),5)).equals(
+                                            TNoRw.getText()+" "+Valid.SetTgl(DTPTgl.getSelectedItem()+"")+" "+cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem())){
+                                        for(String tabel : tabelsatusehat){
+                                            Sequel.mengedittf2(tabel,"no_rawat=? and tgl_perawatan=? and jam_rawat=? and status='Ranap'","no_rawat=?,tgl_perawatan=?,jam_rawat=?",6,new String[]{
+                                                TNoRw.getText(),Valid.SetTgl(DTPTgl.getSelectedItem()+""),cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem(),
+                                                tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),1).toString(),tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),4).toString(),
+                                                tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),5).toString()
+                                            });
+                                        }
+                                    }
                                     tbPemeriksaan.setValueAt(TNoRw.getText(),tbPemeriksaan.getSelectedRow(), 1);
                                     tbPemeriksaan.setValueAt(TNoRM.getText(),tbPemeriksaan.getSelectedRow(), 2);
                                     tbPemeriksaan.setValueAt(TPasien.getText(),tbPemeriksaan.getSelectedRow(), 3);
@@ -7209,6 +7237,16 @@ private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                                                 "gcs='"+TGCS.getText()+"',kesadaran='"+cmbKesadaran.getSelectedItem()+"',alergi='"+TAlergi.getText()+"',tgl_perawatan='"+Valid.SetTgl(DTPTgl.getSelectedItem()+"")+"',"+
                                                 "jam_rawat='"+cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem()+"',"+
                                                 "rtl='"+TindakLanjut.getText()+"',penilaian='"+TPenilaian.getText()+"',instruksi='"+TInstruksi.getText()+"',evaluasi='"+TEvaluasi.getText()+"'")==true){
+                                                if(!(tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),1)+" "+tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),4)+" "+tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),5)).equals(
+                                                        TNoRw.getText()+" "+Valid.SetTgl(DTPTgl.getSelectedItem()+"")+" "+cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem())){
+                                                    for(String tabel : tabelsatusehat){
+                                                        Sequel.mengedittf2(tabel,"no_rawat=? and tgl_perawatan=? and jam_rawat=? and status='Ranap'","no_rawat=?,tgl_perawatan=?,jam_rawat=?",6,new String[]{
+                                                            TNoRw.getText(),Valid.SetTgl(DTPTgl.getSelectedItem()+""),cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem(),
+                                                            tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),1).toString(),tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),4).toString(),
+                                                            tbPemeriksaan.getValueAt(tbPemeriksaan.getSelectedRow(),5).toString()
+                                                        });
+                                                    }
+                                                }
                                                 tbPemeriksaan.setValueAt(TNoRw.getText(),tbPemeriksaan.getSelectedRow(), 1);
                                                 tbPemeriksaan.setValueAt(TNoRM.getText(),tbPemeriksaan.getSelectedRow(), 2);
                                                 tbPemeriksaan.setValueAt(TPasien.getText(),tbPemeriksaan.getSelectedRow(), 3);
@@ -14256,13 +14294,13 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                             cmbKontraksi.setSelectedIndex(0);TKualitas_mnt.setText("");TKualitas_dtk.setText("");cmbFluksus.setSelectedIndex(0);
                             cmbAlbus.setSelectedIndex(0);TVulva.setText("");TPortio.setText("");cmbDalam.setSelectedIndex(0);TTebal.setText("");
                             cmbArah.setSelectedIndex(0);TPembukaan.setText("");TPenurunan.setText("");TDenominator.setText("");cmbKetuban.setSelectedIndex(0);
-                            cmbFeto.getSelectedItem().toString();
+                            cmbFeto.setSelectedIndex(0);
                             LCount.setText(""+tabModeObstetri.getRowCount());
                     }
                 }   break; 
             case 5:
                 if ((!TInspeksi.getText().trim().equals(""))||(!TInspeksiVulva.getText().trim().equals(""))||
-                        (!TInspekuloGine.getText().trim().equals(""))||(!TUkuran.getText().trim().equals(""))||
+                        (!TInspekuloGine.getText().trim().equals(""))||(!TVulvaInspekulo.getText().trim().equals(""))||
                         (!TPortioInspekulo.getText().trim().equals(""))||(!TSondage.getText().trim().equals(""))||
                         (!TPortioDalam.getText().trim().equals(""))||(!TBentuk.getText().trim().equals(""))||
                         (!TCavumUteri.getText().trim().equals(""))||(!TUkuran.getText().trim().equals(""))||
@@ -14288,7 +14326,7 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                             TPortioInspekulo.setText(""); TSondage.setText(""); TPortioDalam.setText("");
                             TBentuk.setText(""); TCavumUteri.setText(""); cmbMobilitas.setSelectedIndex(0);
                             TUkuran.setText(""); cmbNyeriTekan.setSelectedIndex(0);
-                            TAdnexaKanan.setText(""); TAdnexaKiri.setText(""); TCavumDouglas.getText();
+                            TAdnexaKanan.setText(""); TAdnexaKiri.setText(""); TCavumDouglas.setText("");
                             LCount.setText(""+tabModeGinekologi.getRowCount());
                     }
                 } break;

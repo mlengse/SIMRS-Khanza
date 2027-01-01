@@ -21,6 +21,7 @@ import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
 import fungsi.lokasidepoutama;
+import fungsi.cachelogo;
 import inventory.DlgCariObat;
 import inventory.DlgCariObat2;
 import java.awt.Desktop;
@@ -95,7 +96,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
     private boolean statusantrean=true;
     private ApiPcare api=new ApiPcare();
     private ApiMobileJKNFKTP apimobilejkn=new ApiMobileJKNFKTP();
-    private String bangsal="",requestJson="",kunjungansakit="true",diagnosa2="",diagnosa3="",otorisasi,kamar="",divreg="",kacab="",userpcare="",kdtacc="",
+    private String bangsal="",kdbangsalkamar="",considapi="",userkeyapi="",urlapipcare="",requestJson="",kunjungansakit="true",diagnosa2="",diagnosa3="",otorisasi,kamar="",divreg="",kacab="",userpcare="",kdtacc="",
                    alasantacc="",utc="",ADDANTRIANAPIMOBILEJKNFKTP="",hari="";
     private HttpHeaders headers,headers2;
     private HttpEntity requestEntity;
@@ -458,12 +459,17 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         Respiratory.setDocument(new batasInput((byte)3).getOnlyAngka(Respiratory));
         Heartrate.setDocument(new batasInput((byte)3).getOnlyAngka(Heartrate));
         TSuhu.setDocument(new batasInput((byte)5).getFilter(TSuhu));
+        BMHP.setDocument(new batasInput((int)2000).getKata(BMHP));
+        TerapiNonObat.setDocument(new batasInput((int)2000).getKata(TerapiNonObat));
         
         try {
             otorisasi=koneksiDB.USERPCARE()+":"+koneksiDB.PASSPCARE()+":095";
             divreg=koneksiDB.DIVREGPCARE();
             kacab=koneksiDB.KACABPCARE();
             userpcare=koneksiDB.USERPCARE();
+            considapi=koneksiDB.CONSIDAPIPCARE();
+            userkeyapi=koneksiDB.USERKEYAPIPCARE();
+            urlapipcare=koneksiDB.URLAPIPCARE();
             ADDANTRIANAPIMOBILEJKNFKTP=koneksiDB.ADDANTRIANAPIMOBILEJKNFKTP();
         } catch (Exception e) {
             System.out.println("E : "+e);
@@ -521,6 +527,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         ppFilterGagal = new widget.MenuItem();
         ppSinkronGagal = new widget.MenuItem();
         ppJadikanKunjungan = new widget.MenuItem();
+        ppRujukanKompetensi = new widget.MenuItem();
         jPopupMenu3 = new widget.PopupMenu();
         ppRujukanPCare = new widget.MenuItem();
         StatusDiagnosa1 = new widget.TextBox();
@@ -1132,6 +1139,22 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             }
         });
         jPopupMenu2.add(ppJadikanKunjungan);
+
+        ppRujukanKompetensi.setBackground(new java.awt.Color(255, 255, 254));
+        ppRujukanKompetensi.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        ppRujukanKompetensi.setForeground(new java.awt.Color(50, 50, 50));
+        ppRujukanKompetensi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        ppRujukanKompetensi.setText("Rujukan Berbasis Kompetensi");
+        ppRujukanKompetensi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        ppRujukanKompetensi.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        ppRujukanKompetensi.setName("ppRujukanKompetensi"); // NOI18N
+        ppRujukanKompetensi.setPreferredSize(new java.awt.Dimension(190, 26));
+        ppRujukanKompetensi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ppRujukanKompetensiBtnPrintActionPerformed(evt);
+            }
+        });
+        jPopupMenu2.add(ppRujukanKompetensi);
 
         jPopupMenu3.setName("jPopupMenu3"); // NOI18N
 
@@ -2964,12 +2987,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                         bodyWithDeleteRequest2();                    
                         headers = new HttpHeaders();
                         headers.setContentType(MediaType.TEXT_PLAIN);
-                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                        headers.add("X-cons-id",considapi);
                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                         headers.add("X-timestamp",utc);            
                         headers.add("X-signature",api.getHmac());
                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                        headers.add("user_key",userkeyapi);
                         kunjungansakit="true";
                         if(JenisKunjungan.getSelectedItem().toString().equals("Kunjungan Sehat")){
                             kunjungansakit="false";
@@ -2993,7 +3016,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                      "}";
                         System.out.println(requestJson);
                         requestEntity = new HttpEntity(requestJson,headers);
-                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/pendaftaran", HttpMethod.POST, requestEntity, String.class).getBody();
+                        requestJson=api.getRest().exchange(urlapipcare+"/pendaftaran", HttpMethod.POST, requestEntity, String.class).getBody();
                         System.out.println(requestJson);
                         root = mapper.readTree(requestJson);
                         nameNode = root.path("metaData");
@@ -3013,7 +3036,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                         Sequel.menyimpan2("pemeriksaan_ralan","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",21,new String[]{
                                             TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                             TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                            BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                            BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
                                             LingkarPerut.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),
                                             NmPrognosa.getText(),"","",kdptg
                                         });
@@ -3023,8 +3046,8 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                         Sequel.menyimpan2("pemeriksaan_ranap","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",20,new String[]{
                                             TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                             TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                            BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
-                                            NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),200),"","",kdptg
+                                            BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                            NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),"","",kdptg
                                         });  
                                     }  
                                 }
@@ -3081,12 +3104,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                     try {
                         headers = new HttpHeaders();
                         headers.setContentType(MediaType.TEXT_PLAIN);
-                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                        headers.add("X-cons-id",considapi);
                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                         headers.add("X-timestamp",utc);            
                         headers.add("X-signature",api.getHmac());
                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                        headers.add("user_key",userkeyapi);
                         
                         diagnosa2="null";
                         if(!KdDiagnosa2.getText().equals("")){
@@ -3132,7 +3155,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                       "}";
                         System.out.println(requestJson);
                         requestEntity = new HttpEntity(requestJson,headers);
-                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/V1", HttpMethod.PUT, requestEntity, String.class).getBody();
+                        requestJson=api.getRest().exchange(urlapipcare+"/kunjungan/V1", HttpMethod.PUT, requestEntity, String.class).getBody();
                         System.out.println(requestJson);
                         root = mapper.readTree(requestJson);
                         nameNode = root.path("metaData");
@@ -3142,7 +3165,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                             Sequel.mengedit("pcare_kunjungan_umum",
                                 "no_rawat=?","no_rawat=?,noKunjungan=?,tglDaftar=?,no_rkm_medis=?,nm_pasien=?,noKartu=?,kdPoli=?,nmPoli=?,keluhan=?,kdSadar=?,nmSadar=?,sistole=?,diastole=?,beratBadan=?,tinggiBadan=?,respRate=?,heartRate=?,terapi=?,kdStatusPulang=?,nmStatusPulang=?,"+
                                 "tglPulang=?,kdDokter=?,nmDokter=?,kdDiag1=?,nmDiag1=?,kdDiag2=?,nmDiag2=?,kdDiag3=?,nmDiag3=?,lingkarPerut=?,KdAlergiMakanan=?,NmAlergiMakanan=?,KdAlergiUdara=?,NmAlergiUdara=?,KdAlergiObat=?,NmAlergiObat=?,KdPrognosa=?,NmPrognosa=?,terapi_non_obat=?,bmhp=?",41,new String[]{
-                                TNoRw.getText(),response.asText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Valid.MaxTeks(Keluhan.getText(),400),KdSadar.getText(),NmSadar.getText(),
+                                TNoRw.getText(),tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),1).toString(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Valid.MaxTeks(Keluhan.getText(),400),KdSadar.getText(),NmSadar.getText(),
                                 Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),Respiratory.getText(),Heartrate.getText(),Valid.MaxTeks(TerapiObat.getText(),2000),"3","Berobat Jalan",Valid.SetTgl(TanggalPulang.getSelectedItem()+""),KdTenagaMedis.getText(),
                                 Valid.MaxTeks(NmTenagaMedis.getText(),50),KdDiagnosa1.getText(),Valid.MaxTeks(NmDiagnosa1.getText(),400),KdDiagnosa2.getText(),Valid.MaxTeks(NmDiagnosa2.getText(),400),KdDiagnosa3.getText(),Valid.MaxTeks(NmDiagnosa3.getText(),400),LingkarPerut.getText(),
                                 KdAlergiMakanan.getText(),NmAlergiMakanan.getText(),KdAlergiUdara.getText(),NmAlergiUdara.getText(),KdAlergiObat.getText(),NmAlergiObat.getText(),KdPrognosa.getText(),NmPrognosa.getText(),Valid.MaxTeks(TerapiNonObat.getText(),2000),Valid.MaxTeks(BMHP.getText(),2000),
@@ -3200,12 +3223,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                     try {
                         headers = new HttpHeaders();
                         headers.setContentType(MediaType.TEXT_PLAIN);
-                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                        headers.add("X-cons-id",considapi);
                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                         headers.add("X-timestamp",utc);            
                         headers.add("X-signature",api.getHmac());
                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                        headers.add("user_key",userkeyapi);
                         
                         diagnosa2="null";
                         if(!KdDiagnosa2.getText().equals("")){
@@ -3220,7 +3243,6 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                         if(!KdTACC.getText().equals("")){
                             if(!KdTACC.getText().equals("-1")){
                                 kdtacc=KdTACC.getText();
-                                NmTACC.getText();
                                 alasantacc="\""+AlasanTACC.getText()+"\"";
                             }
                         }
@@ -3231,7 +3253,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                         }
                         
                         requestJson ="{" +
-                                        "\"noKunjungan\": \""+tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),1).toString()+"\",," +
+                                        "\"noKunjungan\": \""+tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),1).toString()+"\"," +
                                         "\"noKartu\": \""+NoKartu.getText()+"\"," +
                                         "\"keluhan\": \""+(Keluhan.getText().equals("")?"Tidak Ada":Keluhan.getText())+"\"," +
                                         "\"kdSadar\": \""+KdSadar.getText()+"\"," +
@@ -3272,7 +3294,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                       "}";
                         System.out.println(requestJson);
                         requestEntity = new HttpEntity(requestJson,headers);
-                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/V1", HttpMethod.PUT, requestEntity, String.class).getBody();
+                        requestJson=api.getRest().exchange(urlapipcare+"/kunjungan/V1", HttpMethod.PUT, requestEntity, String.class).getBody();
                         System.out.println(requestJson);
                         root = mapper.readTree(requestJson);
                         nameNode = root.path("metaData");
@@ -3285,10 +3307,10 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                 "kdDokter=?,nmDokter=?,kdDiag1=?,nmDiag1=?,kdDiag2=?,nmDiag2=?,kdDiag3=?,nmDiag3=?,tglEstRujuk=?,kdPPK=?,nmPPK=?,kdSubSpesialis=?,nmSubSpesialis=?,"+
                                 "kdSarana=?,nmSarana=?,kdTACC=?,nmTACC=?,alasanTACC=?,KdAlergiMakanan=?,NmAlergiMakanan=?,KdAlergiUdara=?,NmAlergiUdara=?,KdAlergiObat=?,"+
                                 "NmAlergiObat=?,KdPrognosa=?,NmPrognosa=?,terapi_non_obat=?,bmhp=?",51,new String[]{
-                                TNoRw.getText(),response.asText(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(), 
+                                TNoRw.getText(),tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),1).toString(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(), 
                                 NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Valid.MaxTeks(Keluhan.getText(),400),KdSadar.getText(),NmSadar.getText(),
                                 Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),Respiratory.getText(),Heartrate.getText(), 
-                                LingkarPerut.getText(),Valid.MaxTeks(TerapiObat.getText(),400),"4","Rujuk Lanjut",Valid.SetTgl(TanggalPulang.getSelectedItem()+""), 
+                                LingkarPerut.getText(),Valid.MaxTeks(TerapiObat.getText(),2000),"4","Rujuk Lanjut",Valid.SetTgl(TanggalPulang.getSelectedItem()+""), 
                                 KdTenagaMedis.getText(),Valid.MaxTeks(NmTenagaMedis.getText(),50),KdDiagnosa1.getText(),Valid.MaxTeks(NmDiagnosa1.getText(),400),KdDiagnosa2.getText(), 
                                 Valid.MaxTeks(NmDiagnosa2.getText(),400),KdDiagnosa3.getText(),Valid.MaxTeks(NmDiagnosa3.getText(),400),Valid.SetTgl(TanggalEstRujuk.getSelectedItem()+""), 
                                 KdPPKRujukan.getText(),NmPPKRujukan.getText(),KdSubSpesialis.getText(),NmSubSpesialis.getText(), KdSarana.getText(),NmSarana.getText(), 
@@ -3631,7 +3653,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     param.put("tanggal1",Valid.SetTgl(DTPCari1.getSelectedItem()+""));
                                     param.put("tanggal2",Valid.SetTgl(DTPCari2.getSelectedItem()+""));
                                     param.put("parameter","%"+TCari.getText()+"%");
@@ -4049,7 +4071,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     param.put("tanggal1",Valid.SetTgl(DTPCari3.getSelectedItem()+""));
                                     param.put("tanggal2",Valid.SetTgl(DTPCari4.getSelectedItem()+""));
                                     param.put("parameter","%"+TCari1.getText()+"%");
@@ -4521,7 +4543,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
                                     param.put("tanggal1",Valid.SetTgl(DTPCari5.getSelectedItem()+""));
                                     param.put("tanggal2",Valid.SetTgl(DTPCari6.getSelectedItem()+""));
                                     param.put("parameter","%"+TCari2.getText()+"%");
@@ -4631,14 +4653,14 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                 try {
                     headers = new HttpHeaders();
                     headers.setContentType(MediaType.APPLICATION_JSON);
-                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                    headers.add("X-cons-id",considapi);
                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                     headers.add("X-timestamp",utc);            
                     headers.add("X-signature",api.getHmac());
                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                    headers.add("user_key",userkeyapi);
                     requestEntity = new HttpEntity(headers);
-                    root = mapper.readTree(api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/peserta/"+NoKartu.getText(), HttpMethod.GET, requestEntity, String.class).getBody());
+                    root = mapper.readTree(api.getRest().exchange(urlapipcare+"/peserta/"+NoKartu.getText(), HttpMethod.GET, requestEntity, String.class).getBody());
                     nameNode = root.path("metaData");
                     if(nameNode.path("message").asText().equals("OK")){
                         response = mapper.readTree(api.Decrypt(root.path("response").asText(),utc));
@@ -5577,14 +5599,14 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                     try {
                         headers = new HttpHeaders();
                         headers.setContentType(MediaType.APPLICATION_JSON);
-                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                        headers.add("X-cons-id",considapi);
                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                         headers.add("X-timestamp",utc);            
                         headers.add("X-signature",api.getHmac());
                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                        headers.add("user_key",userkeyapi);
                         requestEntity = new HttpEntity(headers);
-                        root = mapper.readTree(api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/peserta/"+NoKartu.getText(), HttpMethod.GET, requestEntity, String.class).getBody());
+                        root = mapper.readTree(api.getRest().exchange(urlapipcare+"/peserta/"+NoKartu.getText(), HttpMethod.GET, requestEntity, String.class).getBody());
                         nameNode = root.path("metaData");
                         if(nameNode.path("message").asText().equals("OK")){
                             response = mapper.readTree(api.Decrypt(root.path("response").asText(),utc));
@@ -5738,7 +5760,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("propinsirs",akses.getpropinsirs());
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             param.put("parameter",TNoRM.getText()); 
             Valid.MyReport("rptBarcodeRM18.jasper","report","::[ Label Rekam Medis ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -5797,7 +5819,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("propinsirs",akses.getpropinsirs());
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             param.put("no_rawat",TNoRw.getText());
             Valid.MyReport("rptLabelTracker4.jasper","report","::[ Label Tracker ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -5816,7 +5838,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("propinsirs",akses.getpropinsirs());
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             param.put("no_rawat",TNoRw.getText());
             Valid.MyReport("rptLabelTracker3.jasper","report","::[ Label Tracker ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -5836,7 +5858,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
             param.put("no_rawat",TNoRw.getText());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             Valid.MyReport("rptLabelTracker2.jasper",param,"::[ Label Tracker ]::");
             this.setCursor(Cursor.getDefaultCursor());
         }
@@ -5855,7 +5877,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
             param.put("no_rawat",TNoRw.getText());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             Valid.MyReport("rptLabelTracker.jasper",param,"::[ Label Tracker ]::");
             this.setCursor(Cursor.getDefaultCursor());
         }
@@ -5878,7 +5900,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
             param.put("tanggal",TanggalDaftar.getSelectedItem().toString());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             param.put("parameter",TNoRM.getText()); 
             Valid.MyReport("rptBarcodeRM16.jasper","report","::[ Gelang Pasien ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -5902,7 +5924,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
             param.put("tanggal",TanggalDaftar.getSelectedItem().toString());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             param.put("parameter",TNoRM.getText()); 
             Valid.MyReport("rptBarcodeRM14.jasper","report","::[ Gelang Pasien ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -5926,7 +5948,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
             param.put("tanggal",TanggalDaftar.getSelectedItem().toString());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             param.put("parameter",TNoRM.getText()); 
             Valid.MyReport("rptBarcodeRM10.jasper","report","::[ Gelang Pasien ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -5950,7 +5972,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
             param.put("tanggal",TanggalDaftar.getSelectedItem().toString());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             param.put("parameter",TNoRM.getText()); 
             Valid.MyReport("rptBarcodeRM8.jasper","report","::[ Gelang Pasien ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -5974,7 +5996,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
             param.put("tanggal",TanggalDaftar.getSelectedItem().toString());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             param.put("parameter",TNoRM.getText()); 
             Valid.MyReport("rptBarcodeRM7.jasper","report","::[ Gelang Pasien ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -5998,7 +6020,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());
             param.put("tanggal",TanggalDaftar.getSelectedItem().toString());
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo",cachelogo.getLogo());
             param.put("parameter",TNoRM.getText()); 
             Valid.MyReport("rptBarcodeRM6.jasper","report","::[ Gelang Pasien ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -6019,13 +6041,14 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                 }else{
                     if(Sequel.cariInteger("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.no_rawat=?",TNoRw.getText())>0){
                         kamar=Sequel.cariIsi("select ifnull(kamar_inap.kd_kamar,'') from kamar_inap where kamar_inap.no_rawat=? order by kamar_inap.tgl_masuk desc limit 1",TNoRw.getText());
-                        bangsal=Sequel.cariIsi("select set_depo_ranap.kd_depo from set_depo_ranap where set_depo_ranap.kd_bangsal=?",Sequel.cariIsi("select kamar.kd_bangsal from kamar where kamar.kd_kamar=?",kamar));
+                        kdbangsalkamar=Sequel.cariIsi("select kamar.kd_bangsal from kamar where kamar.kd_kamar=?",kamar);
+                        bangsal=Sequel.cariIsi("select set_depo_ranap.kd_depo from set_depo_ranap where set_depo_ranap.kd_bangsal=?",kdbangsalkamar);
                         if(bangsal.equals("")){
                             if(lokasidepoutama.getDepoDefault().equals("")){
                                 lokasidepoutama.SetLokasiDepoUtama();
                             }
                             if(lokasidepoutama.getAsalStok().equals("Gunakan Stok Bangsal")){
-                                akses.setkdbangsal(Sequel.cariIsi("select kamar.kd_bangsal from kamar where kamar.kd_kamar=?",kamar));
+                                akses.setkdbangsal(kdbangsalkamar);
                             }else{
                                 akses.setkdbangsal(lokasidepoutama.getDepoDefault());
                             }
@@ -6166,7 +6189,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("jk",Sequel.cariIsi("select pasien.jk from pasien where pasien.no_rkm_medis='"+tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),3).toString()+"'"));
             param.put("umur",Sequel.cariIsi("select concat(umurdaftar,' ',sttsumur) from reg_periksa where no_rawat='"+TNoRw.getText()+"'").replaceAll("Th","Tahun").replaceAll("Bl","Bulan").replaceAll("Hr","Hari"));
             param.put("tanggal",TanggalDaftar.getSelectedItem().toString());
-            param.put("logo",Sequel.cariGambar("select gambar.bpjs from gambar")); 
+            param.put("logo",cachelogo.getLogoBPJS()); 
             param.put("no_rawat",TNoRw.getText()); 
             Valid.MyReport("rptBuktiKunjunganPCare.jasper","report","::[ Bukti Kunjungan PCare ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -6189,12 +6212,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                 try {
                     headers = new HttpHeaders();
                     headers.setContentType(MediaType.TEXT_PLAIN);
-                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                    headers.add("X-cons-id",considapi);
                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                     headers.add("X-timestamp",utc);            
                     headers.add("X-signature",api.getHmac());
                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                    headers.add("user_key",userkeyapi);
                     requestJson ="{" +
                                     "\"kdProviderPeserta\": \""+tbPendaftaran.getValueAt(i,4).toString()+"\"," +
                                     "\"tglDaftar\": \""+Valid.SetTgl3(tbPendaftaran.getValueAt(i,1).toString())+"\"," +
@@ -6214,7 +6237,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                  "}";
                     System.out.println(requestJson);
                     requestEntity = new HttpEntity(requestJson,headers);
-                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/pendaftaran", HttpMethod.POST, requestEntity, String.class).getBody();
+                    requestJson=api.getRest().exchange(urlapipcare+"/pendaftaran", HttpMethod.POST, requestEntity, String.class).getBody();
                     root = mapper.readTree(requestJson);
                     nameNode = root.path("metaData");
                     System.out.println("code : "+nameNode.path("code").asText());
@@ -6274,6 +6297,38 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_ppJadikanKunjunganBtnPrintActionPerformed
 
+    private void ppRujukanKompetensiBtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppRujukanKompetensiBtnPrintActionPerformed
+        if(tbPendaftaran.getSelectedRow()!= -1){
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            i=tbPendaftaran.getSelectedRow();
+            emptTeks();
+            NoKartu.setText(tbPendaftaran.getValueAt(i,5).toString());
+            TPasien.setText(tbPendaftaran.getValueAt(i,3).toString());
+            setNoRm2(tbPendaftaran.getValueAt(i,0).toString());
+            PCareRujukanKompetensi form=new PCareRujukanKompetensi(null,false);
+            form.isCek();
+            form.setPasien(
+                tbPendaftaran.getValueAt(i,0).toString(),tbPendaftaran.getValueAt(i,2).toString(),tbPendaftaran.getValueAt(i,3).toString(),tbPendaftaran.getValueAt(i,5).toString(),
+                Valid.SetTgl3(tbPendaftaran.getValueAt(i,1).toString()),tbPendaftaran.getValueAt(i,6).toString(),tbPendaftaran.getValueAt(i,7).toString()
+            );
+            form.setPemeriksaan(
+                Keluhan.getText(),Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),LingkarPerut.getText(),Respiratory.getText(),Heartrate.getText(),TSuhu.getText(),
+                KdSadar.getText(),NmSadar.getText(),KdPrognosa.getText(),NmPrognosa.getText(),KdAlergiMakanan.getText(),NmAlergiMakanan.getText(),KdAlergiUdara.getText(),NmAlergiUdara.getText(),
+                KdAlergiObat.getText(),NmAlergiObat.getText()
+            );
+            form.setDiagnosa(
+                KdTenagaMedis.getText(),NmTenagaMedis.getText(),KdDiagnosa1.getText(),NmDiagnosa1.getText(),KdDiagnosa2.getText(),NmDiagnosa2.getText(),KdDiagnosa3.getText(),NmDiagnosa3.getText(),
+                TerapiObat.getText(),TerapiNonObat.getText(),BMHP.getText(),TanggalPulang.getDate()
+            );
+            form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            form.setLocationRelativeTo(internalFrame1);
+            form.setVisible(true);
+            this.setCursor(Cursor.getDefaultCursor());
+        }else{
+            JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih dulu data pendaftaran yang mau dirujuk...!!!!");
+        }
+    }//GEN-LAST:event_ppRujukanKompetensiBtnPrintActionPerformed
+
     private void ppKirimTindakanObatBtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppKirimTindakanObatBtnPrintActionPerformed
         for(i=0;i<tbKunjungan.getRowCount();i++){
             if(tbKunjungan.getValueAt(i,30).toString().equals("Terkirim")){
@@ -6309,12 +6364,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                 try {
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.TEXT_PLAIN);
-                                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                    headers.add("X-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("X-timestamp",utc);            
                                     headers.add("X-signature",api.getHmac());
                                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                         "\"kdObatSK\": 0," +
                                         "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -6330,7 +6385,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                      "}";
                                     System.out.println(requestJson);
                                     requestEntity = new HttpEntity(requestJson,headers);
-                                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/obat/kunjungan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    requestJson=api.getRest().exchange(urlapipcare+"/obat/kunjungan", HttpMethod.POST, requestEntity, String.class).getBody();
                                     System.out.println(requestJson);
                                     root = mapper.readTree(requestJson);
                                     nameNode = root.path("metaData");
@@ -6396,12 +6451,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                 try {
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                    headers.add("X-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("X-timestamp",utc);            
                                     headers.add("X-signature",api.getHmac());
                                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                         "\"kdTindakanSK\": 0," +
                                         "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -6412,7 +6467,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                     "}";
                                     System.out.println(requestJson);
                                     requestEntity = new HttpEntity(requestJson,headers);
-                                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                     System.out.println(requestJson);
                                     root = mapper.readTree(requestJson);
                                     nameNode = root.path("metaData");
@@ -6473,12 +6528,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                 try {
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                    headers.add("X-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("X-timestamp",utc);            
                                     headers.add("X-signature",api.getHmac());
                                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                         "\"kdTindakanSK\": 0," +
                                         "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -6489,7 +6544,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                     "}";
                                     System.out.println(requestJson);
                                     requestEntity = new HttpEntity(requestJson,headers);
-                                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                     System.out.println(requestJson);
                                     root = mapper.readTree(requestJson);
                                     nameNode = root.path("metaData");
@@ -6550,12 +6605,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                 try {
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                    headers.add("X-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("X-timestamp",utc);            
                                     headers.add("X-signature",api.getHmac());
                                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                         "\"kdTindakanSK\": 0," +
                                         "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -6566,7 +6621,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                     "}";
                                     System.out.println(requestJson);
                                     requestEntity = new HttpEntity(requestJson,headers);
-                                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                     System.out.println(requestJson);
                                     root = mapper.readTree(requestJson);
                                     nameNode = root.path("metaData");
@@ -6627,12 +6682,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                 try {
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                    headers.add("X-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("X-timestamp",utc);            
                                     headers.add("X-signature",api.getHmac());
                                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                         "\"kdTindakanSK\": 0," +
                                         "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -6643,7 +6698,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                     "}";
                                     System.out.println(requestJson);
                                     requestEntity = new HttpEntity(requestJson,headers);
-                                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                     System.out.println(requestJson);
                                     root = mapper.readTree(requestJson);
                                     nameNode = root.path("metaData");
@@ -6704,12 +6759,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                 try {
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                    headers.add("X-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("X-timestamp",utc);            
                                     headers.add("X-signature",api.getHmac());
                                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                         "\"kdTindakanSK\": 0," +
                                         "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -6720,7 +6775,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                     "}";
                                     System.out.println(requestJson);
                                     requestEntity = new HttpEntity(requestJson,headers);
-                                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                     System.out.println(requestJson);
                                     root = mapper.readTree(requestJson);
                                     nameNode = root.path("metaData");
@@ -6781,12 +6836,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                 try {
                                     headers = new HttpHeaders();
                                     headers.setContentType(MediaType.APPLICATION_JSON);
-                                    headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                    headers.add("X-cons-id",considapi);
                                     utc=String.valueOf(api.GetUTCdatetimeAsString());
                                     headers.add("X-timestamp",utc);            
                                     headers.add("X-signature",api.getHmac());
                                     headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                    headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                    headers.add("user_key",userkeyapi);
                                     requestJson ="{" +
                                         "\"kdTindakanSK\": 0," +
                                         "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -6797,7 +6852,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                     "}";
                                     System.out.println(requestJson);
                                     requestEntity = new HttpEntity(requestJson,headers);
-                                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                     System.out.println(requestJson);
                                     root = mapper.readTree(requestJson);
                                     nameNode = root.path("metaData");
@@ -6982,7 +7037,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             param.put("jk",Sequel.cariIsi("select pasien.jk from pasien where pasien.no_rkm_medis='"+tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),3).toString()+"'"));
             param.put("umur",Sequel.cariIsi("select concat(umurdaftar,' ',sttsumur) from reg_periksa where no_rawat='"+TNoRw.getText()+"'").replaceAll("Th","Tahun").replaceAll("Bl","Bulan").replaceAll("Hr","Hari"));
             param.put("tanggal",TanggalDaftar.getSelectedItem().toString());
-            param.put("logo",Sequel.cariGambar("select gambar.bpjs from gambar")); 
+            param.put("logo",cachelogo.getLogoBPJS()); 
             param.put("no_rawat",tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),0).toString()); 
             Valid.MyReport("rptRujukanPCare.jasper","report","::[ Cetak Rujukan PCare ]::",param);
             this.setCursor(Cursor.getDefaultCursor());
@@ -7458,6 +7513,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
     private widget.MenuItem ppJadikanKunjungan;
     private widget.MenuItem ppKirimTindakanObat;
     private widget.MenuItem ppRiwayat;
+    private widget.MenuItem ppRujukanKompetensi;
     private widget.MenuItem ppRujukanPCare;
     private widget.MenuItem ppSinkronGagal;
     private widget.Tanggal tanggal;
@@ -7718,7 +7774,6 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         KdSarana.setText("");
         NmSarana.setText("");
         KdPoliInternal.setText("");
-        NmPoliTujuan.setText("");
         KdKhusus.setText("");
         NmKhusus.setText("");
         KdSubKhusus.setText("");
@@ -7871,7 +7926,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                 bmhp="";
                 while(rs.next()){
                     if(rs.getString("nama").toLowerCase().contains("obat")){
-                        terapiobat=rs.getString("jml")+" "+rs.getString("nama_brng")+" "+Sequel.cariIsi("select aturan_pakai.aturan from aturan_pakai where aturan_pakai.tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and aturan_pakai.jam='"+rscari.getString("jam")+"' and aturan_pakai.no_rawat='"+norwt+"' and aturan_pakai.kode_brng='"+rscari.getString("kode_brng")+"'").toLowerCase()+", "+terapiobat;
+                        terapiobat=rs.getString("jml")+" "+rs.getString("nama_brng")+" "+Sequel.cariIsi("select aturan_pakai.aturan from aturan_pakai where aturan_pakai.tgl_perawatan='"+rs.getString("tgl_perawatan")+"' and aturan_pakai.jam='"+rs.getString("jam")+"' and aturan_pakai.no_rawat='"+norwt+"' and aturan_pakai.kode_brng='"+rs.getString("kode_brng")+"'").toLowerCase()+", "+terapiobat;
                     }else if(rs.getString("nama").toLowerCase().contains("bmhp")||rs.getString("nama").toLowerCase().contains("bhp")){
                         bmhp=rs.getString("jml")+" "+rs.getString("nama_brng")+", "+bmhp;
                     }
@@ -7896,7 +7951,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                         "pemeriksaan_ralan.berat,pemeriksaan_ralan.kesadaran,pemeriksaan_ralan.keluhan,pemeriksaan_ralan.lingkar_perut,"+
                         "pemeriksaan_ralan.penilaian,pemeriksaan_ralan.alergi,pemeriksaan_ralan.suhu_tubuh,pemeriksaan_ralan.pemeriksaan,"+
                         "pemeriksaan_ralan.instruksi from pemeriksaan_ralan where pemeriksaan_ralan.no_rawat=? "+
-                        "order by pemeriksaan_ralan.tgl_perawatan,pemeriksaan_ralan.jam_rawat desc limit 1");
+                        "order by pemeriksaan_ralan.tgl_perawatan desc,pemeriksaan_ralan.jam_rawat desc limit 1");
                 try{
                     ps.setString(1,norwt);
                     rs=ps.executeQuery();
@@ -8045,7 +8100,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                     }
                 }
             }else if(Perawatan.getSelectedIndex()==1){
-                ps=koneksi.prepareStatement("select if(kamar_inap.tgl_keluar='0000-00-00',CURRENT_DATE(),kamar_inap.tgl_keluar) as tgl_keluar,kamar_inap.stts_pulang from kamar_inap where kamar_inap.no_rawat=? order by kamar_inap.tgl_masuk,kamar_inap.jam_masuk desc limit 1 ");
+                ps=koneksi.prepareStatement("select if(kamar_inap.tgl_keluar='0000-00-00',CURRENT_DATE(),kamar_inap.tgl_keluar) as tgl_keluar,kamar_inap.stts_pulang from kamar_inap where kamar_inap.no_rawat=? order by kamar_inap.tgl_masuk desc,kamar_inap.jam_masuk desc limit 1 ");
                 try{
                     ps.setString(1,norwt);
                     rs=ps.executeQuery();
@@ -8083,7 +8138,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                         "select pemeriksaan_ranap.tensi,pemeriksaan_ranap.nadi,pemeriksaan_ranap.respirasi,pemeriksaan_ranap.tinggi,pemeriksaan_ranap.berat,"+
                         "pemeriksaan_ranap.keluhan,pemeriksaan_ranap.kesadaran,pemeriksaan_ranap.penilaian,pemeriksaan_ranap.alergi,pemeriksaan_ranap.suhu_tubuh,"+
                         "pemeriksaan_ranap.pemeriksaan,pemeriksaan_ranap.instruksi from pemeriksaan_ranap "+
-                        "where pemeriksaan_ranap.no_rawat=? order by pemeriksaan_ranap.tgl_perawatan,pemeriksaan_ranap.jam_rawat desc limit 1");
+                        "where pemeriksaan_ranap.no_rawat=? order by pemeriksaan_ranap.tgl_perawatan desc,pemeriksaan_ranap.jam_rawat desc limit 1");
                 try{
                     ps.setString(1,norwt);
                     rs=ps.executeQuery();
@@ -8376,7 +8431,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                 bmhp="";
                 while(rs.next()){
                     if(rs.getString("nama").toLowerCase().contains("obat")){
-                        terapiobat=rs.getString("jml")+" "+rs.getString("nama_brng")+" "+Sequel.cariIsi("select aturan_pakai.aturan from aturan_pakai where aturan_pakai.tgl_perawatan='"+rscari.getString("tgl_perawatan")+"' and aturan_pakai.jam='"+rscari.getString("jam")+"' and aturan_pakai.no_rawat='"+norwt+"' and aturan_pakai.kode_brng='"+rscari.getString("kode_brng")+"'").toLowerCase()+", "+terapiobat;
+                        terapiobat=rs.getString("jml")+" "+rs.getString("nama_brng")+" "+Sequel.cariIsi("select aturan_pakai.aturan from aturan_pakai where aturan_pakai.tgl_perawatan='"+rs.getString("tgl_perawatan")+"' and aturan_pakai.jam='"+rs.getString("jam")+"' and aturan_pakai.no_rawat='"+norwt+"' and aturan_pakai.kode_brng='"+rs.getString("kode_brng")+"'").toLowerCase()+", "+terapiobat;
                     }else if(rs.getString("nama").toLowerCase().contains("bmhp")||rs.getString("nama").toLowerCase().contains("bhp")){
                         bmhp=rs.getString("jml")+" "+rs.getString("nama_brng")+", "+bmhp;
                     }
@@ -8401,7 +8456,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                         "pemeriksaan_ralan.berat,pemeriksaan_ralan.kesadaran,pemeriksaan_ralan.keluhan,pemeriksaan_ralan.lingkar_perut,"+
                         "pemeriksaan_ralan.penilaian,pemeriksaan_ralan.alergi,pemeriksaan_ralan.suhu_tubuh,pemeriksaan_ralan.pemeriksaan,"+
                         "pemeriksaan_ralan.instruksi from pemeriksaan_ralan where pemeriksaan_ralan.no_rawat=? "+
-                        "order by pemeriksaan_ralan.tgl_perawatan,pemeriksaan_ralan.jam_rawat desc limit 1");
+                        "order by pemeriksaan_ralan.tgl_perawatan desc,pemeriksaan_ralan.jam_rawat desc limit 1");
                 try{
                     ps.setString(1,norwt);
                     rs=ps.executeQuery();
@@ -8552,7 +8607,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                     }
                 }
             }else if(Perawatan.getSelectedIndex()==1){
-                ps=koneksi.prepareStatement("select if(kamar_inap.tgl_keluar='0000-00-00',CURRENT_DATE(),kamar_inap.tgl_keluar) as tgl_keluar,kamar_inap.stts_pulang from kamar_inap where kamar_inap.no_rawat=? order by kamar_inap.tgl_masuk,kamar_inap.jam_masuk desc limit 1 ");
+                ps=koneksi.prepareStatement("select if(kamar_inap.tgl_keluar='0000-00-00',CURRENT_DATE(),kamar_inap.tgl_keluar) as tgl_keluar,kamar_inap.stts_pulang from kamar_inap where kamar_inap.no_rawat=? order by kamar_inap.tgl_masuk desc,kamar_inap.jam_masuk desc limit 1 ");
                 try{
                     ps.setString(1,norwt);
                     rs=ps.executeQuery();
@@ -8590,7 +8645,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                         "select pemeriksaan_ranap.tensi,pemeriksaan_ranap.nadi,pemeriksaan_ranap.respirasi,pemeriksaan_ranap.tinggi,pemeriksaan_ranap.berat,"+
                         "pemeriksaan_ranap.keluhan,pemeriksaan_ranap.kesadaran,pemeriksaan_ranap.penilaian,pemeriksaan_ranap.alergi,pemeriksaan_ranap.suhu_tubuh,"+
                         "pemeriksaan_ranap.pemeriksaan,pemeriksaan_ranap.instruksi from pemeriksaan_ranap "+
-                        "where pemeriksaan_ranap.no_rawat=? order by pemeriksaan_ranap.tgl_perawatan,pemeriksaan_ranap.jam_rawat desc limit 1");
+                        "where pemeriksaan_ranap.no_rawat=? order by pemeriksaan_ranap.tgl_perawatan desc,pemeriksaan_ranap.jam_rawat desc limit 1");
                 try{
                     ps.setString(1,norwt);
                     rs=ps.executeQuery();
@@ -8755,6 +8810,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         MnPemberianObat.setEnabled(akses.getpcare_pemberian_obat());
         MnTIndakan.setEnabled(akses.getpcare_pemberian_tindakan());
         MnTIndakan1.setEnabled(akses.getpcare_pemberian_tindakan());
+        ppRujukanKompetensi.setEnabled(akses.getbridging_pcare_daftar());
         ppRiwayat.setEnabled(akses.getresume_pasien());            
     }
     
@@ -8767,9 +8823,10 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             TNoRw.setText(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),0).toString());
             TNoRM.setText(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),2).toString());
             TPasien.setText(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),3).toString());
-            TglLahir.setText(Sequel.cariIsi("select pasien.tgl_lahir from pasien where pasien.no_rkm_medis=?",TNoRM.getText()));
-            JK.setText(Sequel.cariIsi("select pasien.jk from pasien where pasien.no_rkm_medis=?",TNoRM.getText()).replaceAll("L","Laki-Laki").replaceAll("P","Perempuan"));
-            JenisPeserta.setText(Sequel.cariIsi("select pasien.pekerjaan from pasien where pasien.no_rkm_medis=?",TNoRM.getText()));
+            String[] datapasien=Sequel.cariIsiArray("select pasien.tgl_lahir,pasien.jk,pasien.pekerjaan from pasien where pasien.no_rkm_medis=?",3,TNoRM.getText());
+            TglLahir.setText(datapasien[0]);
+            JK.setText(datapasien[1].replaceAll("L","Laki-Laki").replaceAll("P","Perempuan"));
+            JenisPeserta.setText(datapasien[2]);
             ProviderPeserta.setText(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),4).toString());
             NoKartu.setText(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),5).toString());
             KdPoliTujuan.setText(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),6).toString());
@@ -8794,8 +8851,9 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             Valid.SetTgl(TanggalDaftar,tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),2).toString());
             TNoRM.setText(tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),3).toString());
             TPasien.setText(tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),4).toString());
-            JK.setText(Sequel.cariIsi("select pasien.jk from pasien where pasien.no_rkm_medis=?",TNoRM.getText()).replaceAll("L","Laki-Laki").replaceAll("P","Perempuan"));
-            JenisPeserta.setText(Sequel.cariIsi("select pasien.pekerjaan from pasien where pasien.no_rkm_medis=?",TNoRM.getText()));
+            String[] datapasien2=Sequel.cariIsiArray("select pasien.jk,pasien.pekerjaan,pasien.tgl_lahir from pasien where pasien.no_rkm_medis=?",3,TNoRM.getText());
+            JK.setText(datapasien2[0].replaceAll("L","Laki-Laki").replaceAll("P","Perempuan"));
+            JenisPeserta.setText(datapasien2[1]);
             NoKartu.setText(tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),5).toString());
             KdPoliTujuan.setText(tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),6).toString());
             NmPoliTujuan.setText(tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),7).toString());
@@ -8832,7 +8890,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             TerapiNonObat.setText(tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),39).toString());
             BMHP.setText(tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),40).toString());
             Valid.SetTgl(TanggalPulang,tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),21).toString());
-            TglLahir.setText(Sequel.cariIsi("select pasien.tgl_lahir from pasien where pasien.no_rkm_medis=?",TNoRM.getText()));
+            TglLahir.setText(datapasien2[2]);
         }
     }
     
@@ -8842,8 +8900,9 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             Valid.SetTgl(TanggalDaftar,tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),2).toString());
             TNoRM.setText(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),3).toString());
             TPasien.setText(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),4).toString());
-            JK.setText(Sequel.cariIsi("select pasien.jk from pasien where pasien.no_rkm_medis=?",TNoRM.getText()).replaceAll("L","Laki-Laki").replaceAll("P","Perempuan"));
-            JenisPeserta.setText(Sequel.cariIsi("select pasien.pekerjaan from pasien where pasien.no_rkm_medis=?",TNoRM.getText()));
+            String[] datapasien3=Sequel.cariIsiArray("select pasien.jk,pasien.pekerjaan,pasien.tgl_lahir from pasien where pasien.no_rkm_medis=?",3,TNoRM.getText());
+            JK.setText(datapasien3[0].replaceAll("L","Laki-Laki").replaceAll("P","Perempuan"));
+            JenisPeserta.setText(datapasien3[1]);
             NoKartu.setText(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),5).toString());
             KdPoliTujuan.setText(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),6).toString());
             NmPoliTujuan.setText(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),7).toString());
@@ -8889,7 +8948,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             BMHP.setText(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),49).toString());
             Valid.SetTgl(TanggalPulang,tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),21).toString());
             Valid.SetTgl(TanggalEstRujuk,tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),30).toString());
-            TglLahir.setText(Sequel.cariIsi("select pasien.tgl_lahir from pasien where pasien.no_rkm_medis=?",TNoRM.getText()));
+            TglLahir.setText(datapasien3[2]);
         }
     }
 
@@ -8897,12 +8956,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         try {
             headers2 = new HttpHeaders();
             headers2.setContentType(MediaType.TEXT_PLAIN);
-            headers2.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+            headers2.add("X-cons-id",considapi);
             utc=String.valueOf(api.GetUTCdatetimeAsString());
             headers2.add("X-timestamp",utc);            
             headers2.add("X-signature",api.getHmac());
             headers2.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-            headers2.add("user_key",koneksiDB.USERKEYAPIPCARE());
+            headers2.add("user_key",userkeyapi);
             if(chkKunjungan.isSelected()==true){
                 if(Keluhan.getText().trim().equals("")){
                     Valid.textKosong(Keluhan,"Keluhan");
@@ -8978,7 +9037,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                       "}";
                         System.out.println(requestJson);
                         requestEntity = new HttpEntity(requestJson,headers2);
-                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
+                        requestJson=api.getRest().exchange(urlapipcare+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
                         System.out.println(requestJson);
                         root = mapper.readTree(requestJson);
                         nameNode = root.path("metaData");
@@ -9020,7 +9079,6 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                             }else if(!KdTACC.getText().trim().equals("")){
                                 if(!KdTACC.getText().equals("-1")){
                                     kdtacc=KdTACC.getText();
-                                    NmTACC.getText();
                                     alasantacc="\""+AlasanTACC.getText()+"\"";
                                 }
                                 if(ChkInternal.isSelected()==true){
@@ -9063,7 +9121,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                       "}";
                                         System.out.println(requestJson);
                                         requestEntity = new HttpEntity(requestJson,headers2);
-                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
+                                        requestJson=api.getRest().exchange(urlapipcare+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
                                         System.out.println(requestJson);
                                         root = mapper.readTree(requestJson);
                                         nameNode = root.path("metaData");
@@ -9142,7 +9200,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                       "}";
                                         System.out.println(requestJson);
                                         requestEntity = new HttpEntity(requestJson,headers2);
-                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
+                                        requestJson=api.getRest().exchange(urlapipcare+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
                                         System.out.println(requestJson);
                                         root = mapper.readTree(requestJson);
                                         nameNode = root.path("metaData");
@@ -9213,7 +9271,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                   "}";
                                     System.out.println(requestJson);
                                     requestEntity = new HttpEntity(requestJson,headers2);
-                                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    requestJson=api.getRest().exchange(urlapipcare+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
                                     System.out.println(requestJson);
                                     root = mapper.readTree(requestJson);
                                     nameNode = root.path("metaData");
@@ -9292,7 +9350,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                   "}";
                                     System.out.println(requestJson);
                                     requestEntity = new HttpEntity(requestJson,headers2);
-                                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
+                                    requestJson=api.getRest().exchange(urlapipcare+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
                                     System.out.println(requestJson);
                                     root = mapper.readTree(requestJson);
                                     nameNode = root.path("metaData");
@@ -9354,12 +9412,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             try {
                 headers2 = new HttpHeaders();
                 headers2.setContentType(MediaType.TEXT_PLAIN);
-                headers2.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                headers2.add("X-cons-id",considapi);
                 utc=String.valueOf(api.GetUTCdatetimeAsString());
                 headers2.add("X-timestamp",utc);            
                 headers2.add("X-signature",api.getHmac());
                 headers2.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                headers2.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                headers2.add("user_key",userkeyapi);
                 if(ChkRujukLanjut.isSelected()==false){
                     diagnosa2="null";
                     if(!KdDiagnosa2.getText().equals("")){
@@ -9405,7 +9463,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                   "}";
                     System.out.println(requestJson);
                     requestEntity = new HttpEntity(requestJson,headers2);
-                    requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
+                    requestJson=api.getRest().exchange(urlapipcare+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
                     System.out.println(requestJson);
                     root = mapper.readTree(requestJson);
                     nameNode = root.path("metaData");
@@ -9463,7 +9521,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             Sequel.menyimpan2("diagnosa_pasien","?,?,?,?,?","Penyakit",5,new String[]{TNoRw.getText(),KdDiagnosa1.getText(),"Ralan","1","Baru"});
         }
 
-        if(!NmDiagnosa2.equals("")){
+        if(!NmDiagnosa2.getText().equals("")){
             Sequel.menyimpan3("penyakit","?,?,?,?,?,?,'1','Y','0','0'","Penyakit",6,new String[]{KdDiagnosa2.getText(),NmDiagnosa2.getText(),NmDiagnosa2.getText(),"-","-","Tidak Menular"});
             if(Sequel.cariInteger(
                     "select count(diagnosa_pasien.kd_penyakit) from diagnosa_pasien "+
@@ -9477,7 +9535,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
             }
         }
 
-        if(!NmDiagnosa3.equals("")){
+        if(!NmDiagnosa3.getText().equals("")){
             Sequel.menyimpan3("penyakit","?,?,?,?,?,?,'1','Y','0','0'","Penyakit",6,new String[]{KdDiagnosa3.getText(),NmDiagnosa3.getText(),NmDiagnosa3.getText(),"-","-","Tidak Menular"});
             if(Sequel.cariInteger(
                     "select count(diagnosa_pasien.kd_penyakit) from diagnosa_pasien "+
@@ -9534,13 +9592,13 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         try {
             headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+            headers.add("X-cons-id",considapi);
             utc=String.valueOf(api.GetUTCdatetimeAsString());
             headers.add("X-timestamp",utc);            
             headers.add("X-signature",api.getHmac());
             headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-            headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
-            root = mapper.readTree(restTemplate.exchange(koneksiDB.URLAPIPCARE()+"/pendaftaran/peserta/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),5).toString()+"/tglDaftar/"+Valid.SetTgl3(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),1).toString())+"/noUrut/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),18).toString()+"/kdPoli/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),6).toString(), HttpMethod.DELETE,new HttpEntity<String>(requestJson,headers), String.class).getBody());
+            headers.add("user_key",userkeyapi);
+            root = mapper.readTree(restTemplate.exchange(urlapipcare+"/pendaftaran/peserta/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),5).toString()+"/tglDaftar/"+Valid.SetTgl3(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),1).toString())+"/noUrut/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),18).toString()+"/kdPoli/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),6).toString(), HttpMethod.DELETE,new HttpEntity<String>(requestJson,headers), String.class).getBody());
             nameNode = root.path("metaData");
             System.out.println("code : "+nameNode.path("code").asText());
             System.out.println("message : "+nameNode.path("message").asText());
@@ -9607,14 +9665,14 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         try {
             headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+            headers.add("X-cons-id",considapi);
             utc=String.valueOf(api.GetUTCdatetimeAsString());
             headers.add("X-timestamp",utc);            
             headers.add("X-signature",api.getHmac());
             headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-            headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+            headers.add("user_key",userkeyapi);
             mapper = new ObjectMapper();
-            root = mapper.readTree(restTemplate.exchange(koneksiDB.URLAPIPCARE()+"/pendaftaran/peserta/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),5).toString()+"/tglDaftar/"+Valid.SetTgl3(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),1).toString())+"/noUrut/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),18).toString()+"/kdPoli/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),6).toString(), HttpMethod.DELETE,new HttpEntity<String>(requestJson,headers), String.class).getBody());
+            root = mapper.readTree(restTemplate.exchange(urlapipcare+"/pendaftaran/peserta/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),5).toString()+"/tglDaftar/"+Valid.SetTgl3(tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),1).toString())+"/noUrut/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),18).toString()+"/kdPoli/"+tbPendaftaran.getValueAt(tbPendaftaran.getSelectedRow(),6).toString(), HttpMethod.DELETE,new HttpEntity<String>(requestJson,headers), String.class).getBody());
             nameNode = root.path("metaData");
             System.out.println("code : "+nameNode.path("code").asText());
             System.out.println("message : "+nameNode.path("message").asText());
@@ -9675,13 +9733,13 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         try {
             headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+            headers.add("X-cons-id",considapi);
             utc=String.valueOf(api.GetUTCdatetimeAsString());
             headers.add("X-timestamp",utc);            
             headers.add("X-signature",api.getHmac());
             headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-            headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
-            root = mapper.readTree(restTemplate.exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/"+tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),1).toString(), HttpMethod.DELETE,new HttpEntity<String>(requestJson,headers), String.class).getBody());
+            headers.add("user_key",userkeyapi);
+            root = mapper.readTree(restTemplate.exchange(urlapipcare+"/kunjungan/"+tbKunjungan.getValueAt(tbKunjungan.getSelectedRow(),1).toString(), HttpMethod.DELETE,new HttpEntity<String>(requestJson,headers), String.class).getBody());
             nameNode = root.path("metaData");
             System.out.println("code : "+nameNode.path("code").asText());
             System.out.println("message : "+nameNode.path("message").asText());
@@ -9743,13 +9801,13 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         try {
             headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+            headers.add("X-cons-id",considapi);
             utc=String.valueOf(api.GetUTCdatetimeAsString());
             headers.add("X-timestamp",utc);            
             headers.add("X-signature",api.getHmac());
             headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-            headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
-            root = mapper.readTree(restTemplate.exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/"+tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),1).toString(), HttpMethod.DELETE,new HttpEntity<String>(requestJson,headers), String.class).getBody());
+            headers.add("user_key",userkeyapi);
+            root = mapper.readTree(restTemplate.exchange(urlapipcare+"/kunjungan/"+tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),1).toString(), HttpMethod.DELETE,new HttpEntity<String>(requestJson,headers), String.class).getBody());
             nameNode = root.path("metaData");
             System.out.println("code : "+nameNode.path("code").asText());
             System.out.println("message : "+nameNode.path("message").asText());
@@ -9822,19 +9880,19 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
 
                         try {
                             PesanKirim.append("MEMULAI PENGIRIMAN DATA\n");
-                            runBackground(() ->tampil());
+                            tampil();
                             PesanKirim.append("Pengiriman data pendaftaran PCare dimulai\n");
                             for(i=0;i<tbPendaftaran.getRowCount();i++){
                                 if(tbPendaftaran.getValueAt(i,20).toString().equals("Gagal")){
                                     try {
                                         headers = new HttpHeaders();
                                         headers.setContentType(MediaType.TEXT_PLAIN);
-                                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                        headers.add("X-cons-id",considapi);
                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                         headers.add("X-timestamp",utc);            
                                         headers.add("X-signature",api.getHmac());
                                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                        headers.add("user_key",userkeyapi);
                                         requestJson ="{" +
                                                         "\"kdProviderPeserta\": \""+tbPendaftaran.getValueAt(i,4).toString()+"\"," +
                                                         "\"tglDaftar\": \""+Valid.SetTgl3(tbPendaftaran.getValueAt(i,1).toString())+"\"," +
@@ -9854,7 +9912,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                      "}";
                                         PesanKirim.append(requestJson+"\n");
                                         requestEntity = new HttpEntity(requestJson,headers);
-                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/pendaftaran", HttpMethod.POST, requestEntity, String.class).getBody();
+                                        requestJson=api.getRest().exchange(urlapipcare+"/pendaftaran", HttpMethod.POST, requestEntity, String.class).getBody();
                                         root = mapper.readTree(requestJson);
                                         nameNode = root.path("metaData");
                                         PesanKirim.append("code : "+nameNode.path("code").asText()+"\n");
@@ -9909,12 +9967,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                     try {
                                                         headers2 = new HttpHeaders();
                                                         headers2.setContentType(MediaType.TEXT_PLAIN);
-                                                        headers2.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                        headers2.add("X-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers2.add("X-timestamp",utc);            
                                                         headers2.add("X-signature",api.getHmac());
                                                         headers2.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                        headers2.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                        headers2.add("user_key",userkeyapi);
                                                         if(ChkRujukLanjut.isSelected()==false){
                                                             diagnosa2="null";
                                                             if(!KdDiagnosa2.getText().equals("")){
@@ -9960,7 +10018,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                                           "}";
                                                             PesanKirim.append(requestJson+"\n");
                                                             requestEntity = new HttpEntity(requestJson,headers2);
-                                                            requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
+                                                            requestJson=api.getRest().exchange(urlapipcare+"/kunjungan/V1", HttpMethod.POST, requestEntity, String.class).getBody();
                                                             PesanKirim.append(requestJson+"\n");
                                                             root = mapper.readTree(requestJson);
                                                             nameNode = root.path("metaData");
@@ -9974,7 +10032,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                                     TNoRw.getText(),response.asText(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),
                                                                     NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Valid.MaxTeks(Keluhan.getText(),400),KdSadar.getText(),NmSadar.getText(),
                                                                     Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),Respiratory.getText(),Heartrate.getText(),
-                                                                    LingkarPerut.getText(),Valid.MaxTeks(TerapiObat.getText(),400),"3","Berobat Jalan",Valid.SetTgl(TanggalPulang.getSelectedItem()+""),
+                                                                    LingkarPerut.getText(),Valid.MaxTeks(TerapiObat.getText(),2000),"3","Berobat Jalan",Valid.SetTgl(TanggalPulang.getSelectedItem()+""),
                                                                     KdTenagaMedis.getText(),Valid.MaxTeks(NmTenagaMedis.getText(),50),KdDiagnosa1.getText(),Valid.MaxTeks(NmDiagnosa1.getText(),400),KdDiagnosa2.getText(),
                                                                     Valid.MaxTeks(NmDiagnosa2.getText(),400),KdDiagnosa3.getText(),Valid.MaxTeks(NmDiagnosa3.getText(),400),KdAlergiMakanan.getText(),NmAlergiMakanan.getText(),
                                                                     KdAlergiUdara.getText(),NmAlergiUdara.getText(),KdAlergiObat.getText(),NmAlergiObat.getText(),KdPrognosa.getText(),NmPrognosa.getText(),
@@ -10044,12 +10102,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                     try {
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.TEXT_PLAIN);
-                                                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                        headers.add("X-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("X-timestamp",utc);            
                                                         headers.add("X-signature",api.getHmac());
                                                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                             "\"kdObatSK\": 0," +
                                                             "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -10065,7 +10123,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                          "}";
                                                         PesanKirim.append(requestJson+"\n");
                                                         requestEntity = new HttpEntity(requestJson,headers);
-                                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/obat/kunjungan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                                        requestJson=api.getRest().exchange(urlapipcare+"/obat/kunjungan", HttpMethod.POST, requestEntity, String.class).getBody();
                                                         PesanKirim.append(requestJson+"\n");
                                                         root = mapper.readTree(requestJson);
                                                         nameNode = root.path("metaData");
@@ -10131,12 +10189,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                     try {
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                        headers.add("X-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("X-timestamp",utc);            
                                                         headers.add("X-signature",api.getHmac());
                                                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                             "\"kdTindakanSK\": 0," +
                                                             "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -10147,7 +10205,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                         "}";
                                                         PesanKirim.append(requestJson+"\n");
                                                         requestEntity = new HttpEntity(requestJson,headers);
-                                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                                        requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                                         PesanKirim.append(requestJson+"\n");
                                                         root = mapper.readTree(requestJson);
                                                         nameNode = root.path("metaData");
@@ -10208,12 +10266,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                     try {
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                        headers.add("X-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("X-timestamp",utc);            
                                                         headers.add("X-signature",api.getHmac());
                                                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                             "\"kdTindakanSK\": 0," +
                                                             "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -10224,7 +10282,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                         "}";
                                                         PesanKirim.append(requestJson+"\n");
                                                         requestEntity = new HttpEntity(requestJson,headers);
-                                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                                        requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                                         PesanKirim.append(requestJson+"\n");
                                                         root = mapper.readTree(requestJson);
                                                         nameNode = root.path("metaData");
@@ -10285,12 +10343,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                     try {
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                        headers.add("X-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("X-timestamp",utc);            
                                                         headers.add("X-signature",api.getHmac());
                                                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                             "\"kdTindakanSK\": 0," +
                                                             "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -10301,7 +10359,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                         "}";
                                                         PesanKirim.append(requestJson+"\n");
                                                         requestEntity = new HttpEntity(requestJson,headers);
-                                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                                        requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                                         PesanKirim.append(requestJson+"\n");
                                                         root = mapper.readTree(requestJson);
                                                         nameNode = root.path("metaData");
@@ -10362,12 +10420,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                     try {
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                        headers.add("X-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("X-timestamp",utc);            
                                                         headers.add("X-signature",api.getHmac());
                                                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                             "\"kdTindakanSK\": 0," +
                                                             "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -10378,7 +10436,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                         "}";
                                                         PesanKirim.append(requestJson+"\n");
                                                         requestEntity = new HttpEntity(requestJson,headers);
-                                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                                        requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                                         PesanKirim.append(requestJson+"\n");
                                                         root = mapper.readTree(requestJson);
                                                         nameNode = root.path("metaData");
@@ -10439,12 +10497,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                     try {
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                        headers.add("X-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("X-timestamp",utc);            
                                                         headers.add("X-signature",api.getHmac());
                                                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                             "\"kdTindakanSK\": 0," +
                                                             "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -10455,7 +10513,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                         "}";
                                                         PesanKirim.append(requestJson+"\n");
                                                         requestEntity = new HttpEntity(requestJson,headers);
-                                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                                        requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                                         PesanKirim.append(requestJson+"\n");
                                                         root = mapper.readTree(requestJson);
                                                         nameNode = root.path("metaData");
@@ -10516,12 +10574,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                     try {
                                                         headers = new HttpHeaders();
                                                         headers.setContentType(MediaType.APPLICATION_JSON);
-                                                        headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+                                                        headers.add("X-cons-id",considapi);
                                                         utc=String.valueOf(api.GetUTCdatetimeAsString());
                                                         headers.add("X-timestamp",utc);            
                                                         headers.add("X-signature",api.getHmac());
                                                         headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-                                                        headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+                                                        headers.add("user_key",userkeyapi);
                                                         requestJson ="{" +
                                                             "\"kdTindakanSK\": 0," +
                                                             "\"noKunjungan\": \""+tbKunjungan.getValueAt(i,1).toString()+"\"," +
@@ -10532,7 +10590,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                                                         "}";
                                                         PesanKirim.append(requestJson+"\n");
                                                         requestEntity = new HttpEntity(requestJson,headers);
-                                                        requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
+                                                        requestJson=api.getRest().exchange(urlapipcare+"/tindakan", HttpMethod.POST, requestEntity, String.class).getBody();
                                                         PesanKirim.append(requestJson+"\n");
                                                         root = mapper.readTree(requestJson);
                                                         nameNode = root.path("metaData");
@@ -10603,12 +10661,12 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         try {
             headers = new HttpHeaders();
             headers.setContentType(MediaType.TEXT_PLAIN);
-            headers.add("X-cons-id",koneksiDB.CONSIDAPIPCARE());
+            headers.add("X-cons-id",considapi);
             utc=String.valueOf(api.GetUTCdatetimeAsString());
             headers.add("X-timestamp",utc);            
             headers.add("X-signature",api.getHmac());
             headers.add("X-authorization","Basic "+Base64.encodeBase64String(otorisasi.getBytes()));
-            headers.add("user_key",koneksiDB.USERKEYAPIPCARE());
+            headers.add("user_key",userkeyapi);
             kunjungansakit="true";
             if(JenisKunjungan.getSelectedItem().toString().equals("Kunjungan Sehat")){
                 kunjungansakit="false";
@@ -10632,7 +10690,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                          "}";
             System.out.println(requestJson);
             requestEntity = new HttpEntity(requestJson,headers);
-            requestJson=api.getRest().exchange(koneksiDB.URLAPIPCARE()+"/pendaftaran", HttpMethod.POST, requestEntity, String.class).getBody();
+            requestJson=api.getRest().exchange(urlapipcare+"/pendaftaran", HttpMethod.POST, requestEntity, String.class).getBody();
             System.out.println(requestJson);
             root = mapper.readTree(requestJson);
             nameNode = root.path("metaData");
@@ -10652,7 +10710,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                             Sequel.menyimpan2("pemeriksaan_ralan","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",21,new String[]{
                                 TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                 TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
                                 LingkarPerut.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),
                                 NmPrognosa.getText(),"","",kdptg
                             });
@@ -10662,8 +10720,8 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                             Sequel.menyimpan2("pemeriksaan_ranap","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",20,new String[]{
                                 TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                 TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
-                                NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),200),"","",kdptg
+                                BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),"","",kdptg
                             });  
                         }  
                     }
@@ -10679,14 +10737,14 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                     TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),ProviderPeserta.getText(),
                     NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Keluhan.getText(),JenisKunjungan.getSelectedItem().toString(),
                     Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),Respiratory.getText(),LingkarPerut.getText(),
-                    Heartrate.getText(),"0",Perawatan.getSelectedItem().toString(),response.asText()
+                    Heartrate.getText(),"0",Perawatan.getSelectedItem().toString(),""
                 })==true){  
                     if(Perawatan.getSelectedIndex()==0){
                         if(!kdptg.equals("")){
                             Sequel.menyimpan2("pemeriksaan_ralan","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",21,new String[]{
                                 TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                 TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
                                 LingkarPerut.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),
                                 NmPrognosa.getText(),"","",kdptg
                             });
@@ -10696,8 +10754,8 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                             Sequel.menyimpan2("pemeriksaan_ranap","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",20,new String[]{
                                 TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                 TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
-                                NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),200),"","",kdptg
+                                BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),"","",kdptg
                             });  
                         }  
                     }
@@ -10711,14 +10769,14 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                     TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),ProviderPeserta.getText(),
                     NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Keluhan.getText(),JenisKunjungan.getSelectedItem().toString(),
                     Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),Respiratory.getText(),LingkarPerut.getText(),
-                    Heartrate.getText(),"0",Perawatan.getSelectedItem().toString(),response.asText()
+                    Heartrate.getText(),"0",Perawatan.getSelectedItem().toString(),""
                 })==true){  
                     if(Perawatan.getSelectedIndex()==0){
                         if(!kdptg.equals("")){
                             Sequel.menyimpan2("pemeriksaan_ralan","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",21,new String[]{
                                 TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                 TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
                                 LingkarPerut.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),
                                 NmPrognosa.getText(),"","",kdptg
                             });
@@ -10728,8 +10786,8 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                             Sequel.menyimpan2("pemeriksaan_ranap","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",20,new String[]{
                                 TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                 TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
-                                NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),200),"","",kdptg
+                                BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),"","",kdptg
                             });  
                         }  
                     }
@@ -10745,14 +10803,14 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                     TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),TNoRM.getText(),TPasien.getText(),ProviderPeserta.getText(),
                     NoKartu.getText(),KdPoliTujuan.getText(),NmPoliTujuan.getText(),Keluhan.getText(),JenisKunjungan.getSelectedItem().toString(),
                     Sistole.getText(),Diastole.getText(),BeratBadan.getText(),TinggiBadan.getText(),Respiratory.getText(),LingkarPerut.getText(),
-                    Heartrate.getText(),"0",Perawatan.getSelectedItem().toString(),response.asText()
+                    Heartrate.getText(),"0",Perawatan.getSelectedItem().toString(),""
                 })==true){  
                     if(Perawatan.getSelectedIndex()==0){
                         if(!kdptg.equals("")){
                             Sequel.menyimpan2("pemeriksaan_ralan","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",21,new String[]{
                                 TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                 TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
                                 LingkarPerut.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),
                                 NmPrognosa.getText(),"","",kdptg
                             });
@@ -10762,8 +10820,8 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                             Sequel.menyimpan2("pemeriksaan_ranap","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','',''",20,new String[]{
                                 TNoRw.getText(),Valid.SetTgl(TanggalDaftar.getSelectedItem()+""),Sequel.cariIsi("select current_time()"),
                                 TSuhu.getText(),Sistole.getText()+"/"+Diastole.getText(),Heartrate.getText(),Respiratory.getText(),TinggiBadan.getText(), 
-                                BeratBadan.getText(),"","","Compos Mentis", Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
-                                NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),200),"","",kdptg
+                                BeratBadan.getText(),"","",(KdSadar.getText().equals("02")?"Somnolence":(KdSadar.getText().equals("03")?"Sopor":(KdSadar.getText().equals("04")?"Coma":"Compos Mentis"))),Keluhan.getText(),"",Valid.MaxTeks("Makanan : "+NmAlergiMakanan.getText()+", Udara : "+NmAlergiUdara.getText()+", Obat : "+NmAlergiObat.getText(),80),
+                                NmPrognosa.getText(),Valid.MaxTeks("Terapi Obat : "+TerapiObat.getText()+", Terapi Non Obat : "+TerapiNonObat.getText()+", BMHP : "+BMHP.getText(),2000),"","",kdptg
                             });  
                         }  
                     }
@@ -10792,6 +10850,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                 ps.setString(1,TNoRw.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
+                    cal=Calendar.getInstance();
                     day=cal.get(Calendar.DAY_OF_WEEK);
                     switch (day) {
                         case 1:

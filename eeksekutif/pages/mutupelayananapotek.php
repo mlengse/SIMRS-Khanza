@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncariapt2 = $blnsekarang;
     $tglcariapt2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncariapt  = validTeks(trim(isset($_POST['tgl_cari_apt']))?substr($_POST['tgl_cari_apt'],6,4):$thnsekarang);
-        $blncariapt  = validTeks(trim(isset($_POST['tgl_cari_apt']))?substr($_POST['tgl_cari_apt'],3,2):$blnsekarang);
-        $tglcariapt  = validTeks(trim(isset($_POST['tgl_cari_apt']))?substr($_POST['tgl_cari_apt'],0,2):$tglsekarang);
-        $thncariapt2 = validTeks(trim(isset($_POST['tgl_cari_apt2']))?substr($_POST['tgl_cari_apt2'],6,4):$thnsekarang);
-        $blncariapt2 = validTeks(trim(isset($_POST['tgl_cari_apt2']))?substr($_POST['tgl_cari_apt2'],3,2):$blnsekarang);
-        $tglcariapt2 = validTeks(trim(isset($_POST['tgl_cari_apt2']))?substr($_POST['tgl_cari_apt2'],0,2):$tglsekarang);
+        $thncariapt  = validTeks(isset($_POST['tgl_cari_apt'])?substr($_POST['tgl_cari_apt'],6,4):$thnsekarang);
+        $blncariapt  = validTeks(isset($_POST['tgl_cari_apt'])?substr($_POST['tgl_cari_apt'],3,2):$blnsekarang);
+        $tglcariapt  = validTeks(isset($_POST['tgl_cari_apt'])?substr($_POST['tgl_cari_apt'],0,2):$tglsekarang);
+        $thncariapt2 = validTeks(isset($_POST['tgl_cari_apt2'])?substr($_POST['tgl_cari_apt2'],6,4):$thnsekarang);
+        $blncariapt2 = validTeks(isset($_POST['tgl_cari_apt2'])?substr($_POST['tgl_cari_apt2'],3,2):$blnsekarang);
+        $tglcariapt2 = validTeks(isset($_POST['tgl_cari_apt2'])?substr($_POST['tgl_cari_apt2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -79,9 +84,9 @@
                             $jumlahData     = 0;
                             $queryMutuApt   = bukaquery(
                                 "select reg_periksa.no_rkm_medis,dokter.nm_dokter,poliklinik.nm_poli,".
-                                "round((TIME_TO_SEC(concat(resep_obat.tgl_perawatan,' ',resep_obat.jam))-TIME_TO_SEC(concat(resep_obat.tgl_peresepan,' ',resep_obat.jam_peresepan)))/60,2) as durasivalidasi,".
-                                "round((TIME_TO_SEC(concat(resep_obat.tgl_penyerahan,' ',resep_obat.jam_penyerahan))-TIME_TO_SEC(concat(resep_obat.tgl_perawatan,' ',resep_obat.jam)))/60,2) as durasipenyerahan,".
-                                "round((TIME_TO_SEC(concat(resep_obat.tgl_penyerahan,' ',resep_obat.jam_penyerahan))-TIME_TO_SEC(concat(resep_obat.tgl_peresepan,' ',resep_obat.jam_peresepan)))/60,2) as durasipelayanan ".
+                                "round(TIMESTAMPDIFF(SECOND,concat(resep_obat.tgl_peresepan,' ',resep_obat.jam_peresepan),concat(resep_obat.tgl_perawatan,' ',resep_obat.jam))/60,2) as durasivalidasi,".
+                                "round(TIMESTAMPDIFF(SECOND,concat(resep_obat.tgl_perawatan,' ',resep_obat.jam),concat(resep_obat.tgl_penyerahan,' ',resep_obat.jam_penyerahan))/60,2) as durasipenyerahan,".
+                                "round(TIMESTAMPDIFF(SECOND,concat(resep_obat.tgl_peresepan,' ',resep_obat.jam_peresepan),concat(resep_obat.tgl_penyerahan,' ',resep_obat.jam_penyerahan))/60,2) as durasipelayanan ".
                                 "from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter ".
                                 "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis ".
                                 "inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli ".
@@ -167,5 +172,4 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>

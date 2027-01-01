@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncariberi2 = $blnsekarang;
     $tglcariberi2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncariberi  = validTeks(trim(isset($_POST['tgl_cari_beri']))?substr($_POST['tgl_cari_beri'],6,4):$thnsekarang);
-        $blncariberi  = validTeks(trim(isset($_POST['tgl_cari_beri']))?substr($_POST['tgl_cari_beri'],3,2):$blnsekarang);
-        $tglcariberi  = validTeks(trim(isset($_POST['tgl_cari_beri']))?substr($_POST['tgl_cari_beri'],0,2):$tglsekarang);
-        $thncariberi2 = validTeks(trim(isset($_POST['tgl_cari_beri2']))?substr($_POST['tgl_cari_beri2'],6,4):$thnsekarang);
-        $blncariberi2 = validTeks(trim(isset($_POST['tgl_cari_beri2']))?substr($_POST['tgl_cari_beri2'],3,2):$blnsekarang);
-        $tglcariberi2 = validTeks(trim(isset($_POST['tgl_cari_beri2']))?substr($_POST['tgl_cari_beri2'],0,2):$tglsekarang);
+        $thncariberi  = validTeks(isset($_POST['tgl_cari_beri'])?substr($_POST['tgl_cari_beri'],6,4):$thnsekarang);
+        $blncariberi  = validTeks(isset($_POST['tgl_cari_beri'])?substr($_POST['tgl_cari_beri'],3,2):$blnsekarang);
+        $tglcariberi  = validTeks(isset($_POST['tgl_cari_beri'])?substr($_POST['tgl_cari_beri'],0,2):$tglsekarang);
+        $thncariberi2 = validTeks(isset($_POST['tgl_cari_beri2'])?substr($_POST['tgl_cari_beri2'],6,4):$thnsekarang);
+        $blncariberi2 = validTeks(isset($_POST['tgl_cari_beri2'])?substr($_POST['tgl_cari_beri2'],3,2):$blnsekarang);
+        $tglcariberi2 = validTeks(isset($_POST['tgl_cari_beri2'])?substr($_POST['tgl_cari_beri2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -69,6 +74,7 @@
                             $totalPerGolongan   = [];
                             $totalPerJenis      = [];
                             $totalPerKategori   = [];
+                            $dataBarang = [];
                             $queryRingkasanBeri = bukaquery(
                                 "select detail_pemberian_obat.kode_brng,databarang.nama_brng,kodesatuan.satuan,jenis.nama as namajenis,golongan_barang.nama as namagolongan,".
                                 "kategori_barang.nama as namakategori,sum(detail_pemberian_obat.jml) as jumlah,sum(detail_pemberian_obat.total) as total from detail_pemberian_obat ".
@@ -79,6 +85,7 @@
                                 "group by detail_pemberian_obat.kode_brng order by databarang.nama_brng asc"
                             );
                             while($rsqueryRingkasanBeri = mysqli_fetch_array($queryRingkasanBeri)) {
+                                $dataBarang[] = array("nama_brng"=>$rsqueryRingkasanBeri["nama_brng"],"jumlah"=>$rsqueryRingkasanBeri["jumlah"],"total"=>$rsqueryRingkasanBeri["total"]);
                                 $totalTagihan += $rsqueryRingkasanBeri["total"];
                                 echo "<tr>
                                         <td align='left' style='white-space:nowrap;'>".$rsqueryRingkasanBeri["kode_brng"]."</td>
@@ -190,11 +197,9 @@
                                 <?php
                                     $no                     = 1;
                                     $dataTerbanyakDiberikan = [];
-                                    $queryterbanyakdiberikan = bukaquery(
-                                        "select databarang.nama_brng,sum(detail_pemberian_obat.jml) as jumlah from detail_pemberian_obat inner join databarang on detail_pemberian_obat.kode_brng=databarang.kode_brng ".
-                                        "where detail_pemberian_obat.tgl_perawatan between '$thncariberi-$blncariberi-$tglcariberi' and '$thncariberi2-$blncariberi2-$tglcariberi2' group by detail_pemberian_obat.kode_brng order by jumlah desc limit 10"
-                                    );
-                                    while($rsqueryterbanyakdiberikan = mysqli_fetch_array($queryterbanyakdiberikan)) {
+                                    //10 besar diambil dari hasil ringkasan di atas, tidak query ulang
+                                    usort($dataBarang,function($a,$b){return $b["jumlah"]<=>$a["jumlah"];});
+                                    foreach(array_slice($dataBarang,0,10) as $rsqueryterbanyakdiberikan) {
                                         $dataTerbanyakDiberikan[] = [
                                             'label' => $rsqueryterbanyakdiberikan["nama_brng"]." (".number_format($rsqueryterbanyakdiberikan["jumlah"],0,',','.').")",
                                             'data'  => (float)$rsqueryterbanyakdiberikan["jumlah"]
@@ -235,11 +240,9 @@
                                 <?php
                                     $no                = 1;
                                     $dataNilaiBeri     = [];
-                                    $querynilaiberi    = bukaquery(
-                                        "select databarang.nama_brng,sum(detail_pemberian_obat.total) as total from detail_pemberian_obat inner join databarang on detail_pemberian_obat.kode_brng=databarang.kode_brng ".
-                                        "where detail_pemberian_obat.tgl_perawatan between '$thncariberi-$blncariberi-$tglcariberi' and '$thncariberi2-$blncariberi2-$tglcariberi2' group by detail_pemberian_obat.kode_brng order by total desc limit 10"
-                                    );
-                                    while($rsquerynilaiberi = mysqli_fetch_array($querynilaiberi)) {
+                                    //10 besar diambil dari hasil ringkasan di atas, tidak query ulang
+                                    usort($dataBarang,function($a,$b){return $b["total"]<=>$a["total"];});
+                                    foreach(array_slice($dataBarang,0,10) as $rsquerynilaiberi) {
                                         $dataNilaiBeri[] = [
                                             'label' => $rsquerynilaiberi["nama_brng"]." (".number_format($rsquerynilaiberi["total"],0,',','.').")",
                                             'data'  => (float)$rsquerynilaiberi["total"]
@@ -263,11 +266,7 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataPieGrupSemua = <?= json_encode($dataPieGrupSemua) ?>;

@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -56,6 +57,7 @@ public final class DlgPembatalanPeriksaPerDokter extends javax.swing.JDialog {
     private ResultSet rs;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
+    private int[] jumlah;
     private int i=0,ttltotal=0,total=0,ttlperiksa=0,periksa=0,ttlbatal=0,batal=0;   
     /** Creates new form DlgLhtBiaya
      * @param parent
@@ -149,9 +151,6 @@ public final class DlgPembatalanPeriksaPerDokter extends javax.swing.JDialog {
         setUndecorated(true);
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
-            public void windowActivated(java.awt.event.WindowEvent evt) {
-                formWindowActivated(evt);
-            }
             public void windowOpened(java.awt.event.WindowEvent evt) {
                 formWindowOpened(evt);
             }
@@ -492,22 +491,24 @@ public final class DlgPembatalanPeriksaPerDokter extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
                         param.put("periode",Tgl1.getSelectedItem()+" s.d. "+Tgl2.getSelectedItem());
-                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                        StringBuilder iyemcetak = new StringBuilder();
                         for(int r=0;r<tabMode.getRowCount();r++){
                             if(!tbBangsal.getValueAt(r,0).toString().contains(">>")){
-                                Sequel.menyimpan("temporary","'"+r+"','"+
-                                                tabMode.getValueAt(r,0).toString()+"','"+
-                                                tabMode.getValueAt(r,1).toString()+"','"+
-                                                tabMode.getValueAt(r,2).toString()+"','"+
-                                                tabMode.getValueAt(r,3).toString()+"','"+
-                                                tabMode.getValueAt(r,4).toString()+"','"+
-                                                tabMode.getValueAt(r,5).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Nota Pembayaran");
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(r,0).toString())).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(r,1).toString())).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(r,2).toString())).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(r,3).toString())).append("\",").
+                                                append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(r,4).toString())).append("\",").
+                                                append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(r,5).toString())).append("\"").
+                                            append("},");
                             }
                         }
 
-                        Valid.MyReportqry("rptPembatalanPeriksaPerDokter.jasper","report","::[ Laporan Pembatalan Periksa Rawat Jalan Per Dokter ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                        Valid.MyReportjson("rptPembatalanPeriksaPerDokter.jasper","report","::[ Laporan Pembatalan Periksa Rawat Jalan Per Dokter ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){
@@ -570,6 +571,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
 }//GEN-LAST:event_BtnCariKeyPressed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        runBackground(() ->tampil());
         if(koneksiDB.CARICEPAT().equals("aktif")){
             TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
                 @Override
@@ -617,10 +619,6 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         }
     }//GEN-LAST:event_BtnAllKeyPressed
 
-    private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        runBackground(() ->tampil());
-
-    }//GEN-LAST:event_formWindowActivated
 
     /**
     * @param args the command line arguments
@@ -662,6 +660,26 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         try{   
             this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR)); 
             Valid.tabelKosong(tabMode);   
+            HashMap<String,int[]> jumlahdokter=new HashMap<>();
+            ps=koneksi.prepareStatement(
+                    "select reg_periksa.kd_dokter,count(reg_periksa.kd_dokter) as total,sum(reg_periksa.stts='Batal') as batal from reg_periksa where reg_periksa.tgl_registrasi between ? and ? group by reg_periksa.kd_dokter");
+            try {
+                ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
+                ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                rs=ps.executeQuery();
+                while(rs.next()){
+                    jumlahdokter.put(rs.getString("kd_dokter"),new int[]{rs.getInt("total"),rs.getInt("batal")});
+                }
+            } catch (Exception e) {
+                System.out.println("Notif : "+e);
+            } finally{
+                if(rs!=null){
+                    rs.close();
+                }
+                if(ps!=null){
+                    ps.close();
+                }
+            }
             ps=koneksi.prepareStatement(
                     "select kd_dokter,nm_dokter from dokter where status='1' and kd_dokter like ? or status='1' and nm_dokter like ? order by nm_dokter");
             try {
@@ -671,8 +689,12 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                 i=1;   
                 ttlbatal=0;ttlperiksa=0;ttltotal=0;
                 while(rs.next()){
-                    batal=Sequel.cariInteger("select count(kd_dokter) from reg_periksa where tgl_registrasi between '"+Valid.SetTgl(Tgl1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(Tgl2.getSelectedItem()+"")+"' and kd_dokter='"+rs.getString("kd_dokter")+"' and stts='Batal'");
-                    total=Sequel.cariInteger("select count(kd_dokter) from reg_periksa where tgl_registrasi between '"+Valid.SetTgl(Tgl1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(Tgl2.getSelectedItem()+"")+"' and kd_dokter='"+rs.getString("kd_dokter")+"'");
+                    jumlah=new int[2];
+                    if(jumlahdokter.get(rs.getString("kd_dokter"))!=null){
+                        jumlah=jumlahdokter.get(rs.getString("kd_dokter"));
+                    }
+                    total=jumlah[0];
+                    batal=jumlah[1];
                     periksa=total-batal;
                     ttlbatal=ttlbatal+batal;
                     ttlperiksa=ttlperiksa+periksa;

@@ -1,4 +1,10 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+
    $_sql         = "SELECT * FROM set_tahun";
    $hasil        = bukaquery($_sql);
    $baris        = mysqli_fetch_row($hasil);
@@ -9,14 +15,17 @@
     <div class="entry">
         <form name="frm_lokasi" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $id          = validTeks(isset($_GET['id'])?$_GET['id']:NULL);
-                $action      = isset($_GET['action'])?$_GET['action']:NULL; 
+                $id          = validTeks(isset($iyem['id'])?$iyem['id']:NULL);
+                $action      = isset($_GET['action'])?validTeks($_GET['action']):NULL; 
                 $_sql        = "SELECT potongan.id,potongan.bpjs,potongan.jamsostek,potongan.dansos,potongan.simwajib,potongan.angkop,potongan.angla,potongan.telpri,potongan.pajak,
                                 potongan.pribadi,potongan.lain,potongan.ktg FROM potongan WHERE potongan.id='$id' AND potongan.tahun='$tahun' and potongan.bulan='$bulan'";
                 $hasil       = bukaquery($_sql);
                 $_sqlkon     = "SELECT (To_days(NOW())-to_days(pegawai.mulai_kontrak)) as maskon FROM pegawai WHERE pegawai.id='$id'";
                 $hasilkon    = bukaquery($_sqlkon);
                 $bariskon    = mysqli_fetch_row($hasilkon);
+                if(!$bariskon){
+                    $bariskon = array_fill(0,1,"");
+                }
                 if(mysqli_num_rows($hasil)!=0) {
                     $action         = "UBAH";
                     $baris          = mysqli_fetch_row($hasil); 
@@ -105,16 +114,19 @@
                 $_sql2      = "SELECT pegawai.nik,pegawai.nama,pegawai.departemen FROM pegawai where pegawai.id='$id'";
                 $hasil2     = bukaquery($_sql2);
                 $baris2     = mysqli_fetch_row($hasil2);  		
+                if(!$baris2){
+                    $baris2 = array_fill(0,5,"");
+                }
 				
-                echo"<input type=hidden name=id  value=$id><input type=hidden name=action value=$action>";
+                echo"<input type=hidden name=action value=$action>";
                 $_sqlnext   = "SELECT pegawai.id FROM pegawai WHERE pegawai.id>'$id' order by pegawai.id asc limit 1";
                 $hasilnext  = bukaquery($_sqlnext);
                 $barisnext  = mysqli_fetch_row($hasilnext);
-                @$next      = $barisnext[0];
+                $next      = isset($barisnext[0])?$barisnext[0]:0;
                 $_sqlprev   = "SELECT pegawai.id FROM pegawai WHERE pegawai.id<'$id' order by pegawai.id desc limit 1";
                 $hasilprev  = bukaquery($_sqlprev);
                 $barisprev  = mysqli_fetch_row($hasilprev);
-                @$prev      = $barisprev[0];
+                $prev      = isset($barisprev[0])?$barisprev[0]:0;
                 if(empty($prev)){
                     $prev=$next;
                 }
@@ -122,10 +134,10 @@
                     $next=$prev;
                 }
                 echo "<div align='center' class='link'>
-                          <a href=?act=InputPotongan&action=$action&id=$prev><<--</a>
+                          <a href=?act=InputPotongan&action=$action&iyem=".encrypt_decrypt(json_encode(array("id"=>$prev)),"e")."><<--</a>
                           <a href=?act=ListPotongan>| List Potongan |</a>
                           <a href=?act=HomeAdmin>| Menu Utama |</a>
-                          <a href=?act=InputPotongan&action=$action&id=$next>-->></a>
+                          <a href=?act=InputPotongan&action=$action&iyem=".encrypt_decrypt(json_encode(array("id"=>$next)),"e").">-->></a>
                       </div>";
             ?>
             <div style="width: 100%; height: 75%; overflow: auto;"> 
@@ -214,69 +226,63 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $id        = validTeks(trim($_POST['id']));
-                    $bpjs      = validangka(trim($_POST['bpjs']));
-                    $jamsostek = validangka(trim($_POST['jamsostek']));
-                    $dansos    = validangka(trim($_POST['dansos']));
-                    $simwajib  = validangka(trim($_POST['simwajib']));
-                    $angkop    = validangka(trim($_POST['angkop']));
-                    $angla     = validangka(trim($_POST['angla']));
-                    $telpri    = validangka(trim($_POST['telpri']));
-                    $pajak     = validangka(trim($_POST['pajak']));
-                    $pribadi   = validangka(trim($_POST['pribadi']));
-                    $lain      = validangka(trim($_POST['lain']));
-                    $ktg       = validTeks(trim($_POST['ktg']));
-                    if ((isset($id))&&(isset($bpjs))&&(isset($simwajib))&&(isset($jamsostek))&&
-                           (isset($simwajib))&&(isset($angkop))&&(isset($angla))&&
+                    $bpjs      = validangka(trim(isset($_POST['bpjs'])?$_POST['bpjs']:""));
+                    $jamsostek = validangka(trim(isset($_POST['jamsostek'])?$_POST['jamsostek']:""));
+                    $dansos    = validangka(trim(isset($_POST['dansos'])?$_POST['dansos']:""));
+                    $simwajib  = validangka(trim(isset($_POST['simwajib'])?$_POST['simwajib']:""));
+                    $angkop    = validangka(trim(isset($_POST['angkop'])?$_POST['angkop']:""));
+                    $angla     = validangka(trim(isset($_POST['angla'])?$_POST['angla']:""));
+                    $telpri    = validangka(trim(isset($_POST['telpri'])?$_POST['telpri']:""));
+                    $pajak     = validangka(trim(isset($_POST['pajak'])?$_POST['pajak']:""));
+                    $pribadi   = validangka(trim(isset($_POST['pribadi'])?$_POST['pribadi']:""));
+                    $lain      = validangka(trim(isset($_POST['lain'])?$_POST['lain']:""));
+                    $ktg       = validTeks(trim(isset($_POST['ktg'])?$_POST['ktg']:""));
+                    if (($id!=="")&&(isset($bpjs))&&(isset($simwajib))&&(isset($jamsostek))&&
+                           (isset($dansos))&&(isset($angkop))&&(isset($angla))&&
                            (isset($telpri))&&(isset($pajak))&&(isset($pribadi))&&(isset($lain))) {
                         switch($action) {
                             case "TAMBAH":
                                 try {
                                     Tambah(" potongan ","'$tahun','$bulan','$id','$bpjs','$jamsostek','$dansos','$simwajib','$angkop','$angla','$telpri','$pajak','$pribadi','$lain','$ktg' "," Potongan ");
-                                    if($angkop>0){
-                                        if(strlen($bulan)==1){
-                                            $bulan="0".($bulan+1);
-                                        }else{
-                                            $bulan=$bulan+1;
-                                        }
-                                        InsertData(" angsuran_koperasi ","'$id','$tanggal_pinjam','$tahun-$bulan-05','".($angkop-$jasa)."','$jasa'");
+                                    if(($angkop>0)&&($tanggal_pinjam!="0000-00-00")){
+                                        $periodeangsur = date("Y-m",mktime(0,0,0,intval($bulan)+1,1,intval($tahun)));
+                                        HapusAll(" angsuran_koperasi where id ='$id' and tanggal_angsur like '%$periodeangsur%' ");
+                                        InsertData(" angsuran_koperasi ","'$id','$tanggal_pinjam','$periodeangsur-05','".($angkop-$jasa)."','$jasa'");
                                         if($pinjaman<=getOne("select sum(pokok) from angsuran_koperasi where id='$id' and tanggal_pinjam='$tanggal_pinjam'  group by id")){
                                             EditData(" peminjaman_koperasi "," status='Lunas' WHERE id='$id' and tanggal='$tanggal_pinjam' ");
                                         }else{
                                             EditData(" peminjaman_koperasi "," status='Belum Lunas' WHERE id='$id' and tanggal='$tanggal_pinjam' ");
                                         }
                                     }
-                                    echo"<html><head><title></title><meta http-equiv='refresh' content='1;URL=?act=InputPotongan&id=$id'></head><body></body></html>";
+                                    echo"<html><head><title></title><meta http-equiv='refresh' content='1;URL=?act=InputPotongan&iyem=".encrypt_decrypt(json_encode(array("id"=>$id)),"e")."'></head><body></body></html>";
                                 } catch(mysqli_sql_exception $e) {
                                     if($e->getCode()==1062){
                                         echo "<b style='color:red'>Data potongan sudah ada..!!!</b>";
                                     }else{
-                                        echo "<b style='color:red'>Gagal menyimpan: ".$e->getMessage()."</b>";
+                                        echo "<b style='color:red'>Gagal menyimpan</b>";
                                     }
                                 }
                                 break;
                             case "UBAH":
                                 try {
                                     Ubah(" potongan "," bpjs='$bpjs',simwajib='$simwajib',jamsostek='$jamsostek',dansos='$dansos',
-                                        simwajib='$simwajib',angkop='$angkop',angla='$angla',telpri='$telpri',pajak='$pajak',
+                                        angkop='$angkop',angla='$angla',telpri='$telpri',pajak='$pajak',
                                         pribadi='$pribadi',lain='$lain',ktg='$ktg' WHERE id='$id' and tahun='$tahun' and bulan='$bulan' "," Potongan ");
-                                    if($angkop>0){
-                                        if(strlen($bulan)==1){
-                                            $bulan="0".($bulan+1);
-                                        }else{
-                                            $bulan=$bulan+1;
+                                    if($tanggal_pinjam!="0000-00-00"){
+                                        $periodeangsur = date("Y-m",mktime(0,0,0,intval($bulan)+1,1,intval($tahun)));
+                                        HapusAll(" angsuran_koperasi where id ='$id' and tanggal_angsur like '%$periodeangsur%' ");
+                                        if($angkop>0){
+                                            InsertData(" angsuran_koperasi ","'$id','$tanggal_pinjam','$periodeangsur-05','".($angkop-$jasa)."','$jasa'");
                                         }
-                                        HapusAll(" angsuran_koperasi where id ='$id' and tanggal_angsur like '%$tahun-$bulan%' ");
-                                        InsertData(" angsuran_koperasi ","'$id','$tanggal_pinjam','$tahun-$bulan-05','".($angkop-$jasa)."','$jasa'");
                                         if($pinjaman<=getOne("select sum(pokok) from angsuran_koperasi where id='$id' and tanggal_pinjam='$tanggal_pinjam'  group by id")){
                                             EditData(" peminjaman_koperasi "," status='Lunas' WHERE id='$id' and tanggal='$tanggal_pinjam' ");
                                         }else{
                                             EditData(" peminjaman_koperasi "," status='Belum Lunas' WHERE id='$id' and tanggal='$tanggal_pinjam' ");
                                         }
                                     }
-                                    echo"<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=InputPotongan&id=$id'></head><body></body></html>";
+                                    echo"<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=InputPotongan&iyem=".encrypt_decrypt(json_encode(array("id"=>$id)),"e")."'></head><body></body></html>";
                                 } catch(mysqli_sql_exception $e) {
-                                    echo "<b style='color:red'>Gagal mengubah: ".$e->getMessage()."</b>";
+                                    echo "<b style='color:red'>Gagal mengubah</b>";
                                 }
                                 break;
                         }

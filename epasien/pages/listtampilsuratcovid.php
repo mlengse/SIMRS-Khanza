@@ -1,9 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $nosurat = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $nosurat = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $nosurat = json_decode(encrypt_decrypt($nosurat,"d"),true); 
     if (isset($nosurat["nosurat"])) {
         $nosurat = cleankar2($nosurat["nosurat"]);
@@ -76,17 +76,17 @@
                                         <td width='100%' colspan='3'>&nbsp;</td>
                                     </tr>
                                 </table>
-                                Dari hasil pemeriksaan Repid Test Anti SARS-Cov-19, saya menyatakan : <br/>
+                                Dari hasil pemeriksaan Rapid Test Anti SARS-CoV-2, saya menyatakan : <br/>
                                 <table width='98%' class='table-hover' border='0' align='right' cellpadding='5' cellspacing='5' class='tbl_form'>
                                     <tr>
                                         <td width='100%' colspan='2'>&nbsp;</td>
                                     </tr>
                                     <tr>
-                                        <td width='50%'>-Rapid Test IgM SARS-Cov-19</td>
+                                        <td width='50%'>-Rapid Test IgM SARS-CoV-2</td>
                                         <td width='50%'>: ".$rsquerysuratcovid["igm"]."</td>
                                     </tr>
                                     <tr>
-                                        <td width='50%'>-Rapid Test IgG SARS-Cov-19</td>
+                                        <td width='50%'>-Rapid Test IgG SARS-CoV-2</td>
                                         <td width='50%'>: ".$rsquerysuratcovid["igg"]."</td>
                                     </tr>
                                     <tr>

@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncariralan2 = $blnsekarang;
     $tglcariralan2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncariralan  = validTeks(trim(isset($_POST['tgl_cari_ralan']))?substr($_POST['tgl_cari_ralan'],6,4):$thnsekarang);
-        $blncariralan  = validTeks(trim(isset($_POST['tgl_cari_ralan']))?substr($_POST['tgl_cari_ralan'],3,2):$blnsekarang);
-        $tglcariralan  = validTeks(trim(isset($_POST['tgl_cari_ralan']))?substr($_POST['tgl_cari_ralan'],0,2):$tglsekarang);
-        $thncariralan2 = validTeks(trim(isset($_POST['tgl_cari_ralan2']))?substr($_POST['tgl_cari_ralan2'],6,4):$thnsekarang);
-        $blncariralan2 = validTeks(trim(isset($_POST['tgl_cari_ralan2']))?substr($_POST['tgl_cari_ralan2'],3,2):$blnsekarang);
-        $tglcariralan2 = validTeks(trim(isset($_POST['tgl_cari_ralan2']))?substr($_POST['tgl_cari_ralan2'],0,2):$tglsekarang);
+        $thncariralan  = validTeks(isset($_POST['tgl_cari_ralan'])?substr($_POST['tgl_cari_ralan'],6,4):$thnsekarang);
+        $blncariralan  = validTeks(isset($_POST['tgl_cari_ralan'])?substr($_POST['tgl_cari_ralan'],3,2):$blnsekarang);
+        $tglcariralan  = validTeks(isset($_POST['tgl_cari_ralan'])?substr($_POST['tgl_cari_ralan'],0,2):$tglsekarang);
+        $thncariralan2 = validTeks(isset($_POST['tgl_cari_ralan2'])?substr($_POST['tgl_cari_ralan2'],6,4):$thnsekarang);
+        $blncariralan2 = validTeks(isset($_POST['tgl_cari_ralan2'])?substr($_POST['tgl_cari_ralan2'],3,2):$blnsekarang);
+        $tglcariralan2 = validTeks(isset($_POST['tgl_cari_ralan2'])?substr($_POST['tgl_cari_ralan2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -68,7 +73,7 @@
                             $rekapDokter    = [];
                             $rekapPoli      = [];
                             $queryMutuRalan = bukaquery(
-                                "select reg_periksa.no_rkm_medis,dokter.nm_dokter,poliklinik.nm_poli,round((TIME_TO_SEC(concat(nota_jalan.tanggal,' ',nota_jalan.jam))-TIME_TO_SEC(concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg)))/60,2) as durasi ".
+                                "select reg_periksa.no_rkm_medis,dokter.nm_dokter,poliklinik.nm_poli,round(TIMESTAMPDIFF(SECOND,concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg),concat(nota_jalan.tanggal,' ',nota_jalan.jam))/60,2) as durasi ".
                                 "from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli ".
                                 "inner join nota_jalan on reg_periksa.no_rawat=nota_jalan.no_rawat where reg_periksa.tgl_registrasi between '$thncariralan-$blncariralan-$tglcariralan' and '$thncariralan2-$blncariralan2-$tglcariralan2' ".
                                 "order by reg_periksa.tgl_registrasi,reg_periksa.jam_reg"
@@ -231,5 +236,4 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>

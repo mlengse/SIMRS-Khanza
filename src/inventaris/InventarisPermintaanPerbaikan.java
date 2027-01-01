@@ -16,6 +16,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
@@ -692,8 +693,8 @@ public final class InventarisPermintaanPerbaikan extends javax.swing.JDialog {
                     nopermintaan.getText(),no_inventaris.getText(),nip.getText(),Valid.SetTgl(tgl_permintaan.getSelectedItem()+"")+" "+tgl_permintaan.getSelectedItem().toString().substring(11,19),deskripsi.getText()
                 })==true){
                 Sequel.mengedit("inventaris","no_inventaris='"+no_inventaris.getText()+"'","status_barang='Perbaikan'");
-                runBackground(() ->tampil());
                 emptTeks();
+                runBackground(() ->tampil());
             }   
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
@@ -756,8 +757,8 @@ public final class InventarisPermintaanPerbaikan extends javax.swing.JDialog {
                         if(Sequel.mengedittf("permintaan_perbaikan_inventaris","no_permintaan=?","no_permintaan=?,no_inventaris=?,nik=?,tanggal=?,deskripsi_kerusakan=?",6,new String[]{
                                 nopermintaan.getText(),no_inventaris.getText(),nip.getText(),Valid.SetTgl(tgl_permintaan.getSelectedItem()+"")+" "+tgl_permintaan.getSelectedItem().toString().substring(11,19),deskripsi.getText(),tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),0).toString()
                             })==true){
-                                runBackground(() ->tampil());
                                 emptTeks();
+                                runBackground(() ->tampil());
                         }
                     }else{
                         JOptionPane.showMessageDialog(null,"Harus diubah oleh yang meminta perbaikan...!!");
@@ -766,8 +767,8 @@ public final class InventarisPermintaanPerbaikan extends javax.swing.JDialog {
                     if(Sequel.mengedittf("permintaan_perbaikan_inventaris","no_permintaan=?","no_permintaan=?,no_inventaris=?,nik=?,tanggal=?,deskripsi_kerusakan=?",6,new String[]{
                             nopermintaan.getText(),no_inventaris.getText(),nip.getText(),Valid.SetTgl(tgl_permintaan.getSelectedItem()+"")+" "+tgl_permintaan.getSelectedItem().toString().substring(11,19),deskripsi.getText(),tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),0).toString()
                         })==true){
-                            runBackground(() ->tampil());
                             emptTeks();
+                            runBackground(() ->tampil());
                     }
                 }
             }
@@ -1032,7 +1033,7 @@ public final class InventarisPermintaanPerbaikan extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());   
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                            param.put("logo",cachelogo.getLogo()); 
                             if(nm_ruangcari.getText().equals("")&&TCari.getText().equals("")){
                                 Valid.MyReportqry("rptPermintaanPerbaikanInventaris.jasper","report","::[ Data Permintaan Perbaikan Inventaris ]::",
                                    "select permintaan_perbaikan_inventaris.no_permintaan,permintaan_perbaikan_inventaris.no_inventaris,"+

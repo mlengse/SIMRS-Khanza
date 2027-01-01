@@ -1,9 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $iyem = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $iyem = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $iyem = json_decode(encrypt_decrypt($iyem,"d"),true);
     if(isset($iyem["norawat"])){
         $norawat    = validTeks3($iyem["norawat"],17);
@@ -13,10 +13,10 @@
         $querydetail = bukaquery(
             "SELECT date_format(periksa_radiologi.tgl_periksa,'%d-%m-%Y') as tanggalperiksa, periksa_radiologi.jam, ".
             "periksa_radiologi.no_rawat, reg_periksa.no_rkm_medis, pasien.nm_pasien, ".
-            "dokterperujuk.nm_dokter as nm_dokter_perujuk, jns_perawatan_radiologi.nm_perawatan FROM periksa_radiologi ".
+            "dokter.nm_dokter, jns_perawatan_radiologi.nm_perawatan FROM periksa_radiologi ".
             "inner join reg_periksa on periksa_radiologi.no_rawat=reg_periksa.no_rawat ".
             "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis ".
-            "inner join dokter as dokterperujuk on periksa_radiologi.dokter_perujuk=dokterperujuk.kd_dokter ".
+            "inner join dokter on periksa_radiologi.dokter_perujuk=dokter.kd_dokter ".
             "inner join jns_perawatan_radiologi on periksa_radiologi.kd_jenis_prw=jns_perawatan_radiologi.kd_jenis_prw ".
             "WHERE periksa_radiologi.no_rawat='$norawat' AND periksa_radiologi.tgl_periksa='$tglperiksa' AND periksa_radiologi.jam='$jam'"
         );
@@ -52,7 +52,7 @@
                                         </tr>
                                         <tr>
                                             <td width='30%'>Dokter Perujuk</td>
-                                            <td width='75%'>: ".$rsdetail["nm_dokter_perujuk"]."</td>
+                                            <td width='75%'>: ".$rsdetail["nm_dokter"]."</td>
                                         </tr>
                                         <tr>
                                             <td width='30%'>Jenis Pemeriksaan</td>
@@ -61,9 +61,9 @@
                                     </table>
                                     <h7>Gambar Radiologi :</h7>
                                     <table width='100%' align='center' class='table table-hover js-basic-example dataTable'>";
-                                    $lokasigambar=getOne("SELECT lokasi_gambar FROM gambar_radiologi WHERE no_rawat='$norawat' AND tgl_periksa='$tglperiksa' AND jam='$jam'");
-                                    if(!empty($lokasigambar)){
-                                        $src = 'data: image/jpeg;base64,'.base64_encode(file_get_contents("http://".host()."/webapps/radiologi/".$lokasigambar));
+                                    $querygambar = bukaquery("SELECT gambar_radiologi.lokasi_gambar FROM gambar_radiologi WHERE gambar_radiologi.no_rawat='$norawat' AND gambar_radiologi.tgl_periksa='$tglperiksa' AND gambar_radiologi.jam='$jam' ORDER BY gambar_radiologi.lokasi_gambar");
+                                    while($rsgambar = mysqli_fetch_array($querygambar)){
+                                        $src = 'data: image/jpeg;base64,'.base64_encode((string)@file_get_contents("http://".host()."/webapps/radiologi/".$rsgambar["lokasi_gambar"]));
                                         echo "<tr>
                                                 <td valign='top' align='center' width='100%'><img alt='Gambar Radiologi' src='$src' style='max-width:100%; height:auto;'/></td>
                                               </tr>";
@@ -140,13 +140,11 @@
                   </script>";
             $BtnSimpan = isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
             if(isset($BtnSimpan)){
-                $norawat    = validTeks4($_POST["norawat"],17);
-                $tglperiksa = validTeks4($_POST["tglperiksa"],10);
-                $jam        = validTeks4($_POST["jam"],8);
-                $hasil      = trim(str_replace("\r\n","\n",$_POST["hasil"]));
+                $hasil      = trim(str_replace("\r\n","\n",(isset($_POST["hasil"])?$_POST["hasil"]:"")));
                 if((!empty($norawat))&&(!empty($tglperiksa))&&(!empty($jam))&&(!empty($hasil))&&(mb_strlen($hasil,"UTF-8")<=5000)){
                     try {
-                        $hasil = mysqli_real_escape_string(bukakoneksi(),$hasil);
+                        $konektor = bukakoneksi();
+                        $hasil    = mysqli_real_escape_string($konektor,$hasil);
                         Tambah3("hasil_radiologi","'$norawat','$tglperiksa','$jam','$hasil'");
                         JSRedirect("index.php?act=HasilRadiologi");
                     } catch(mysqli_sql_exception $e){

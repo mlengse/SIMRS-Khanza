@@ -31,6 +31,7 @@ import org.springframework.security.crypto.codec.Base64;
 import org.springframework.web.client.RestTemplate;
 
 public class ApiMEDQLAB {        
+    private RestTemplate rest;
     private Connection koneksi=koneksiDB.condb();
     private String Consid,Secretkey;
     private PreparedStatement ps,ps2,ps3;
@@ -358,6 +359,7 @@ public class ApiMEDQLAB {
     
     public void ambil(String nopermintaan) {
         try {
+            Sequel.queryu("delete from temporary_permintaan_lab where temp37='"+akses.getalamatip()+"'");
             headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.add("X-cons",Consid);
@@ -370,7 +372,6 @@ public class ApiMEDQLAB {
             System.out.println("Result : "+requestJson);
             root = mapper.readTree(requestJson);
             if(root.path("metaData").path("code").asText().equals("200")){
-                Sequel.queryu("delete from temporary_permintaan_lab where temp37='"+akses.getalamatip()+"'");
                 response = root.path("response").path("data").path("pemeriksaan"); 
                 if(response.isArray()){
                     i=0;
@@ -468,21 +469,26 @@ public class ApiMEDQLAB {
         }
     }
     
-    public RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
-        SSLContext sslContext = SSLContext.getInstance("SSL");
-        javax.net.ssl.TrustManager[] trustManagers= {
-            new X509TrustManager() {
-                public X509Certificate[] getAcceptedIssuers() {return null;}
-                public void checkServerTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
-                public void checkClientTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
-            }
-        };
-        sslContext.init(null,trustManagers , new SecureRandom());
-        SSLSocketFactory sslFactory=new SSLSocketFactory(sslContext,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-        Scheme scheme=new Scheme("https",443,sslFactory);
-        HttpComponentsClientHttpRequestFactory factory=new HttpComponentsClientHttpRequestFactory();
-        factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
-        return new RestTemplate(factory);
+    //koneksi dipakai ulang, sebelumnya setiap permintaan membuat HttpClient baru yang tidak pernah ditutup
+    public synchronized RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
+        if(rest==null){
+            SSLContext sslContext = SSLContext.getInstance("SSL");
+            javax.net.ssl.TrustManager[] trustManagers= {
+                new X509TrustManager() {
+                    public X509Certificate[] getAcceptedIssuers() {return null;}
+                    public void checkServerTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
+                    public void checkClientTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
+                }
+            };
+            sslContext.init(null,trustManagers , new SecureRandom());
+            SSLSocketFactory sslFactory=new SSLSocketFactory(sslContext,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
+            Scheme scheme=new Scheme("https",443,sslFactory);
+            HttpComponentsClientHttpRequestFactory factory=new HttpComponentsClientHttpRequestFactory();
+            factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
+            factory.getHttpClient().getParams().setParameter("http.protocol.cookie-policy","ignoreCookies");
+            rest=new RestTemplate(factory);
+        }
+        return rest;
     }
 
 }

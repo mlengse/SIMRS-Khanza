@@ -1,3 +1,8 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
 <div class="block-header">
     <h2><center>DAFECTA/DARURAT STOK FARMASI</center></h2>
 </div>
@@ -24,7 +29,7 @@
                                 "inner join kodesatuan on databarang.kode_sat=kodesatuan.kode_sat inner join jenis on databarang.kdjns=jenis.kdjns ".
                                 "left join (".
                                     "select gudangbarang.kode_brng,sum(gudangbarang.stok) as stoksaatini from gudangbarang inner join bangsal on gudangbarang.kd_bangsal=bangsal.kd_bangsal ".
-                                    "where bangsal.status='1' and gudangbarang.no_batch='' and gudangbarang.no_faktur='' group by gudangbarang.kode_brng".
+                                    "where bangsal.status='1' and ".(AKTIFKANBATCHOBAT=="yes"?"gudangbarang.no_batch<>'' and gudangbarang.no_faktur<>''":"gudangbarang.no_batch='' and gudangbarang.no_faktur=''")." group by gudangbarang.kode_brng".
                                 ") as stok on databarang.kode_brng=stok.kode_brng ".
                                 "where databarang.status='1' and IFNULL(stok.stoksaatini,0)<=databarang.stokminimal order by databarang.nama_brng asc"
                             );

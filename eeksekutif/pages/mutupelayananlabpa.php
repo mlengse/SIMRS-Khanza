@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncarilabpa2 = $blnsekarang;
     $tglcarilabpa2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncarilabpa  = validTeks(trim(isset($_POST['tgl_cari_labpa']))?substr($_POST['tgl_cari_labpa'],6,4):$thnsekarang);
-        $blncarilabpa  = validTeks(trim(isset($_POST['tgl_cari_labpa']))?substr($_POST['tgl_cari_labpa'],3,2):$blnsekarang);
-        $tglcarilabpa  = validTeks(trim(isset($_POST['tgl_cari_labpa']))?substr($_POST['tgl_cari_labpa'],0,2):$tglsekarang);
-        $thncarilabpa2 = validTeks(trim(isset($_POST['tgl_cari_labpa2']))?substr($_POST['tgl_cari_labpa2'],6,4):$thnsekarang);
-        $blncarilabpa2 = validTeks(trim(isset($_POST['tgl_cari_labpa2']))?substr($_POST['tgl_cari_labpa2'],3,2):$blnsekarang);
-        $tglcarilabpa2 = validTeks(trim(isset($_POST['tgl_cari_labpa2']))?substr($_POST['tgl_cari_labpa2'],0,2):$tglsekarang);
+        $thncarilabpa  = validTeks(isset($_POST['tgl_cari_labpa'])?substr($_POST['tgl_cari_labpa'],6,4):$thnsekarang);
+        $blncarilabpa  = validTeks(isset($_POST['tgl_cari_labpa'])?substr($_POST['tgl_cari_labpa'],3,2):$blnsekarang);
+        $tglcarilabpa  = validTeks(isset($_POST['tgl_cari_labpa'])?substr($_POST['tgl_cari_labpa'],0,2):$tglsekarang);
+        $thncarilabpa2 = validTeks(isset($_POST['tgl_cari_labpa2'])?substr($_POST['tgl_cari_labpa2'],6,4):$thnsekarang);
+        $blncarilabpa2 = validTeks(isset($_POST['tgl_cari_labpa2'])?substr($_POST['tgl_cari_labpa2'],3,2):$blnsekarang);
+        $tglcarilabpa2 = validTeks(isset($_POST['tgl_cari_labpa2'])?substr($_POST['tgl_cari_labpa2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -82,9 +87,9 @@
                             $jumlahData     = 0;
                             $queryMutuLabPa = bukaquery(
                                 "select reg_periksa.no_rkm_medis,dokter.nm_dokter,permintaan_labpa.noorder,".
-                                "round((TIME_TO_SEC(concat(permintaan_labpa.tgl_sampel,' ',permintaan_labpa.jam_sampel))-TIME_TO_SEC(concat(permintaan_labpa.tgl_permintaan,' ',permintaan_labpa.jam_permintaan)))/60,2) as permintaansampel,".
-                                "round((TIME_TO_SEC(concat(permintaan_labpa.tgl_hasil,' ',permintaan_labpa.jam_hasil))-TIME_TO_SEC(concat(permintaan_labpa.tgl_sampel,' ',permintaan_labpa.jam_sampel)))/60,2) as sampelhasil,".
-                                "round((TIME_TO_SEC(concat(permintaan_labpa.tgl_hasil,' ',permintaan_labpa.jam_hasil))-TIME_TO_SEC(concat(permintaan_labpa.tgl_permintaan,' ',permintaan_labpa.jam_permintaan)))/60,2) as permintaanhasil ".
+                                "round(TIMESTAMPDIFF(SECOND,concat(permintaan_labpa.tgl_permintaan,' ',permintaan_labpa.jam_permintaan),concat(permintaan_labpa.tgl_sampel,' ',permintaan_labpa.jam_sampel))/60,2) as permintaansampel,".
+                                "round(TIMESTAMPDIFF(SECOND,concat(permintaan_labpa.tgl_sampel,' ',permintaan_labpa.jam_sampel),concat(permintaan_labpa.tgl_hasil,' ',permintaan_labpa.jam_hasil))/60,2) as sampelhasil,".
+                                "round(TIMESTAMPDIFF(SECOND,concat(permintaan_labpa.tgl_permintaan,' ',permintaan_labpa.jam_permintaan),concat(permintaan_labpa.tgl_hasil,' ',permintaan_labpa.jam_hasil))/60,2) as permintaanhasil ".
                                 "from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter ".
                                 "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis ".
                                 "inner join permintaan_labpa on reg_periksa.no_rawat=permintaan_labpa.no_rawat ".
@@ -181,5 +186,4 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>

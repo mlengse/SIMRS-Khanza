@@ -51,7 +51,7 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
     private PreparedStatement ps;
     private ResultSet rs;   
     private int i=0;
-    private String link="",json="",idpasien="",idpraktisi="";
+    private String link="",idsatusehat="",json="",idpasien="",idpraktisi="";
     private ApiSatuSehat api=new ApiSatuSehat();
     private HttpHeaders headers ;
     private HttpEntity requestEntity;
@@ -133,6 +133,7 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         
         try {
             link=koneksiDB.URLFHIRSATUSEHAT();
+            idsatusehat=koneksiDB.IDSATUSEHAT();
         } catch (Exception e) {
             System.out.println("Notif : "+e);
         }   
@@ -692,7 +693,7 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                         json = "{" +
                                     "\"resourceType\" : \"Composition\"," +
                                     "\"identifier\" : {" +
-                                        "\"system\" : \"http://sys-ids.kemkes.go.id/composition/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                        "\"system\" : \"http://sys-ids.kemkes.go.id/composition/"+idsatusehat+"\"," +
                                         "\"value\" : \""+tbObat.getValueAt(i,2).toString()+"\"" +
                                     "}," +
                                     "\"status\" : \"final\"," +
@@ -718,22 +719,22 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                     "]," +
                                     "\"subject\" : {" +
                                         "\"reference\" : \"Patient/"+idpasien+"\"," +
-                                        "\"display\" : \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                        "\"display\" : \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"encounter\" : {" +
                                         "\"reference\" : \"Encounter/"+tbObat.getValueAt(i,6).toString()+"\","+
-                                        "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString()+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString()+"\""+
+                                        "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+" pada tanggal "+tbObat.getValueAt(i,1).toString().replace("\\", "/").replace("\"", "'")+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString().replace("\\", "/").replace("\"", "'")+"\""+
                                     "}," +
                                     "\"date\" : \""+tbObat.getValueAt(i,10).toString().replaceAll(" ","T")+"01+07:00\" ," +
                                     "\"author\" : [" +
                                         "{" +
                                             "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                            "\"display\" : \""+tbObat.getValueAt(i,8).toString()+"\"" +
+                                            "\"display\" : \""+tbObat.getValueAt(i,8).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}" +
                                     "]," +
                                     "\"title\" : \"Modul Gizi\"," +
                                     "\"custodian\" : {" +
-                                        "\"reference\" : \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
+                                        "\"reference\" : \"Organization/"+idsatusehat+"\"" +
                                     "}," +
                                     "\"section\" : [" +
                                         "{" +
@@ -748,7 +749,7 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                             "}," +
                                             "\"text\" : {" +
                                                 "\"status\" : \"additional\"," +
-                                                "\"div\" : \""+tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                                "\"div\" : \""+tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "}" +
                                     "]" +
@@ -804,7 +805,7 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                     "\"resourceType\" : \"Composition\"," +
                                     "\"id\": \""+tbObat.getValueAt(i,11).toString()+"\"," +
                                     "\"identifier\" : {" +
-                                        "\"system\" : \"http://sys-ids.kemkes.go.id/composition/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                        "\"system\" : \"http://sys-ids.kemkes.go.id/composition/"+idsatusehat+"\"," +
                                         "\"value\" : \""+tbObat.getValueAt(i,2).toString()+"\"" +
                                     "}," +
                                     "\"status\" : \"final\"," +
@@ -830,22 +831,22 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                     "]," +
                                     "\"subject\" : {" +
                                         "\"reference\" : \"Patient/"+idpasien+"\" ," +
-                                        "\"display\" : \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                        "\"display\" : \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"encounter\" : {" +
                                         "\"reference\" : \"Encounter/"+tbObat.getValueAt(i,6).toString()+"\","+
-                                        "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString()+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString()+"\""+
+                                        "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+" pada tanggal "+tbObat.getValueAt(i,1).toString().replace("\\", "/").replace("\"", "'")+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString().replace("\\", "/").replace("\"", "'")+"\""+
                                     "}," +
                                     "\"date\" : \""+tbObat.getValueAt(i,10).toString().replaceAll(" ","T")+"+07:00\" ," +
                                     "\"author\" : [" +
                                         "{" +
                                             "\"reference\" : \"Practitioner/"+idpraktisi+"\" ," +
-                                            "\"display\" : \""+tbObat.getValueAt(i,8).toString()+"\"" +
+                                            "\"display\" : \""+tbObat.getValueAt(i,8).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}" +
                                     "]," +
                                     "\"title\" : \"Modul Gizi\" ," +
                                     "\"custodian\" : {" +
-                                        "\"reference\" : \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
+                                        "\"reference\" : \"Organization/"+idsatusehat+"\"" +
                                     "}," +
                                     "\"section\" : [" +
                                         "{" +
@@ -860,7 +861,7 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                             "}," +
                                             "\"text\" : {" +
                                                 "\"status\" : \"additional\" ," +
-                                                "\"div\" : \""+tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                                "\"div\" : \""+tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "}" +
                                     "]" +

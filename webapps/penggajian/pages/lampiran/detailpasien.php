@@ -1,4 +1,10 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+
    $_sql         = "SELECT * FROM set_tahun";
    $hasil        = bukaquery($_sql);
    $baristahun   = mysqli_fetch_row($hasil);
@@ -10,23 +16,26 @@
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action             =isset($_GET['action'])?$_GET['action']:NULL;
-                $id                 =validTeks(isset($_GET['id'])?$_GET['id']:NULL);
-                $jml                = validangka(isset($_GET['jml'])?$_GET['jml']:NULL);
-                echo "<input type=hidden name=id  value=$id><input type=hidden name=action value=$action>";
+                $action             =isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $id                 =validTeks(isset($iyem['id'])?$iyem['id']:NULL);
+                $jml                = validangka(isset($iyem['jml'])?$iyem['jml']:NULL);
+                echo "<input type=hidden name=action value=$action>";
 		$_sql = "SELECT nik,nama FROM pegawai where id='$id'";
                 $hasil=bukaquery($_sql);
                 $baris = mysqli_fetch_row($hasil);
+                if(!$baris){
+                    $baris = array_fill(0,4,"");
+                }
 
                 $_sqlnext         	= "SELECT id FROM pegawai WHERE id>'$id' order by id asc limit 1";
                 $hasilnext        	= bukaquery($_sqlnext);
                 $barisnext        	= mysqli_fetch_row($hasilnext);
-                $next               = $barisnext[0];
+                $next               = isset($barisnext[0])?$barisnext[0]:0;
 
                 $_sqlprev         	= "SELECT id FROM pegawai WHERE id<'$id' order by id desc limit 1";
                 $hasilprev        	= bukaquery($_sqlprev);
                 $barisprev        	= mysqli_fetch_row($hasilprev);
-                $prev               = $barisprev[0];
+                $prev               = isset($barisprev[0])?$barisprev[0]:0;
 
                 if(empty($prev)){
                     $prev=$next;
@@ -37,10 +46,10 @@
                 }
 
                 echo "<div align='center' class='link'>
-                      <a href=?act=InputPasien&action=TAMBAH&id=$prev><<--</a>
+                      <a href=?act=InputPasien&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$prev)),"e")."><<--</a>
                       <a href=?act=ListLampiran&action=LIHAT>| List Lampiran |</a>
                       <a href=?act=HomeAdmin>| Menu Utama |</a>
-                      <a href=?act=InputPasien&action=TAMBAH&id=$next>-->></a>
+                      <a href=?act=InputPasien&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$next)),"e").">-->></a>
                       </div>";
             ?>
             <table width="100%" align="center">
@@ -63,14 +72,13 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $id                 =validTeks(trim($_POST['id']));
-                    $jml                = validangka(trim($_POST['jml']));
+                    $jml                = validangka(trim(isset($_POST['jml'])?$_POST['jml']:""));
                     if ((!empty($id))&&(!empty($jml))) {
                         switch($action) {
                             case "TAMBAH":
                                 try {
                                     Tambah("jumpasien "," '$tahun','$bulan','$id','$jml' "," Jumlah Pasien ");
-                                    echo"<meta http-equiv='refresh' content='1;URL=?act=InputPasien&action=TAMBAH&id=$id'>";
+                                    echo"<meta http-equiv='refresh' content='1;URL=?act=InputPasien&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$id)),"e")."'>";
                                 } catch(mysqli_sql_exception $e) {
                                     if($e->getCode()==1062){
                                         echo "<b style='color:red'>Data jumlah pasien sudah ada..!!!</b>";
@@ -92,10 +100,8 @@
 		and thn='$tahun' and bln='$bulan' ";
                 $hasil=bukaquery($_sql);
                 $jumlah=mysqli_num_rows($hasil);
-                $ttllembur=0;
-                $ttlhr=0;
 
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='10%'><div align='center'>Proses</div></td>
@@ -105,7 +111,7 @@
                       echo "<tr class='isi'>
                                 <td width='70'>
                                     <center>"; ?>
-                                    <a href="?act=InputPasien&action=HAPUS&thn=<?php print $baris[0] ?>&bln=<?php print $baris[1] ?>&id=<?php print $baris[2] ?>" >[hapus]</a>
+                                    <a href="?act=InputPasien&action=HAPUS&iyem=<?php echo encrypt_decrypt(json_encode(array("thn"=>$baris[0],"bln"=>$baris[1],"id"=>$baris[2])),"e"); ?>" >[hapus]</a>
                             <?php
                             echo "</center>
                                 </td>
@@ -121,7 +127,7 @@
         <?php
             if ($action=="HAPUS") {
                 try {
-                    Hapus("  jumpasien "," id ='".validTeks($_GET['id'])."' and thn ='".validTeks($_GET['thn'])."' and bln ='".validTeks($_GET['bln'])."'","?act=InputPasien&action=TAMBAH&id=$id");
+                    Hapus("  jumpasien "," id ='".validTeks(isset($iyem['id'])?$iyem['id']:"")."' and thn ='".validTeks(isset($iyem['thn'])?$iyem['thn']:"")."' and bln ='".validTeks(isset($iyem['bln'])?$iyem['bln']:"")."'","?act=InputPasien&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$id)),"e"));
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }

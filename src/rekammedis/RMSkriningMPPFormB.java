@@ -15,6 +15,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -1047,7 +1048,7 @@ public final class RMSkriningMPPFormB extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                         tgl=" mpp_evaluasi_catatan.tgl_implementasi between '"+Valid.SetTgl(DTPCari1.getSelectedItem()+"")+" 00:00:00' and '"+Valid.SetTgl(DTPCari2.getSelectedItem()+"")+" 23:59:59' ";
                         if(TCari.getText().trim().equals("")){
                             Valid.MyReportqry("rptDataMPPCatatan.jasper","report","::[ Data Evaluasi Catatan MPP ]::",
@@ -1130,8 +1131,8 @@ public final class RMSkriningMPPFormB extends javax.swing.JDialog {
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
-            runBackground(() ->tampil());
             TCari.setText("");
+            runBackground(() ->tampil());
         }else{
             Valid.pindah(evt, BtnCari, TPasien);
         }
@@ -1400,8 +1401,6 @@ public final class RMSkriningMPPFormB extends javax.swing.JDialog {
             TMasalah.setText(tbObat.getValueAt(tbObat.getSelectedRow(),7).toString());
             TTinjut.setText(tbObat.getValueAt(tbObat.getSelectedRow(),8).toString());
             TEvaluasi.setText(tbObat.getValueAt(tbObat.getSelectedRow(),9).toString());
-            KdPetugas.setText(tbObat.getValueAt(tbObat.getSelectedRow(),10).toString());
-            NmPetugas.setText(tbObat.getValueAt(tbObat.getSelectedRow(),11).toString());   
             isRawat();  
         }
     }

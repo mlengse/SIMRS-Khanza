@@ -1,11 +1,15 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
-    $action      = isset($_GET['action'])?$_GET['action']:NULL;
-    $keyword     = str_replace("_"," ",isset($_GET['keyword']))?str_replace("_"," ",$_GET['keyword']):NULL;
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+    //dibuka langsung dari Khanza dengan keyword polos
+    if(!isset($iyem["keyword"])&&isset($_GET["keyword"])){ $iyem["keyword"]=str_replace("_"," ",$_GET["keyword"]); }
+    $action      = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+    $keyword     = isset($iyem['keyword'])?$iyem['keyword']:NULL;
     $keyword     = validTeks($keyword);
-    echo "<input type=hidden name=keyword value=$keyword><input type=hidden name=action value=$action>";
+    echo "<input type=hidden name=action value=$action>";
 ?>
 <div style="width: 100%; height: 99%; overflow: auto;">
 <?php
@@ -17,7 +21,7 @@
             riwayat_penelitian.judul_jurnal like '%".$keyword."%' or riwayat_penelitian.tahun like '%".$keyword."%' order by riwayat_penelitian.tahun";
     $hasil=bukaquery($_sql);
     $jumlah=mysqli_num_rows($hasil);
-    if(mysqli_num_rows($hasil)!=0) {
+    if($jumlah!=0) {
         echo "<table width='99.8%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                 <tr class='head2'>
                     <td width='7%'><div align='center'>NIP</div></td>

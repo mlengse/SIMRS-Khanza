@@ -8,6 +8,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -127,7 +128,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
                 "No.Rawat","No.SEP","No.Kartu","No.RM","Nama Pasien","Tgl.Lahir","J.K.","Diagnosa","Tgl.Surat",
                 "No.Surat","Tgl.Kontrol","Kode Dokter","Nama Dokter/Sepesialis","Kode Poli","Nama Poli/Unit","Status PRB",
                 "HBA1C","GDP","GD2JPP","eGFR","TD Sis","TD Dias","LDL","Rerata TD Sis","Rerata TD Dias","Jantung Koroner",
-                "Stroke","Vaskular Perifer","Aritmia","Atrial Fibrilasi","RR Istirahat","Sesak Napas 3 Bulan",
+                "Stroke","Vaskular Perifer","Aritmia","Atrial Fibrilasi","Nadi Istirahat","Sesak Napas 3 Bulan",
                 "Nyeri Dada 3 Bulan","Sesak Napas Aktivitas","Nyeri Dada Aktivitas","Terkontrol","Gejala 2x Minggu",
                 "Bangun Malam","Keterbatasan Fisik","Fungsi Paru","Skor MMRC","Eksaserbasi 1 Tahun","Mampu Aktivitas",
                 "Epileptik 6 Bulan","Efek Samping OAB","Hamil Menyusui","Remisi","Terapi Rumatan","Usia","Asam Urat",
@@ -1348,7 +1349,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel33);
         jLabel33.setBounds(385, 210, 99, 23);
 
-        JantungKoroner.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        JantungKoroner.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         JantungKoroner.setName("JantungKoroner"); // NOI18N
         JantungKoroner.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(JantungKoroner);
@@ -1359,13 +1360,13 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel34);
         jLabel34.setBounds(583, 210, 50, 23);
 
-        Stroke.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        Stroke.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         Stroke.setName("Stroke"); // NOI18N
         Stroke.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(Stroke);
         Stroke.setBounds(637, 210, 90, 23);
 
-        jLabel35.setText("RR Istirahat :");
+        jLabel35.setText("Nadi Istirahat :");
         jLabel35.setName("jLabel35"); // NOI18N
         FormInput.add(jLabel35);
         jLabel35.setBounds(593, 240, 80, 23);
@@ -1386,7 +1387,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel37);
         jLabel37.setBounds(0, 240, 145, 23);
 
-        VaskularPerifer.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        VaskularPerifer.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         VaskularPerifer.setName("VaskularPerifer"); // NOI18N
         VaskularPerifer.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(VaskularPerifer);
@@ -1397,7 +1398,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel38);
         jLabel38.setBounds(245, 240, 60, 23);
 
-        Aritmia.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        Aritmia.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         Aritmia.setName("Aritmia"); // NOI18N
         Aritmia.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(Aritmia);
@@ -1408,13 +1409,13 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel39);
         jLabel39.setBounds(405, 240, 90, 23);
 
-        AtrialFibrilasi.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        AtrialFibrilasi.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         AtrialFibrilasi.setName("AtrialFibrilasi"); // NOI18N
         AtrialFibrilasi.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(AtrialFibrilasi);
         AtrialFibrilasi.setBounds(499, 240, 90, 23);
 
-        SesakNapas3Bulan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        SesakNapas3Bulan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         SesakNapas3Bulan.setName("SesakNapas3Bulan"); // NOI18N
         SesakNapas3Bulan.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(SesakNapas3Bulan);
@@ -1431,7 +1432,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel41);
         jLabel41.setBounds(273, 270, 120, 23);
 
-        NyeriDada3Bulan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        NyeriDada3Bulan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         NyeriDada3Bulan.setName("NyeriDada3Bulan"); // NOI18N
         NyeriDada3Bulan.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(NyeriDada3Bulan);
@@ -1452,7 +1453,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel45);
         jLabel45.setBounds(493, 270, 140, 23);
 
-        SesakNapasAktivitas.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        SesakNapasAktivitas.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         SesakNapasAktivitas.setName("SesakNapasAktivitas"); // NOI18N
         SesakNapasAktivitas.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(SesakNapasAktivitas);
@@ -1469,7 +1470,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel46);
         jLabel46.setBounds(0, 300, 165, 23);
 
-        NyeriDadaAktivitas.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        NyeriDadaAktivitas.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         NyeriDadaAktivitas.setName("NyeriDadaAktivitas"); // NOI18N
         NyeriDadaAktivitas.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(NyeriDadaAktivitas);
@@ -1480,7 +1481,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel47);
         jLabel47.setBounds(266, 300, 79, 23);
 
-        Terkontrol.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        Terkontrol.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         Terkontrol.setName("Terkontrol"); // NOI18N
         Terkontrol.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(Terkontrol);
@@ -1491,7 +1492,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel48);
         jLabel48.setBounds(443, 300, 190, 23);
 
-        Gejala2xMinggu.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        Gejala2xMinggu.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         Gejala2xMinggu.setName("Gejala2xMinggu"); // NOI18N
         Gejala2xMinggu.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(Gejala2xMinggu);
@@ -1502,7 +1503,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel50);
         jLabel50.setBounds(0, 330, 138, 23);
 
-        BangunMalam.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        BangunMalam.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         BangunMalam.setName("BangunMalam"); // NOI18N
         BangunMalam.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(BangunMalam);
@@ -1519,7 +1520,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel51);
         jLabel51.setBounds(244, 330, 110, 23);
 
-        KeterbatasanFisik.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        KeterbatasanFisik.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         KeterbatasanFisik.setName("KeterbatasanFisik"); // NOI18N
         KeterbatasanFisik.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(KeterbatasanFisik);
@@ -1556,7 +1557,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel55);
         jLabel55.setBounds(0, 360, 205, 23);
 
-        Eksaserbasi1Tahun.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        Eksaserbasi1Tahun.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         Eksaserbasi1Tahun.setName("Eksaserbasi1Tahun"); // NOI18N
         Eksaserbasi1Tahun.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(Eksaserbasi1Tahun);
@@ -1567,7 +1568,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel56);
         jLabel56.setBounds(306, 360, 120, 23);
 
-        MampuAktivitas.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        MampuAktivitas.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         MampuAktivitas.setName("MampuAktivitas"); // NOI18N
         MampuAktivitas.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(MampuAktivitas);
@@ -1578,7 +1579,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel57);
         jLabel57.setBounds(533, 360, 100, 23);
 
-        Epileptik6Bulan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        Epileptik6Bulan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         Epileptik6Bulan.setName("Epileptik6Bulan"); // NOI18N
         Epileptik6Bulan.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(Epileptik6Bulan);
@@ -1589,7 +1590,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel59);
         jLabel59.setBounds(0, 390, 157, 23);
 
-        EfekSampingOAB.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        EfekSampingOAB.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         EfekSampingOAB.setName("EfekSampingOAB"); // NOI18N
         EfekSampingOAB.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(EfekSampingOAB);
@@ -1606,7 +1607,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel60);
         jLabel60.setBounds(252, 390, 70, 23);
 
-        HamilMenyusui.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        HamilMenyusui.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         HamilMenyusui.setName("HamilMenyusui"); // NOI18N
         HamilMenyusui.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(HamilMenyusui);
@@ -1617,7 +1618,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel61);
         jLabel61.setBounds(533, 390, 100, 23);
 
-        TerapiRumatan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        TerapiRumatan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         TerapiRumatan.setName("TerapiRumatan"); // NOI18N
         TerapiRumatan.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(TerapiRumatan);
@@ -1674,7 +1675,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
         FormInput.add(jLabel66);
         jLabel66.setBounds(413, 420, 60, 23);
 
-        Hamil.setModel(new javax.swing.DefaultComboBoxModel(new String[] { " ", "0. Tidak", "1. Ya" }));
+        Hamil.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "", "0. Tidak", "1. Ya" }));
         Hamil.setName("Hamil"); // NOI18N
         Hamil.setPreferredSize(new java.awt.Dimension(62, 23));
         FormInput.add(Hamil);
@@ -1936,7 +1937,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Vaskular Perifer</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Aritmia</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Atrial Fibrilasi</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>RR Istirahat</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nadi Istirahat</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Sesak Napas 3 Bulan</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nyeri Dada 3 Bulan</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Sesak Napas Aktivitas</b></td>").
@@ -2075,7 +2076,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Vaskular Perifer</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Aritmia</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Atrial Fibrilasi</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>RR Istirahat</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nadi Istirahat</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Sesak Napas 3 Bulan</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nyeri Dada 3 Bulan</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Sesak Napas Aktivitas</b></td>").
@@ -2214,7 +2215,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Vaskular Perifer</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Aritmia</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Atrial Fibrilasi</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>RR Istirahat</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nadi Istirahat</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Sesak Napas 3 Bulan</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nyeri Dada 3 Bulan</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Sesak Napas Aktivitas</b></td>").
@@ -2315,7 +2316,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
                     case "Laporan 4 (CSV)":
                         htmlContent = new StringBuilder();
                         htmlContent.append(
-                            "\"No.Rawat\";\"No.SEP\";\"No.Kartu\";\"No.RM\";\"Nama Pasien\";\"Tgl.Lahir\";\"J.K.\";\"Diagnosa\";\"Tgl.Surat\";\"No.Surat\";\"Tgl.Kontrol\";\"Kode Dokter\";\"Nama Dokter/Sepesialis\";\"Kode Poli\";\"Nama Poli/Unit\";\"Status PRB\";\"HBA1C\";\"GDP\";\"GD2JPP\";\"eGFR\";\"TD Sis\";\"TD Dias\";\"LDL\";\"Rerata TD Sis\";\"Rerata TD Dias\";\"Jantung Koroner\";\"Stroke\";\"Vaskular Perifer\";\"Aritmia\";\"Atrial Fibrilasi\";\"RR Istirahat\";\"Sesak Napas 3 Bulan\";\"Nyeri Dada 3 Bulan\";\"Sesak Napas Aktivitas\";\"Nyeri Dada Aktivitas\";\"Terkontrol\";\"Gejala 2x Minggu\";\"Bangun Malam\";\"Keterbatasan Fisik\";\"Fungsi Paru\";\"Skor MMRC\";\"Eksaserbasi 1 Tahun\";\"Mampu Aktivitas\";\"Epileptik 6 Bulan\";\"Efek Samping OAB\";\"Hamil Menyusui\";\"Remisi\";\"Terapi Rumatan\";\"Usia\";\"Asam Urat\";\"Remisi SLE\";\"Hamil\"\n"
+                            "\"No.Rawat\";\"No.SEP\";\"No.Kartu\";\"No.RM\";\"Nama Pasien\";\"Tgl.Lahir\";\"J.K.\";\"Diagnosa\";\"Tgl.Surat\";\"No.Surat\";\"Tgl.Kontrol\";\"Kode Dokter\";\"Nama Dokter/Sepesialis\";\"Kode Poli\";\"Nama Poli/Unit\";\"Status PRB\";\"HBA1C\";\"GDP\";\"GD2JPP\";\"eGFR\";\"TD Sis\";\"TD Dias\";\"LDL\";\"Rerata TD Sis\";\"Rerata TD Dias\";\"Jantung Koroner\";\"Stroke\";\"Vaskular Perifer\";\"Aritmia\";\"Atrial Fibrilasi\";\"Nadi Istirahat\";\"Sesak Napas 3 Bulan\";\"Nyeri Dada 3 Bulan\";\"Sesak Napas Aktivitas\";\"Nyeri Dada Aktivitas\";\"Terkontrol\";\"Gejala 2x Minggu\";\"Bangun Malam\";\"Keterbatasan Fisik\";\"Fungsi Paru\";\"Skor MMRC\";\"Eksaserbasi 1 Tahun\";\"Mampu Aktivitas\";\"Epileptik 6 Bulan\";\"Efek Samping OAB\";\"Hamil Menyusui\";\"Remisi\";\"Terapi Rumatan\";\"Usia\";\"Asam Urat\";\"Remisi SLE\";\"Hamil\"\n"
                         );
                         for(i=0;i<tabMode.getRowCount();i++){
                             htmlContent.append("\"").append(tbObat.getValueAt(i,0).toString()).append("\";\"").append(tbObat.getValueAt(i,1).toString()).append("\";\"").append(tbObat.getValueAt(i,2).toString()).append("\";\"").append(tbObat.getValueAt(i,3).toString()).append("\";\"").append(tbObat.getValueAt(i,4).toString()).append("\";\"").append(tbObat.getValueAt(i,5).toString()).append("\";\"").append(tbObat.getValueAt(i,6).toString()).append("\";\"").append(tbObat.getValueAt(i,7).toString()).append("\";\"").append(tbObat.getValueAt(i,8).toString()).append("\";\"").append(tbObat.getValueAt(i,9).toString()).append("\";\"").append(tbObat.getValueAt(i,10).toString()).append("\";\"").append(tbObat.getValueAt(i,11).toString()).append("\";\"").append(tbObat.getValueAt(i,12).toString()).append("\";\"").append(tbObat.getValueAt(i,13).toString()).append("\";\"").append(tbObat.getValueAt(i,14).toString()).append("\";\"").append(tbObat.getValueAt(i,15).toString()).append("\";\"").append(tbObat.getValueAt(i,16).toString()).append("\";\"").append(tbObat.getValueAt(i,17).toString()).append("\";\"").append(tbObat.getValueAt(i,18).toString()).append("\";\"").append(tbObat.getValueAt(i,19).toString()).append("\";\"").append(tbObat.getValueAt(i,20).toString()).append("\";\"").append(tbObat.getValueAt(i,21).toString()).append("\";\"").append(tbObat.getValueAt(i,22).toString()).append("\";\"").append(tbObat.getValueAt(i,23).toString()).append("\";\"").append(tbObat.getValueAt(i,24).toString()).append("\";\"").append(tbObat.getValueAt(i,25).toString()).append("\";\"").append(tbObat.getValueAt(i,26).toString()).append("\";\"").append(tbObat.getValueAt(i,27).toString()).append("\";\"").append(tbObat.getValueAt(i,28).toString()).append("\";\"").append(tbObat.getValueAt(i,29).toString()).append("\";\"").append(tbObat.getValueAt(i,30).toString()).append("\";\"").append(tbObat.getValueAt(i,31).toString()).append("\";\"").append(tbObat.getValueAt(i,32).toString()).append("\";\"").append(tbObat.getValueAt(i,33).toString()).append("\";\"").append(tbObat.getValueAt(i,34).toString()).append("\";\"").append(tbObat.getValueAt(i,35).toString()).append("\";\"").append(tbObat.getValueAt(i,36).toString()).append("\";\"").append(tbObat.getValueAt(i,37).toString()).append("\";\"").append(tbObat.getValueAt(i,38).toString()).append("\";\"").append(tbObat.getValueAt(i,39).toString()).append("\";\"").append(tbObat.getValueAt(i,40).toString()).append("\";\"").append(tbObat.getValueAt(i,41).toString()).append("\";\"").append(tbObat.getValueAt(i,42).toString()).append("\";\"").append(tbObat.getValueAt(i,43).toString()).append("\";\"").append(tbObat.getValueAt(i,44).toString()).append("\";\"").append(tbObat.getValueAt(i,45).toString()).append("\";\"").append(tbObat.getValueAt(i,46).toString()).append("\";\"").append(tbObat.getValueAt(i,47).toString()).append("\";\"").append(tbObat.getValueAt(i,48).toString()).append("\";\"").append(tbObat.getValueAt(i,49).toString()).append("\";\"").append(tbObat.getValueAt(i,50).toString()).append("\";\"").append(tbObat.getValueAt(i,51).toString()).append("\"\n");
@@ -2337,7 +2338,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                             Valid.MyReportqry("rptBridgingSuratKontrol.jasper","report","::[ Data Surat Kontrol VClaim ]::",
                                 "select bridging_sep.no_rawat,bridging_sep.no_sep,bridging_sep.no_kartu,bridging_sep.nomr,bridging_sep.nama_pasien,bridging_sep.tanggal_lahir,"+
                                 "bridging_sep.jkel,bridging_sep.diagawal,bridging_sep.nmdiagnosaawal,bridging_surat_kontrol_bpjs.tgl_surat,bridging_surat_kontrol_bpjs.no_surat,"+
@@ -2356,7 +2357,7 @@ public class BPJSSuratKontrol extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                             Valid.MyReportqry("rptBridgingSuratKontrol.jasper","report","::[ Data Surat Kontrol VClaim ]::",
                                 "select bridging_sep.no_rawat,bridging_sep.no_sep,bridging_sep.no_kartu,bridging_sep.nomr,bridging_sep.nama_pasien,bridging_sep.tanggal_lahir,"+
                                 "bridging_sep.jkel,bridging_sep.diagawal,bridging_sep.nmdiagnosaawal,bridging_surat_kontrol_bpjs.tgl_surat,bridging_surat_kontrol_bpjs.no_surat,"+
@@ -2703,7 +2704,7 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
             param.put("kotars",akses.getkabupatenrs());
             param.put("propinsirs",akses.getpropinsirs());
             param.put("kontakrs",akses.getkontakrs());
-            param.put("logo",Sequel.cariGambar("select gambar.bpjs from gambar")); 
+            param.put("logo",cachelogo.getLogoBPJS()); 
             param.put("parameter",tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
             param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbObat.getValueAt(tbObat.getSelectedRow(),12).toString()+"\nID "+tbObat.getValueAt(tbObat.getSelectedRow(),11).toString()+"\n"+Valid.SetTgl3(tbObat.getValueAt(tbObat.getSelectedRow(),8).toString()));
             Valid.MyReportqry("rptBridgingSuratKontrol2.jasper","report","::[ Data Surat Kontrol VClaim ]::",
@@ -2744,7 +2745,7 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
                 param.put("kotars",akses.getkabupatenrs());
                 param.put("propinsirs",akses.getpropinsirs());
                 param.put("kontakrs",akses.getkontakrs());
-                param.put("logo",Sequel.cariGambar("select gambar.bpjs from gambar"));
+                param.put("logo",cachelogo.getLogoBPJS());
                 param.put("parameter",tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
                 param.put("finger","#1A");
                 if(Valid.MyReportqryPDF2("rptBridgingSuratKontrol2TTE.jasper","report","::[ Data Surat Kontrol VClaim ]::",
@@ -2862,7 +2863,7 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
                     param.put("kotars",akses.getkabupatenrs());
                     param.put("propinsirs",akses.getpropinsirs());
                     param.put("kontakrs",akses.getkontakrs());
-                    param.put("logo",Sequel.cariGambar("select gambar.bpjs from gambar"));
+                    param.put("logo",cachelogo.getLogoBPJS());
                     param.put("parameter",tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
                     param.put("finger","#");
                     if(Valid.MyReportqryPDF2("rptBridgingSuratKontrol2TTE.jasper","report","::[ Data Surat Kontrol VClaim ]::",

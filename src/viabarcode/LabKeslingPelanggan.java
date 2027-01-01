@@ -5,6 +5,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -644,7 +645,6 @@ public class LabKeslingPelanggan extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        BtnCariActionPerformed(evt);
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnBatal.requestFocus();
@@ -841,7 +841,7 @@ public class LabKeslingPelanggan extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                        param.put("logo",cachelogo.getLogo()); 
                         Valid.MyReportqry("rptLaboratKeslingPelanggan.jasper","report","::[ Data Pelanggan Laboratorium Kesehatan Lingkungan ]::","select labkesling_pelanggan.kode_pelanggan, labkesling_pelanggan.nama_pelanggan, "+
                                 " labkesling_pelanggan.alamat,labkesling_pelanggan.kota, labkesling_pelanggan.no_telp,labkesling_pelanggan.kegiatan_usaha,labkesling_pelanggan.personal_dihubungi from labkesling_pelanggan "+
                                 (TCari.getText().trim().equals("")?"":"where labkesling_pelanggan.kode_pelanggan like '%"+TCari.getText().trim()+"%' or "+

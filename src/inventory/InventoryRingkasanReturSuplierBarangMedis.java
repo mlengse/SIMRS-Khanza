@@ -5,6 +5,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -120,6 +121,7 @@ public class InventoryRingkasanReturSuplierBarangMedis extends javax.swing.JDial
         NoRetur.setDocument(new batasInput((byte)25).getKata(NoRetur));
         NoFaktur.setDocument(new batasInput((byte)25).getKata(NoFaktur));
         Kdptg.setDocument(new batasInput((byte)25).getKata(Kdptg));
+        TCari.setDocument(new batasInput((byte)100).getKata(TCari));
     }
     
 
@@ -1000,7 +1002,7 @@ public class InventoryRingkasanReturSuplierBarangMedis extends javax.swing.JDial
                         param.put("tanggal1",Valid.SetTgl(TglRetur1.getSelectedItem()+""));  
                         param.put("tanggal2",Valid.SetTgl(TglRetur2.getSelectedItem()+""));  
                         param.put("parameter","%"+TCari.getText().trim()+"%");   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                        param.put("logo",cachelogo.getLogo()); 
                         sat="";bar="";nofak="";ptg="";
                         tanggal=" returbeli.tgl_retur between '"+Valid.SetTgl(TglRetur1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(TglRetur2.getSelectedItem()+"")+"' ";
                         if(!NoRetur.getText().equals("")){

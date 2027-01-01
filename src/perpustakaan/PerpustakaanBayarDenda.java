@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -873,7 +874,7 @@ public class PerpustakaanBayarDenda extends javax.swing.JDialog {
                 }else if(Keterangan.getText().equals("")){
                     Valid.textKosong(Keterangan,"Keterangan");
                 }else if(BesarDendaLain.getText().equals("")||BesarDendaLain.getText().equals("0")){
-                    Valid.textKosong(Keterangan,"Besar Denda");
+                    Valid.textKosong(BesarDendaLain,"Besar Denda");
                 }else{
                     if(Sequel.menyimpantf("perpustakaan_bayar_denda","?,?,?,?,?,?","Denda",6,new String[]{
                             Valid.SetTgl(tgl.getSelectedItem()+""),TNoA.getText(),TNoI.getText(),KdJenisDenda.getText(),
@@ -921,7 +922,7 @@ public class PerpustakaanBayarDenda extends javax.swing.JDialog {
             }else if(Keterangan.getText().equals("")){
                 Valid.textKosong(Keterangan,"Keterangan");
             }else if(BesarDendaLain.getText().equals("")||BesarDendaLain.getText().equals("0")){
-                Valid.textKosong(Keterangan,"Besar Denda");
+                Valid.textKosong(BesarDendaLain,"Besar Denda");
             }else{
                 if(tbDendaLain.getSelectedRow()!= -1){
                     if(Sequel.queryu2tf("delete from perpustakaan_bayar_denda where tgl_denda=? and no_anggota=? and no_inventaris=? and kode_denda=?",4,new String[]{
@@ -1481,7 +1482,7 @@ public class PerpustakaanBayarDenda extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                            param.put("logo",cachelogo.getLogo()); 
                             Valid.MyReportqry("rptDendaTrlmbt.jasper","report","::[ Data Inventaris Perpustakaan ]::",
                                 "select perpustakaan_bayar_denda_harian.tgl_denda,perpustakaan_bayar_denda_harian.no_anggota,perpustakaan_anggota.nama_anggota,"+
                                 "perpustakaan_inventaris.no_inventaris,perpustakaan_buku.kode_buku, perpustakaan_buku.judul_buku, "+
@@ -1716,7 +1717,7 @@ public class PerpustakaanBayarDenda extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                            param.put("logo",cachelogo.getLogo()); 
                             Valid.MyReportqry("rptDendaLain.jasper","report","::[ Data Pembayaran Denda Lain-lain ]::",
                                 "select perpustakaan_bayar_denda.tgl_denda,perpustakaan_bayar_denda.no_anggota,perpustakaan_anggota.nama_anggota,"+
                                 "perpustakaan_inventaris.no_inventaris,perpustakaan_buku.kode_buku, perpustakaan_buku.judul_buku, "+

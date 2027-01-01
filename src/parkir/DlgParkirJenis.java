@@ -19,6 +19,7 @@ import fungsi.validasi;
 import fungsi.akses;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -53,6 +54,13 @@ public class DlgParkirJenis extends javax.swing.JDialog {
         Object[] row={"ID Jenis","Jenis Parkir","Biaya Parkir","Sistem"};
         tabMode=new DefaultTableModel(null,row){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
+              Class[] types = new Class[] {
+                 java.lang.Object.class,java.lang.Object.class,java.lang.Double.class,java.lang.Object.class
+              };
+              @Override
+              public Class getColumnClass(int columnIndex) {
+                 return types [columnIndex];
+              }
         };
 
         tbSpesialis.setModel(tabMode);
@@ -80,28 +88,6 @@ public class DlgParkirJenis extends javax.swing.JDialog {
         TNm.setDocument(new batasInput((byte)50).getKata(TNm));
         TBiaya.setDocument(new batasInput((byte)12).getOnlyAngka(TBiaya));
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));
-        if(koneksiDB.CARICEPAT().equals("aktif")){
-            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
-                @Override
-                public void insertUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void removeUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void changedUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-            });
-        }  
     }
 
     /** This method is called from within the constructor to
@@ -577,6 +563,28 @@ public class DlgParkirJenis extends javax.swing.JDialog {
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         tampil();
+        if(koneksiDB.CARICEPAT().equals("aktif")){
+            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        tampil();
+                    }
+                }
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        tampil();
+                    }
+                }
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        tampil();
+                    }
+                }
+            });
+        }  
     }//GEN-LAST:event_formWindowOpened
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
@@ -646,7 +654,7 @@ public class DlgParkirJenis extends javax.swing.JDialog {
                 rs=ps.executeQuery();
                 while(rs.next()){
                     tabMode.addRow(new Object[]{
-                        rs.getString(1),rs.getString(2),Valid.SetAngka(rs.getDouble(3)),rs.getString(4)
+                        rs.getString(1),rs.getString(2),rs.getDouble(3),rs.getString(4)
                     });
                  }
             } catch (Exception e) {
@@ -671,7 +679,7 @@ public class DlgParkirJenis extends javax.swing.JDialog {
         TBiaya.setText("0");
         TCari.setText("");
         TKd.requestFocus();
-        Valid.autoNomer(tabMode,"P",4,TKd);
+        Valid.autoNomer("parkir_jenis","P",4,TKd);
         TKd.requestFocus();
     }
 
@@ -679,7 +687,7 @@ public class DlgParkirJenis extends javax.swing.JDialog {
         if(tbSpesialis.getSelectedRow()!= -1){
             TKd.setText(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),0).toString());
             TNm.setText(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),1).toString());
-            TBiaya.setText(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),2).toString());
+            TBiaya.setText(new BigDecimal(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),2).toString()).stripTrailingZeros().toPlainString());
             Sistem.setSelectedItem(tbSpesialis.getValueAt(tbSpesialis.getSelectedRow(),3).toString());
         }
     }

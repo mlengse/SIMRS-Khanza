@@ -51,7 +51,7 @@ public final class SatuSehatKirimObservationRadiologi extends javax.swing.JDialo
     private PreparedStatement ps;
     private ResultSet rs;   
     private int i=0;
-    private String link="",json="",idpasien="",iddokter="";
+    private String link="",idsatusehat="",json="",idpasien="",iddokter="";
     private ApiSatuSehat api=new ApiSatuSehat();
     private HttpHeaders headers ;
     private HttpEntity requestEntity;
@@ -151,6 +151,7 @@ public final class SatuSehatKirimObservationRadiologi extends javax.swing.JDialo
         
         try {
             link=koneksiDB.URLFHIRSATUSEHAT();
+            idsatusehat=koneksiDB.IDSATUSEHAT();
         } catch (Exception e) {
             System.out.println("Notif : "+e);
         }  
@@ -638,7 +639,7 @@ public final class SatuSehatKirimObservationRadiologi extends javax.swing.JDialo
                                     "\"resourceType\": \"Observation\"," +
                                     "\"identifier\": [" +
                                         "{" +
-                                            "\"system\": \"http://sys-ids.kemkes.go.id/observation/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                            "\"system\": \"http://sys-ids.kemkes.go.id/observation/"+idsatusehat+"\"," +
                                             "\"value\": \""+tbObat.getValueAt(i,5).toString()+"."+tbObat.getValueAt(i,12).toString()+"\"" +
                                         "}" +
                                     "]," +
@@ -659,7 +660,7 @@ public final class SatuSehatKirimObservationRadiologi extends javax.swing.JDialo
                                             "{" +
                                                 "\"system\": \""+tbObat.getValueAt(i,9).toString()+"\"," +
                                                 "\"code\": \""+tbObat.getValueAt(i,8).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,10).toString()+"\"" +
+                                                "\"display\": \""+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "]" +
                                     "}," +
@@ -673,14 +674,14 @@ public final class SatuSehatKirimObservationRadiologi extends javax.swing.JDialo
                                     "]," +
                                     "\"encounter\": {" +
                                         "\"reference\": \"Encounter/"+tbObat.getValueAt(i,17).toString()+"\"," +
-                                        "\"display\": \"Hasil Pemeriksaan Radiologi "+tbObat.getValueAt(i,7).toString()+" No.Rawat "+tbObat.getValueAt(i,1).toString()+", Atas Nama Pasien "+tbObat.getValueAt(i,3).toString()+", No.RM "+tbObat.getValueAt(i,2).toString()+", Pada Tanggal "+tbObat.getValueAt(i,6).toString()+"\"" +
+                                        "\"display\": \"Hasil Pemeriksaan Radiologi "+tbObat.getValueAt(i,7).toString().replace("\\", "/").replace("\"", "'")+" No.Rawat "+tbObat.getValueAt(i,1).toString().replace("\\", "/").replace("\"", "'")+", Atas Nama Pasien "+tbObat.getValueAt(i,3).toString().replace("\\", "/").replace("\"", "'")+", No.RM "+tbObat.getValueAt(i,2).toString().replace("\\", "/").replace("\"", "'")+", Pada Tanggal "+tbObat.getValueAt(i,6).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"specimen\": {" +
                                         "\"reference\": \"Specimen/"+tbObat.getValueAt(i,13).toString()+"\"" +
                                     "}," +
                                     "\"effectiveDateTime\": \""+tbObat.getValueAt(i,6).toString().replaceAll(" ","T")+"+07:00\"," +
                                     "\"issued\": \""+tbObat.getValueAt(i,6).toString().replaceAll(" ","T")+"+07:00\"," +
-                                    "\"valueString\": \""+tbObat.getValueAt(i,11).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                    "\"valueString\": \""+tbObat.getValueAt(i,11).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                "}";
                         System.out.println("URL : "+link+"/Observation");
                         System.out.println("Request JSON : "+json);
@@ -734,7 +735,7 @@ public final class SatuSehatKirimObservationRadiologi extends javax.swing.JDialo
                                     "\"id\": \""+tbObat.getValueAt(i,18).toString()+"\"," +
                                     "\"identifier\": [" +
                                         "{" +
-                                            "\"system\": \"http://sys-ids.kemkes.go.id/observation/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                            "\"system\": \"http://sys-ids.kemkes.go.id/observation/"+idsatusehat+"\"," +
                                             "\"value\": \""+tbObat.getValueAt(i,5).toString()+"."+tbObat.getValueAt(i,12).toString()+"\"" +
                                         "}" +
                                     "]," +
@@ -755,7 +756,7 @@ public final class SatuSehatKirimObservationRadiologi extends javax.swing.JDialo
                                             "{" +
                                                 "\"system\": \""+tbObat.getValueAt(i,9).toString()+"\"," +
                                                 "\"code\": \""+tbObat.getValueAt(i,8).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,10).toString()+"\"" +
+                                                "\"display\": \""+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "]" +
                                     "}," +
@@ -769,14 +770,14 @@ public final class SatuSehatKirimObservationRadiologi extends javax.swing.JDialo
                                     "]," +
                                     "\"encounter\": {" +
                                         "\"reference\": \"Encounter/"+tbObat.getValueAt(i,17).toString()+"\"," +
-                                        "\"display\": \"Hasil Pemeriksaan Radiologi "+tbObat.getValueAt(i,7).toString()+" No.Rawat "+tbObat.getValueAt(i,1).toString()+", Atas Nama Pasien "+tbObat.getValueAt(i,3).toString()+", Pada Tanggal "+tbObat.getValueAt(i,6).toString()+"\"" +
+                                        "\"display\": \"Hasil Pemeriksaan Radiologi "+tbObat.getValueAt(i,7).toString().replace("\\", "/").replace("\"", "'")+" No.Rawat "+tbObat.getValueAt(i,1).toString().replace("\\", "/").replace("\"", "'")+", Atas Nama Pasien "+tbObat.getValueAt(i,3).toString().replace("\\", "/").replace("\"", "'")+", No.RM "+tbObat.getValueAt(i,2).toString().replace("\\", "/").replace("\"", "'")+", Pada Tanggal "+tbObat.getValueAt(i,6).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"specimen\": {" +
                                         "\"reference\": \"Specimen/"+tbObat.getValueAt(i,13).toString()+"\"" +
                                     "}," +
                                     "\"effectiveDateTime\": \""+tbObat.getValueAt(i,6).toString().replaceAll(" ","T")+"+07:00\"," +
                                     "\"issued\": \""+tbObat.getValueAt(i,6).toString().replaceAll(" ","T")+"+07:00\"," +
-                                    "\"valueString\": \""+tbObat.getValueAt(i,11).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                    "\"valueString\": \""+tbObat.getValueAt(i,11).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                "}";
                         System.out.println("URL : "+link+"/Observation/"+tbObat.getValueAt(i,18).toString());
                         System.out.println("Request JSON : "+json);

@@ -19,8 +19,6 @@
     if(!empty($url[0])){
         if($method == 'GET'){
             if ((!empty($header['x-username'])) && (!empty($header['x-password']))) {
-                $hash_user = hash_pass(validTeks4($header['x-username'],20), 12);
-                $hash_pass = hash_pass(validTeks4($header['x-password'],20), 12);
                 if($url[0]=="auth"){
                     $response=createtoken(validTeks4($header['x-username'],20),validTeks4($header['x-password'],20));
                 }else{
@@ -43,7 +41,6 @@
             }
         }else if ($method == 'POST') {
             if ((!empty($header['x-username'])) && (!empty($header['x-token']))) {
-                $hash_user = hash_pass(validTeks4($header['x-username'],20), 12);
                 if(!(USERNAME==validTeks4($header['x-username'],20))){
                     $response = array(
                         'metadata' => array(
@@ -60,7 +57,7 @@
                         )
                     );
                     http_response_code(201);
-                }else if((!empty($header['x-token'])) && (USERNAME==validTeks4($header['x-username'],20)) && (cektoken($header['x-token'])=='true')){
+                }else{
                     $konten = trim(file_get_contents("php://input"));
                     $decode = json_decode($konten, true);
                     switch ($url[0]) {
@@ -97,7 +94,7 @@
                                     )
                                 );  
                                 http_response_code(201);
-                            }else if(strpos($decode['keyword'],"'")||strpos($decode['keyword'],"\\")){
+                            }else if((strpos((string)($decode['keyword']??""),"'")!==false)||(strpos((string)($decode['keyword']??""),"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format keyword salah',
@@ -106,17 +103,18 @@
                                 );
                                 http_response_code(201);
                             }else{
+                                $keyword = validTeks4((string)($decode['keyword']??""),20);
                                 $sql2 = "SELECT order_out.tanggal_order,order_out.no_rm,order_out.no_rontgen,order_out.no_register,order_out.nama_pasien,
                                         order_out.expertise_finding,order_out.expertise_conclusion,order_out.expertise_bookmark,order_out.dokter_radiolog,
                                         order_out.link_ris,order_out.link_synapse,order_out.link_mobility,order_out.kode_tindakan,order_out.tindakan_radiologi,
                                         order_out.proyeksi,order_out.kV,order_out.mAS,order_out.FFD,order_out.BSF,order_out.inak,order_out.jml_penyinaran,
                                         order_out.dosis,order_out.statusupdate FROM order_out 
                                         WHERE order_out.tanggal_order between '".validTeks4($decode['periodeawal'],20)." 00:00:00' and '".validTeks4($decode['periodeakhir'],20)." 23:59:59' 
-                                        and (order_out.no_rm like '%".validTeks4($decode['keyword'],20)."%' or order_out.no_rontgen like '%".validTeks4($decode['keyword'],20)."%' or 
-                                        order_out.no_register like '%".validTeks4($decode['keyword'],20)."%' or order_out.nama_pasien like '%".validTeks4($decode['keyword'],20)."%' or 
-                                        order_out.expertise_finding like '%".validTeks4($decode['keyword'],20)."%' or order_out.expertise_conclusion like '%".validTeks4($decode['keyword'],20)."%' or 
-                                        order_out.dokter_radiolog like '%".validTeks4($decode['keyword'],20)."%' or order_out.kode_tindakan like '%".validTeks4($decode['keyword'],20)."%' or 
-                                        order_out.tindakan_radiologi like '%".validTeks4($decode['keyword'],20)."%') order by order_out.tanggal_order";
+                                        ".($keyword!==""?"and (order_out.no_rm like '%".$keyword."%' or order_out.no_rontgen like '%".$keyword."%' or 
+                                        order_out.no_register like '%".$keyword."%' or order_out.nama_pasien like '%".$keyword."%' or 
+                                        order_out.expertise_finding like '%".$keyword."%' or order_out.expertise_conclusion like '%".$keyword."%' or 
+                                        order_out.dokter_radiolog like '%".$keyword."%' or order_out.kode_tindakan like '%".$keyword."%' or 
+                                        order_out.tindakan_radiologi like '%".$keyword."%')":"")." order by order_out.tanggal_order";
                                 $result2 = bukaquery($sql2);
                                 if (mysqli_num_rows($result2) !== 0) {
                                     while ($data = fetch_array($result2)) {
@@ -178,7 +176,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['no_rontgen'],"'")||strpos($decode['no_rontgen'],"\\")){
+                            }else if((strpos($decode['no_rontgen'],"'")!==false)||(strpos($decode['no_rontgen'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format nomor rontgen salah',
@@ -247,7 +245,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['no_rontgen'],"'")||strpos($decode['no_rontgen'],"\\")){
+                            }else if((strpos($decode['no_rontgen'],"'")!==false)||(strpos($decode['no_rontgen'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format nomor salah',
@@ -304,7 +302,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['no_rm'],"'")||strpos($decode['no_rm'],"\\")){
+                            }else if((strpos($decode['no_rm'],"'")!==false)||(strpos($decode['no_rm'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format No.RM salah',
@@ -320,7 +318,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['no_rontgen'],"'")||strpos($decode['no_rontgen'],"\\")){
+                            }else if((strpos($decode['no_rontgen'],"'")!==false)||(strpos($decode['no_rontgen'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format nomor rontgen/order salah',
@@ -336,7 +334,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['no_register'],"'")||strpos($decode['no_register'],"\\")){
+                            }else if((strpos($decode['no_register'],"'")!==false)||(strpos($decode['no_register'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format nomor register/pendaftaran salah',
@@ -352,7 +350,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['nama_pasien'],"'")||strpos($decode['nama_pasien'],"\\")){
+                            }else if((strpos($decode['nama_pasien'],"'")!==false)||(strpos($decode['nama_pasien'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format nama pasien salah',
@@ -368,7 +366,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['expertise_finding'],"'")||strpos($decode['expertise_finding'],"\\")){
+                            }else if((strpos($decode['expertise_finding'],"'")!==false)||(strpos($decode['expertise_finding'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format expertise finding salah',
@@ -384,7 +382,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['expertise_conclusion'],"'")||strpos($decode['expertise_conclusion'],"\\")){
+                            }else if((strpos($decode['expertise_conclusion'],"'")!==false)||(strpos($decode['expertise_conclusion'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format expertise conclusion salah',
@@ -400,7 +398,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['expertise_bookmark'],"'")||strpos($decode['expertise_bookmark'],"\\")){
+                            }else if((strpos($decode['expertise_bookmark'],"'")!==false)||(strpos($decode['expertise_bookmark'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format expertise bookmark salah',
@@ -416,7 +414,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['dokter_radiolog'],"'")||strpos($decode['dokter_radiolog'],"\\")){
+                            }else if((strpos($decode['dokter_radiolog'],"'")!==false)||(strpos($decode['dokter_radiolog'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format dokter radiolog salah',
@@ -432,7 +430,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['link_ris'],"'")||strpos($decode['link_ris'],"\\")){
+                            }else if((strpos($decode['link_ris'],"'")!==false)||(strpos($decode['link_ris'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format link RIS salah',
@@ -448,7 +446,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['link_synapse'],"'")||strpos($decode['link_synapse'],"\\")){
+                            }else if((strpos($decode['link_synapse'],"'")!==false)||(strpos($decode['link_synapse'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format link synapse salah',
@@ -464,7 +462,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['link_mobility'],"'")||strpos($decode['link_mobility'],"\\")){
+                            }else if((strpos($decode['link_mobility'],"'")!==false)||(strpos($decode['link_mobility'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format link mobility salah',
@@ -480,7 +478,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['kode_tindakan'],"'")||strpos($decode['kode_tindakan'],"\\")){
+                            }else if((strpos($decode['kode_tindakan'],"'")!==false)||(strpos($decode['kode_tindakan'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format kode tindakan salah',
@@ -496,7 +494,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['tindakan_radiologi'],"'")||strpos($decode['tindakan_radiologi'],"\\")){
+                            }else if((strpos($decode['tindakan_radiologi'],"'")!==false)||(strpos($decode['tindakan_radiologi'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format tindakan radiologi salah',
@@ -512,7 +510,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['proyeksi'],"'")||strpos($decode['proyeksi'],"\\")){
+                            }else if((strpos($decode['proyeksi'],"'")!==false)||(strpos($decode['proyeksi'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format proyeksi salah',
@@ -528,7 +526,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['kV'],"'")||strpos($decode['kV'],"\\")){
+                            }else if((strpos($decode['kV'],"'")!==false)||(strpos($decode['kV'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format kV salah',
@@ -544,7 +542,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['mAS'],"'")||strpos($decode['mAS'],"\\")){
+                            }else if((strpos($decode['mAS'],"'")!==false)||(strpos($decode['mAS'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format mAS salah',
@@ -560,7 +558,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['FFD'],"'")||strpos($decode['FFD'],"\\")){
+                            }else if((strpos($decode['FFD'],"'")!==false)||(strpos($decode['FFD'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format FFD salah',
@@ -576,7 +574,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['BSF'],"'")||strpos($decode['BSF'],"\\")){
+                            }else if((strpos($decode['BSF'],"'")!==false)||(strpos($decode['BSF'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format BSF salah',
@@ -592,7 +590,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['inak'],"'")||strpos($decode['inak'],"\\")){
+                            }else if((strpos($decode['inak'],"'")!==false)||(strpos($decode['inak'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format inak salah',
@@ -608,7 +606,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['jml_penyinaran'],"'")||strpos($decode['jml_penyinaran'],"\\")){
+                            }else if((strpos($decode['jml_penyinaran'],"'")!==false)||(strpos($decode['jml_penyinaran'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format Jumlah penyinaran salah',
@@ -624,7 +622,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['dosis'],"'")||strpos($decode['dosis'],"\\")){
+                            }else if((strpos($decode['dosis'],"'")!==false)||(strpos($decode['dosis'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format dosis salah',
@@ -633,7 +631,7 @@
                                 );
                                 http_response_code(201);
                             }else{
-                                $query = bukaquery2("insert into order_out values('".validTeks($decode['tanggal_order'])."','".validTeks($decode['no_rm'])."','".validTeks($decode['no_rontgen'])."','".validTeks($decode['no_register'])."','".validTeks($decode['nama_pasien'])."','".validTeks($decode['expertise_finding'])."','".validTeks($decode['expertise_conclusion'])."','".validTeks($decode['expertise_bookmark'])."','".validTeks($decode['dokter_radiolog'])."','".validTeks($decode['link_ris'])."','".validTeks($decode['link_synapse'])."','".validTeks($decode['link_mobility'])."','".validTeks($decode['kode_tindakan'])."','".validTeks($decode['tindakan_radiologi'])."','".validTeks($decode['proyeksi'])."','".validTeks($decode['kV'])."','".validTeks($decode['mAS'])."','".validTeks($decode['FFD'])."','".validTeks($decode['BSF'])."','".validTeks($decode['inak'])."','".validTeks($decode['jml_penyinaran'])."','".validTeks($decode['dosis'])."','0')");
+                                $query = bukaquery2("insert into order_out values('".validTeks4($decode['tanggal_order'],19)."','".validTeks($decode['no_rm'])."','".validTeks($decode['no_rontgen'])."','".validTeks($decode['no_register'])."','".validTeks($decode['nama_pasien'])."','".str_replace(array("'","\\"),"",$decode['expertise_finding'])."','".str_replace(array("'","\\"),"",$decode['expertise_conclusion'])."','".str_replace(array("'","\\"),"",$decode['expertise_bookmark'])."','".validTeks($decode['dokter_radiolog'])."','".str_replace(array("'","\\"),"",$decode['link_ris'])."','".str_replace(array("'","\\"),"",$decode['link_synapse'])."','".str_replace(array("'","\\"),"",$decode['link_mobility'])."','".validTeks($decode['kode_tindakan'])."','".validTeks($decode['tindakan_radiologi'])."','".validTeks($decode['proyeksi'])."','".validTeks($decode['kV'])."','".validTeks($decode['mAS'])."','".validTeks($decode['FFD'])."','".validTeks($decode['BSF'])."','".validTeks($decode['inak'])."','".validTeks($decode['jml_penyinaran'])."','".validTeks($decode['dosis'])."','0')");
                                 if ($query) {
                                     $response = array(
                                         'response' => array(
@@ -702,7 +700,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['no_rm'],"'")||strpos($decode['no_rm'],"\\")){
+                            }else if((strpos($decode['no_rm'],"'")!==false)||(strpos($decode['no_rm'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format No.RM salah',
@@ -718,7 +716,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['no_rontgen'],"'")||strpos($decode['no_rontgen'],"\\")){
+                            }else if((strpos($decode['no_rontgen'],"'")!==false)||(strpos($decode['no_rontgen'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format nomor rontgen/order salah',
@@ -734,7 +732,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['no_register'],"'")||strpos($decode['no_register'],"\\")){
+                            }else if((strpos($decode['no_register'],"'")!==false)||(strpos($decode['no_register'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format nomor register/pendaftaran salah',
@@ -750,7 +748,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['nama_pasien'],"'")||strpos($decode['nama_pasien'],"\\")){
+                            }else if((strpos($decode['nama_pasien'],"'")!==false)||(strpos($decode['nama_pasien'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format nama pasien salah',
@@ -766,7 +764,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['expertise_finding'],"'")||strpos($decode['expertise_finding'],"\\")){
+                            }else if((strpos($decode['expertise_finding'],"'")!==false)||(strpos($decode['expertise_finding'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format expertise finding salah',
@@ -782,7 +780,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['expertise_conclusion'],"'")||strpos($decode['expertise_conclusion'],"\\")){
+                            }else if((strpos($decode['expertise_conclusion'],"'")!==false)||(strpos($decode['expertise_conclusion'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format expertise conclusion salah',
@@ -798,7 +796,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['expertise_bookmark'],"'")||strpos($decode['expertise_bookmark'],"\\")){
+                            }else if((strpos($decode['expertise_bookmark'],"'")!==false)||(strpos($decode['expertise_bookmark'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format expertise bookmark salah',
@@ -814,7 +812,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['dokter_radiolog'],"'")||strpos($decode['dokter_radiolog'],"\\")){
+                            }else if((strpos($decode['dokter_radiolog'],"'")!==false)||(strpos($decode['dokter_radiolog'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format dokter radiolog salah',
@@ -830,7 +828,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['link_ris'],"'")||strpos($decode['link_ris'],"\\")){
+                            }else if((strpos($decode['link_ris'],"'")!==false)||(strpos($decode['link_ris'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format link RIS salah',
@@ -846,7 +844,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['link_synapse'],"'")||strpos($decode['link_synapse'],"\\")){
+                            }else if((strpos($decode['link_synapse'],"'")!==false)||(strpos($decode['link_synapse'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format link synapse salah',
@@ -862,7 +860,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['link_mobility'],"'")||strpos($decode['link_mobility'],"\\")){
+                            }else if((strpos($decode['link_mobility'],"'")!==false)||(strpos($decode['link_mobility'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format link mobility salah',
@@ -878,7 +876,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['kode_tindakan'],"'")||strpos($decode['kode_tindakan'],"\\")){
+                            }else if((strpos($decode['kode_tindakan'],"'")!==false)||(strpos($decode['kode_tindakan'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format kode tindakan salah',
@@ -894,7 +892,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['tindakan_radiologi'],"'")||strpos($decode['tindakan_radiologi'],"\\")){
+                            }else if((strpos($decode['tindakan_radiologi'],"'")!==false)||(strpos($decode['tindakan_radiologi'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format tindakan radiologi salah',
@@ -910,7 +908,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['proyeksi'],"'")||strpos($decode['proyeksi'],"\\")){
+                            }else if((strpos($decode['proyeksi'],"'")!==false)||(strpos($decode['proyeksi'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format proyeksi salah',
@@ -926,7 +924,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['kV'],"'")||strpos($decode['kV'],"\\")){
+                            }else if((strpos($decode['kV'],"'")!==false)||(strpos($decode['kV'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format kV salah',
@@ -942,7 +940,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['mAS'],"'")||strpos($decode['mAS'],"\\")){
+                            }else if((strpos($decode['mAS'],"'")!==false)||(strpos($decode['mAS'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format mAS salah',
@@ -958,7 +956,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['FFD'],"'")||strpos($decode['FFD'],"\\")){
+                            }else if((strpos($decode['FFD'],"'")!==false)||(strpos($decode['FFD'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format FFD salah',
@@ -974,7 +972,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['BSF'],"'")||strpos($decode['BSF'],"\\")){
+                            }else if((strpos($decode['BSF'],"'")!==false)||(strpos($decode['BSF'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format BSF salah',
@@ -990,7 +988,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['inak'],"'")||strpos($decode['inak'],"\\")){
+                            }else if((strpos($decode['inak'],"'")!==false)||(strpos($decode['inak'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format inak salah',
@@ -1006,7 +1004,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['jml_penyinaran'],"'")||strpos($decode['jml_penyinaran'],"\\")){
+                            }else if((strpos($decode['jml_penyinaran'],"'")!==false)||(strpos($decode['jml_penyinaran'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format Jumlah penyinaran salah',
@@ -1022,7 +1020,7 @@
                                     )
                                 );
                                 http_response_code(201);
-                            }else if(strpos($decode['dosis'],"'")||strpos($decode['dosis'],"\\")){
+                            }else if((strpos($decode['dosis'],"'")!==false)||(strpos($decode['dosis'],"\\")!==false)){
                                 $response = array(
                                     'metadata' => array(
                                         'message' => 'Format dosis salah',
@@ -1031,14 +1029,14 @@
                                 );
                                 http_response_code(201);
                             }else{
-                                if(getOne2("select count(order_out.no_rontgen) from order_out where order_out.no_rontgen='".validTeks($decode['no_rontgen'])."'")>0){
-                                    $query = bukaquery2("update order_out set tanggal_order='".validTeks($decode['tanggal_order'])."',no_rm='".validTeks($decode['no_rm'])."',no_register='".validTeks($decode['no_register'])."',
-                                            nama_pasien='".validTeks($decode['nama_pasien'])."',expertise_finding='".validTeks($decode['expertise_finding'])."',expertise_conclusion='".validTeks($decode['expertise_conclusion'])."',
-                                            expertise_bookmark='".validTeks($decode['expertise_bookmark'])."',dokter_radiolog='".validTeks($decode['dokter_radiolog'])."',link_ris='".validTeks($decode['link_ris'])."',
-                                            link_synapse='".validTeks($decode['link_synapse'])."',link_mobility='".validTeks($decode['link_mobility'])."',kode_tindakan='".validTeks($decode['kode_tindakan'])."',
+                                if(getOne2("select count(order_out.no_rontgen) from order_out where order_out.no_rontgen='".validTeks($decode['no_rontgen'])."' and order_out.kode_tindakan='".validTeks($decode['kode_tindakan'])."'")>0){
+                                    $query = bukaquery2("update order_out set tanggal_order='".validTeks4($decode['tanggal_order'],19)."',no_rm='".validTeks($decode['no_rm'])."',no_register='".validTeks($decode['no_register'])."',
+                                            nama_pasien='".validTeks($decode['nama_pasien'])."',expertise_finding='".str_replace(array("'","\\"),"",$decode['expertise_finding'])."',expertise_conclusion='".str_replace(array("'","\\"),"",$decode['expertise_conclusion'])."',
+                                            expertise_bookmark='".str_replace(array("'","\\"),"",$decode['expertise_bookmark'])."',dokter_radiolog='".validTeks($decode['dokter_radiolog'])."',link_ris='".str_replace(array("'","\\"),"",$decode['link_ris'])."',
+                                            link_synapse='".str_replace(array("'","\\"),"",$decode['link_synapse'])."',link_mobility='".str_replace(array("'","\\"),"",$decode['link_mobility'])."',
                                             tindakan_radiologi='".validTeks($decode['tindakan_radiologi'])."',proyeksi='".validTeks($decode['proyeksi'])."',kV='".validTeks($decode['kV'])."',mAS='".validTeks($decode['mAS'])."',FFD='".validTeks($decode['FFD'])."',
                                             BSF='".validTeks($decode['BSF'])."',inak='".validTeks($decode['inak'])."',jml_penyinaran='".validTeks($decode['jml_penyinaran'])."',dosis='".validTeks($decode['dosis'])."',statusupdate='1' 
-                                            where no_rontgen='".validTeks($decode['no_rontgen'])."'");
+                                            where no_rontgen='".validTeks($decode['no_rontgen'])."' and kode_tindakan='".validTeks($decode['kode_tindakan'])."'");
                                     if ($query) {
                                         $response = array(
                                             'response' => array(
@@ -1083,7 +1081,7 @@
                                 }else {
                                     $response = array(
                                         'metadata' => array(
-                                            'message' => 'Nomor rontgen tidak ditemukan',
+                                            'message' => 'Nomor rontgen dan kode tindakan tidak ditemukan',
                                             'code' => '201'
                                         )   
                                     );
@@ -1093,14 +1091,6 @@
                             }
                             break;
                     }
-                }else{
-                    $response = array(
-                        'metadata' => array(
-                            'message' => 'Nama User / Password / Token ada yang salah ..!!',
-                            'code' => 201
-                        )
-                    );
-                    http_response_code(201);
                 }
             }else{
                 $response = array(
@@ -1231,7 +1221,7 @@
         echo '          "code": "200"'."\n";
         echo '      }'."\n";
         echo '  }'."\n\n";
-        echo "4. Menghapus hasilpemeriksaan, methode POST\n";
+        echo "4. Menghapus hasil pemeriksaan, methode POST\n";
         echo "   gunakan URL http://ipserverws:port/api-bridgingradiologi/hapushasilpemeriksaan \n";
         echo "   Header gunakan x-token:token yang diambil sebelumnya, x-username:user yang diberikan RS\n";
         echo "   Body berisi : \n";
@@ -1307,7 +1297,7 @@
         echo '          "code": "200"'."\n";
         echo '      }'."\n";
         echo '  }'."\n\n";
-        echo "6. Menambahkan hasil pemeriksaan, methode POST\n";
+        echo "6. Mengubah hasil pemeriksaan, methode POST\n";
         echo "   gunakan URL http://ipserverws:port/api-bridgingradiologi/ubahhasilpemeriksaan \n";
         echo "   Header gunakan x-token:token yang diambil sebelumnya, x-username:user yang diberikan RS\n";
         echo "   Body berisi : \n";

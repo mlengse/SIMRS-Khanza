@@ -19,6 +19,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import javax.swing.text.Document;
@@ -32,6 +33,7 @@ import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -680,7 +682,7 @@ public final class KeuanganBayarPiutangPeminjamanUang extends javax.swing.JDialo
     }// </editor-fold>//GEN-END:initComponents
 
     private void NoNotaKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_NoNotaKeyPressed
-        Valid.pindah(evt,TCari,NoNota);
+        Valid.pindah(evt,TCari,Tanggal);
 }//GEN-LAST:event_NoNotaKeyPressed
 
     private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSimpanActionPerformed
@@ -1082,7 +1084,7 @@ public final class KeuanganBayarPiutangPeminjamanUang extends javax.swing.JDialo
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
                         Valid.MyReportqry("rptBayarPiutangLain.jasper","report","::[ Bayar Piutang Perusahaan/Lain-lain ]::",
                             "select bayar_piutang_lainlain.tgl_bayar, bayar_piutang_lainlain.kode_peminjam,peminjampiutang.nama_peminjam, bayar_piutang_lainlain.besar_cicilan,"+
                             "bayar_piutang_lainlain.keterangan, bayar_piutang_lainlain.nota_piutang,bayar_piutang_lainlain.nama_bayar from bayar_piutang_lainlain "+
@@ -1152,7 +1154,7 @@ public final class KeuanganBayarPiutangPeminjamanUang extends javax.swing.JDialo
 }//GEN-LAST:event_tbKamarKeyPressed
 
 private void KeteranganKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_KeteranganKeyPressed
-   Valid.pindah(evt,Cicilan,KdPeminjam);
+   Valid.pindah(evt,Cicilan,AkunBayar);
 }//GEN-LAST:event_KeteranganKeyPressed
 
     private void Kd2KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Kd2KeyPressed
@@ -1277,7 +1279,7 @@ private void BtnPeminjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
 }//GEN-LAST:event_BtnPeminjamActionPerformed
 
     private void AkunBayarKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_AkunBayarKeyPressed
-        Valid.pindah(evt,Tanggal,NoNota);
+        Valid.pindah(evt,Keterangan,BtnSimpan);
     }//GEN-LAST:event_AkunBayarKeyPressed
 
     private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkInputActionPerformed
@@ -1288,13 +1290,31 @@ private void BtnPeminjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         if(NoNota.getText().trim().equals("")){
             Valid.textKosong(NoNota,"No.Nota");
         }else{
-            if(Sequel.cariInteger("select count(nota_piutang) from piutang_lainlain where nota_piutang=?",NoNota.getText())>0){
-                KdPeminjam.setText(Sequel.cariIsi("select kode_peminjam from piutang_lainlain where nota_piutang=?",NoNota.getText()));
-                NmPeminjam.setText(Sequel.cariIsi("select nama_peminjam from peminjampiutang where kode_peminjam=?",KdPeminjam.getText()));
-                sisapiutang=Sequel.cariIsiAngka("SELECT sisapiutang FROM piutang_lainlain where nota_piutang=?",NoNota.getText());
-                Sisa.setText(Valid.SetAngka(Valid.roundUp(sisapiutang,100)));
-            }else{
-                JOptionPane.showMessageDialog(null,"No.Nota Piutang tidak ditemukan......!!!");
+            try {
+                ps=koneksi.prepareStatement("select piutang_lainlain.kode_peminjam,peminjampiutang.nama_peminjam,piutang_lainlain.sisapiutang from piutang_lainlain inner join peminjampiutang on piutang_lainlain.kode_peminjam=peminjampiutang.kode_peminjam where piutang_lainlain.nota_piutang=?");
+                try {
+                    ps.setString(1,NoNota.getText());
+                    rs=ps.executeQuery();
+                    if(rs.next()){
+                        KdPeminjam.setText(rs.getString("kode_peminjam"));
+                        NmPeminjam.setText(rs.getString("nama_peminjam"));
+                        sisapiutang=rs.getDouble("sisapiutang");
+                        Sisa.setText(Valid.SetAngka(Valid.roundUp(sisapiutang,100)));
+                    }else{
+                        JOptionPane.showMessageDialog(null,"No.Nota Piutang tidak ditemukan......!!!");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif : "+e);
+                } finally{
+                    if(rs!=null){
+                        rs.close();
+                    }
+                    if(ps!=null){
+                        ps.close();
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Notif : "+e);
             }
         }
     }//GEN-LAST:event_BtnCari1ActionPerformed
@@ -1337,7 +1357,7 @@ private void BtnPeminjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         if(evt.getKeyCode()==KeyEvent.VK_UP){
             BtnPeminjamActionPerformed(null);
         }else{
-            Valid.pindah(evt,AkunBayar,Keterangan);
+            Valid.pindah(evt,Tanggal,Cicilan);
         }
     }//GEN-LAST:event_KdPeminjamKeyPressed
 
@@ -1488,7 +1508,7 @@ private void BtnPeminjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         if(row!= -1){
             KdPeminjam.setText(tbKamar.getValueAt(row,1).toString());
             NmPeminjam.setText(tbKamar.getValueAt(row,2).toString());
-            Cicilan.setText(tbKamar.getValueAt(row,3).toString());
+            Cicilan.setText(new BigDecimal(tbKamar.getValueAt(row,3).toString()).stripTrailingZeros().toPlainString());
             Keterangan.setText(tbKamar.getValueAt(row,4).toString());
             NoNota.setText(tbKamar.getValueAt(row,5).toString());
             Valid.SetTgl(Tanggal,tbKamar.getValueAt(row,0).toString());

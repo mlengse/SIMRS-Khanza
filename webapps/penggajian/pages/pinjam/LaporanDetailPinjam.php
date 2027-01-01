@@ -1,17 +1,34 @@
 <?php
+ ini_set("session.cookie_httponly","1");
+ ini_set("session.cookie_samesite","Lax");
+ ini_set("session.use_strict_mode","1");
+ if((!empty($_SERVER["HTTPS"])&&($_SERVER["HTTPS"]!=="off"))||(isset($_SERVER["HTTP_X_FORWARDED_PROTO"])&&($_SERVER["HTTP_X_FORWARDED_PROTO"]==="https"))){
+     ini_set("session.cookie_secure","1");
+ }
+ session_start();
+ if(!isset($_SESSION['ses_admin_kepegawaian'])){
+     exit(header("Location:../../index.php"));
+ }
  include '../../../conf/conf.php';
+ amankanHalaman();
+ $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+ $iyem = is_array($iyem)?$iyem:array();
 ?>
 <html>
     <head>
+        <link rel="icon" href="../../../favicon.ico" type="image/x-icon"/>
         <link href="../../css/default.css" rel="stylesheet" type="text/css" />
     </head>
     <body>
     <?php
-        $keyword = validTeks(isset($_GET['keyword'])?$_GET['keyword']:NULL);
-        $id      = validTeks(isset($_GET['id'])?$_GET['id']:NULL);
+        $keyword = validTeks(isset($iyem['keyword'])?$iyem['keyword']:NULL);
+        $id      = validTeks(isset($iyem['id'])?$iyem['id']:NULL);
         $_sql2   = "SELECT pegawai.nik,pegawai.nama FROM pegawai where pegawai.id='$id'";
         $hasil2  = bukaquery($_sql2);
         $baris2  = mysqli_fetch_row($hasil2);
+        if(!$baris2){
+            $baris2 = array_fill(0,2,"");
+        }
     ?>
     <table width='100%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
        <caption><h1 class=title><font color='999999'>Laporan History Peminjaman</font></h1></caption>
@@ -31,9 +48,7 @@
                       peminjaman_koperasi.jasa,peminjaman_koperasi.status from peminjaman_koperasi where peminjaman_koperasi.id='$id' order by peminjaman_koperasi.tanggal ";
         $hasil     = bukaquery($_sql);
         $jumlah    = mysqli_num_rows($hasil);
-        $ttllembur = 0;
-        $ttlhr     = 0;
-        if(mysqli_num_rows($hasil)!=0) {
+        if($jumlah!=0) {
             echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
                         <td width='10%'><div align='center'>Tgl.Pinjam</div></td>

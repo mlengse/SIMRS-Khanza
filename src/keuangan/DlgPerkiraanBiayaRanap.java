@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -1001,29 +1002,30 @@ public final class DlgPerkiraanBiayaRanap extends javax.swing.JDialog {
                         break;
                     case "Laporan 5 (Jasper)":
 
-                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                        StringBuilder iyemcetak = new StringBuilder();
                         for(int r=0;r<tabMode.getRowCount();r++){
-                                Sequel.menyimpan("temporary","'"+r+"','"+
-                                                tabMode.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                                tabMode.getValueAt(r,1).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,2).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,3).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,4).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,5).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,6).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,7).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,8).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,9).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,10).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,11).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,12).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,13).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,14).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,15).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,16).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,17).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,18).toString().replaceAll("'","`")+"','"+
-                                                tabMode.getValueAt(r,19).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Perkiraan Ranap");
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(r,2).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(r,3).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(r,4).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(r,5).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(r,6).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp8\":\"").append(Valid.teksJson(tabMode.getValueAt(r,7).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp9\":\"").append(Valid.teksJson(tabMode.getValueAt(r,8).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp10\":\"").append(Valid.teksJson(tabMode.getValueAt(r,9).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp11\":\"").append(Valid.teksJson(tabMode.getValueAt(r,10).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp12\":\"").append(Valid.teksJson(tabMode.getValueAt(r,11).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp13\":\"").append(Valid.teksJson(tabMode.getValueAt(r,12).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp14\":\"").append(Valid.teksJson(tabMode.getValueAt(r,13).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp15\":\"").append(Valid.teksJson(tabMode.getValueAt(r,14).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp16\":\"").append(Valid.teksJson(tabMode.getValueAt(r,15).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp17\":\"").append(Valid.teksJson(tabMode.getValueAt(r,16).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp18\":\"").append(Valid.teksJson(tabMode.getValueAt(r,17).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp19\":\"").append(Valid.teksJson(tabMode.getValueAt(r,18).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp20\":\"").append(Valid.teksJson(tabMode.getValueAt(r,19).toString().replaceAll("'","`"))).append("\"").
+                                            append("},");
                         }
 
                         Map<String, Object> param = new HashMap<>();
@@ -1033,8 +1035,9 @@ public final class DlgPerkiraanBiayaRanap extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                        Valid.MyReportqry("rptPerkiraanBiayaRanap.jasper","report","::[ Perkiraan Biaya Rawat Inap ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                        param.put("logo",cachelogo.getLogo());
+                        Valid.MyReportjson("rptPerkiraanBiayaRanap.jasper","report","::[ Perkiraan Biaya Rawat Inap ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){
@@ -1471,7 +1474,6 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     private void MnJadikanPerkiraan2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnJadikanPerkiraan2ActionPerformed
         if(tbBangsal.getSelectedRow()!= -1){
             if(tbDiagnosa.getSelectedRow()!= -1){
-                System.out.println("http://"+koneksiDB.HOSTHYBRIDWEB()+":"+koneksiDB.PORTWEB()+"/"+koneksiDB.HYBRIDWEB()+"/"+"inacbg/pages/perkiraantarif.php?usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB()+"&norawat="+tbBangsal.getValueAt(tbBangsal.getSelectedRow(),0).toString()+"&penyakit="+tbDiagnosa.getValueAt(tbDiagnosa.getSelectedRow(),0).toString());
                 runBackground(() ->loadURL("http://"+koneksiDB.HOSTHYBRIDWEB()+":"+koneksiDB.PORTWEB()+"/"+koneksiDB.HYBRIDWEB()+"/"+"inacbg/pages/perkiraantarif.php?usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB()+"&norawat="+tbBangsal.getValueAt(tbBangsal.getSelectedRow(),0).toString()+"&penyakit="+tbDiagnosa.getValueAt(tbDiagnosa.getSelectedRow(),0).toString()));
             }else{
                 JOptionPane.showMessageDialog(null,"Silahkan Anda pilih dulu diagnosa pasien yang mau dimasukkan perkiraannya ...!!");
@@ -1678,67 +1680,51 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                     
                     Laborat=0;
                     Laborat=Sequel.cariIsiAngka("select sum(periksa_lab.biaya) from periksa_lab where periksa_lab.no_rawat=?",rs.getString("no_rawat"))+Sequel.cariIsiAngka("select sum(detail_periksa_lab.biaya_item) from detail_periksa_lab where detail_periksa_lab.no_rawat=?",rs.getString("no_rawat"));
-                    ttlLaborat=ttlLaborat+Laborat;
                     
                     Radiologi=0;
                     Radiologi=Sequel.cariIsiAngka("select sum(periksa_radiologi.biaya) from periksa_radiologi where periksa_radiologi.no_rawat=?",rs.getString("no_rawat"));
-                    ttlRadiologi=ttlRadiologi+Radiologi;
                     
                     Operasi=0;
                     Operasi=Sequel.cariIsiAngka("select sum(operasi.biayaoperator1+operasi.biayaoperator2+operasi.biayaoperator3+operasi.biayaasisten_operator1+operasi.biayaasisten_operator2+operasi.biayaasisten_operator3+operasi.biayainstrumen+operasi.biayadokter_anak+operasi.biayaperawaat_resusitas+operasi.biayadokter_anestesi+operasi.biayaasisten_anestesi+operasi.biayaasisten_anestesi2+operasi.biayabidan+operasi.biayabidan2+operasi.biayabidan3+operasi.biayaperawat_luar+operasi.biayaalat+operasi.biayasewaok+operasi.akomodasi+operasi.bagian_rs+operasi.biaya_omloop+operasi.biaya_omloop2+operasi.biaya_omloop3+operasi.biaya_omloop4+operasi.biaya_omloop5+operasi.biayasarpras+operasi.biaya_dokter_pjanak+operasi.biaya_dokter_umum) from operasi where operasi.no_rawat=?",rs.getString("no_rawat"));
-                    ttlOperasi=ttlOperasi+Operasi;
                     
                     Obat=0;
                     Obat=Sequel.cariIsiAngka("select sum(detail_pemberian_obat.total) from detail_pemberian_obat where detail_pemberian_obat.no_rawat=?",rs.getString("no_rawat"))+Sequel.cariIsiAngka("select sum(tagihan_obat_langsung.besar_tagihan) from tagihan_obat_langsung where tagihan_obat_langsung.no_rawat=?",rs.getString("no_rawat"))+Sequel.cariIsiAngka("select sum(beri_obat_operasi.hargasatuan*beri_obat_operasi.jumlah) from beri_obat_operasi where beri_obat_operasi.no_rawat=?",rs.getString("no_rawat"));
-                    ttlObat=ttlObat+Obat;
                     
                     Ranap_Dokter=0;
                     Ranap_Dokter=Sequel.cariIsiAngka("select sum(rawat_inap_dr.biaya_rawat) from rawat_inap_dr where rawat_inap_dr.no_rawat=?",rs.getString("no_rawat"));
-                    ttlRanap_Dokter=ttlRanap_Dokter+Ranap_Dokter;
                     
                     Ranap_Dokter_Paramedis=0;
                     Ranap_Dokter_Paramedis=Sequel.cariIsiAngka("select sum(rawat_inap_drpr.biaya_rawat) from rawat_inap_drpr where rawat_inap_drpr.no_rawat=?",rs.getString("no_rawat"));
-                    ttlRanap_Dokter=ttlRanap_Dokter+Ranap_Dokter_Paramedis;
                     
                     Ranap_Paramedis=0;
                     Ranap_Paramedis=Sequel.cariIsiAngka("select sum(rawat_inap_pr.biaya_rawat) from rawat_inap_pr where rawat_inap_pr.no_rawat=?",rs.getString("no_rawat"));
-                    ttlRanap_Paramedis=ttlRanap_Paramedis+Ranap_Paramedis;
                     
                     Ralan_Dokter=0;
                     Ralan_Dokter=Sequel.cariIsiAngka("select sum(rawat_jl_dr.biaya_rawat) from rawat_jl_dr where rawat_jl_dr.no_rawat=?",rs.getString("no_rawat"));
-                    ttlRalan_Dokter=ttlRalan_Dokter+Ralan_Dokter;
                     
                     Ralan_Dokter_Paramedis=0;
                     Ralan_Dokter_Paramedis=Sequel.cariIsiAngka("select sum(rawat_jl_drpr.biaya_rawat) from rawat_jl_drpr where rawat_jl_drpr.no_rawat=?",rs.getString("no_rawat"));
-                    ttlRalan_Dokter=ttlRalan_Dokter+Ralan_Dokter_Paramedis;
                     
                     Ralan_Paramedis=0;
                     Ralan_Paramedis=Sequel.cariIsiAngka("select sum(rawat_jl_pr.biaya_rawat) from rawat_jl_pr where rawat_jl_pr.no_rawat=?",rs.getString("no_rawat"));
-                    ttlRalan_Paramedis=ttlRalan_Paramedis+Ralan_Paramedis;
                     
                     Tambahan=0;
                     Tambahan=Sequel.cariIsiAngka("select sum(tambahan_biaya.besar_biaya) from tambahan_biaya where tambahan_biaya.no_rawat=?",rs.getString("no_rawat"));
-                    ttlTambahan=ttlTambahan+Tambahan;
                     
                     Potongan=0;
                     Potongan=Sequel.cariIsiAngka("select sum(pengurangan_biaya.besar_pengurangan) from pengurangan_biaya where pengurangan_biaya.no_rawat=?",rs.getString("no_rawat"));
-                    ttlPotongan=ttlPotongan+Potongan;
                     
                     Kamar=0;
                     Kamar=Sequel.cariIsiAngka("select sum(kamar_inap.ttl_biaya) from kamar_inap where kamar_inap.no_rawat=?",rs.getString("no_rawat"))+Sequel.cariIsiAngka("select sum(biaya_sekali.besar_biaya) from biaya_sekali inner join kamar_inap on kamar_inap.kd_kamar=biaya_sekali.kd_kamar where kamar_inap.no_rawat=?",rs.getString("no_rawat"));
-                    ttlKamar=ttlKamar+Kamar;
                     
                     Harian=0;
                     Harian=Sequel.cariIsiAngka("select sum(biaya_harian.jml*biaya_harian.besar_biaya*kamar_inap.lama) from kamar_inap inner join biaya_harian on kamar_inap.kd_kamar=biaya_harian.kd_kamar where kamar_inap.no_rawat=?",rs.getString("no_rawat"));
-                    ttlHarian=ttlHarian+Harian;
                     
                     Retur_Obat=0;
                     Retur_Obat=(-1)*Sequel.cariIsiAngka("select sum(detreturjual.subtotal) from detreturjual where detreturjual.no_retur_jual like ? ","%"+rs.getString("no_rawat")+"%");
-                    ttlRetur_Obat=ttlRetur_Obat+Retur_Obat;
                     
                     Resep_Pulang=0;
                     Resep_Pulang=Sequel.cariIsiAngka("select sum(resep_pulang.total) from resep_pulang where resep_pulang.no_rawat=? ",rs.getString("no_rawat"));
-                    ttlResep_Pulang=ttlResep_Pulang+Resep_Pulang;
                     
                     Deposit=0;
                     Deposit=Sequel.cariIsiAngka("select sum(deposit.besar_deposit) from deposit where deposit.no_rawat=? ",rs.getString("no_rawat"));
@@ -1751,52 +1737,36 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                         rs2=ps2.executeQuery();
                         if(rs2.next()){
                             Laborat=Laborat+Sequel.cariIsiAngka("select sum(periksa_lab.biaya) from periksa_lab where periksa_lab.no_rawat=?",rs2.getString("no_rawat2"))+Sequel.cariIsiAngka("select sum(detail_periksa_lab.biaya_item) from detail_periksa_lab where detail_periksa_lab.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlLaborat=ttlLaborat+Laborat;
 
                             Radiologi=Radiologi+Sequel.cariIsiAngka("select sum(periksa_radiologi.biaya) from periksa_radiologi where periksa_radiologi.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlRadiologi=ttlRadiologi+Radiologi;
 
                             Operasi=Operasi+Sequel.cariIsiAngka("select sum(operasi.biayaoperator1+operasi.biayaoperator2+operasi.biayaoperator3+operasi.biayaasisten_operator1+operasi.biayaasisten_operator2+operasi.biayaasisten_operator3+operasi.biayainstrumen+operasi.biayadokter_anak+operasi.biayaperawaat_resusitas+operasi.biayadokter_anestesi+operasi.biayaasisten_anestesi+operasi.biayaasisten_anestesi2+operasi.biayabidan+operasi.biayabidan2+operasi.biayabidan3+operasi.biayaperawat_luar+operasi.biayaalat+operasi.biayasewaok+operasi.akomodasi+operasi.bagian_rs+operasi.biaya_omloop+operasi.biaya_omloop2+operasi.biaya_omloop3+operasi.biaya_omloop4+operasi.biaya_omloop5+operasi.biayasarpras+operasi.biaya_dokter_pjanak+operasi.biaya_dokter_umum) from operasi where operasi.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlOperasi=ttlOperasi+Operasi;
 
                             Obat=Obat+Sequel.cariIsiAngka("select sum(detail_pemberian_obat.total) from detail_pemberian_obat where detail_pemberian_obat.no_rawat=?",rs2.getString("no_rawat2"))+Sequel.cariIsiAngka("select sum(tagihan_obat_langsung.besar_tagihan) from tagihan_obat_langsung where tagihan_obat_langsung.no_rawat=?",rs2.getString("no_rawat2"))+Sequel.cariIsiAngka("select sum(beri_obat_operasi.hargasatuan*beri_obat_operasi.jumlah) from beri_obat_operasi where beri_obat_operasi.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlObat=ttlObat+Obat;
 
                             Ranap_Dokter=Ranap_Dokter+Sequel.cariIsiAngka("select sum(rawat_inap_dr.biaya_rawat) from rawat_inap_dr where rawat_inap_dr.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlRanap_Dokter=ttlRanap_Dokter+Ranap_Dokter;
 
                             Ranap_Dokter_Paramedis=Ranap_Dokter_Paramedis+Sequel.cariIsiAngka("select sum(rawat_inap_drpr.biaya_rawat) from rawat_inap_drpr where rawat_inap_drpr.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlRanap_Dokter=ttlRanap_Dokter+Ranap_Dokter_Paramedis;
 
                             Ranap_Paramedis=Ranap_Paramedis+Sequel.cariIsiAngka("select sum(rawat_inap_pr.biaya_rawat) from rawat_inap_pr where rawat_inap_pr.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlRanap_Paramedis=ttlRanap_Paramedis+Ranap_Paramedis;
 
                             Ralan_Dokter=Ralan_Dokter+Sequel.cariIsiAngka("select sum(rawat_jl_dr.biaya_rawat) from rawat_jl_dr where rawat_jl_dr.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlRalan_Dokter=ttlRalan_Dokter+Ralan_Dokter;
 
                             Ralan_Dokter_Paramedis=Ralan_Dokter_Paramedis+Sequel.cariIsiAngka("select sum(rawat_jl_drpr.biaya_rawat) from rawat_jl_drpr where rawat_jl_drpr.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlRalan_Dokter=ttlRalan_Dokter+Ralan_Dokter_Paramedis;
 
                             Ralan_Paramedis=Ralan_Paramedis+Sequel.cariIsiAngka("select sum(rawat_jl_pr.biaya_rawat) from rawat_jl_pr where rawat_jl_pr.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlRalan_Paramedis=ttlRalan_Paramedis+Ralan_Paramedis;
 
                             Tambahan=Tambahan+Sequel.cariIsiAngka("select sum(tambahan_biaya.besar_biaya) from tambahan_biaya where tambahan_biaya.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlTambahan=ttlTambahan+Tambahan;
 
                             Potongan=Potongan+Sequel.cariIsiAngka("select sum(pengurangan_biaya.besar_pengurangan) from pengurangan_biaya where pengurangan_biaya.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlPotongan=ttlPotongan+Potongan;
 
                             Kamar=Kamar+Sequel.cariIsiAngka("select sum(kamar_inap.ttl_biaya) from kamar_inap where kamar_inap.no_rawat=?",rs2.getString("no_rawat2"))+Sequel.cariIsiAngka("select sum(biaya_sekali.besar_biaya) from biaya_sekali inner join kamar_inap on kamar_inap.kd_kamar=biaya_sekali.kd_kamar where kamar_inap.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlKamar=ttlKamar+Kamar;
 
                             Harian=Harian+Sequel.cariIsiAngka("select sum(biaya_harian.jml*biaya_harian.besar_biaya*kamar_inap.lama) from kamar_inap inner join biaya_harian on kamar_inap.kd_kamar=biaya_harian.kd_kamar where kamar_inap.no_rawat=?",rs2.getString("no_rawat2"));
-                            ttlHarian=ttlHarian+Harian;
 
                             Retur_Obat=Retur_Obat+(-1)*Sequel.cariIsiAngka("select sum(detreturjual.subtotal) from detreturjual where detreturjual.no_retur_jual like ? ","%"+rs2.getString("no_rawat2")+"%");
-                            ttlRetur_Obat=ttlRetur_Obat+Retur_Obat;
 
                             Resep_Pulang=Resep_Pulang+Sequel.cariIsiAngka("select sum(resep_pulang.total) from resep_pulang where resep_pulang.no_rawat=? ",rs2.getString("no_rawat2"));
-                            ttlResep_Pulang=ttlResep_Pulang+Resep_Pulang;
                         }
                     } catch (Exception e) {
                         System.out.println("Notif : "+e);
@@ -1809,7 +1779,25 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                         }
                     }
                     
-                    Jumlah=Laborat+Radiologi+Operasi+Obat+Ranap_Dokter+Ranap_Dokter_Paramedis+Ranap_Paramedis+Ralan_Dokter+Ralan_Dokter_Paramedis+Ralan_Paramedis+Tambahan+Potongan+Kamar+Registrasi+Harian+Retur_Obat+Resep_Pulang;
+                    //total dihitung sekali setelah biaya rawat gabung ditambahkan
+                    ttlLaborat=ttlLaborat+Laborat;
+                    ttlRadiologi=ttlRadiologi+Radiologi;
+                    ttlOperasi=ttlOperasi+Operasi;
+                    ttlObat=ttlObat+Obat;
+                    ttlRanap_Dokter=ttlRanap_Dokter+Ranap_Dokter;
+                    ttlRanap_Dokter=ttlRanap_Dokter+Ranap_Dokter_Paramedis;
+                    ttlRanap_Paramedis=ttlRanap_Paramedis+Ranap_Paramedis;
+                    ttlRalan_Dokter=ttlRalan_Dokter+Ralan_Dokter;
+                    ttlRalan_Dokter=ttlRalan_Dokter+Ralan_Dokter_Paramedis;
+                    ttlRalan_Paramedis=ttlRalan_Paramedis+Ralan_Paramedis;
+                    ttlTambahan=ttlTambahan+Tambahan;
+                    ttlPotongan=ttlPotongan+Potongan;
+                    ttlKamar=ttlKamar+Kamar;
+                    ttlHarian=ttlHarian+Harian;
+                    ttlRetur_Obat=ttlRetur_Obat+Retur_Obat;
+                    ttlResep_Pulang=ttlResep_Pulang+Resep_Pulang;
+                    
+                    Jumlah=Laborat+Radiologi+Operasi+Obat+Ranap_Dokter+Ranap_Dokter_Paramedis+Ranap_Paramedis+Ralan_Dokter+Ralan_Dokter_Paramedis+Ralan_Paramedis+Tambahan-Potongan+Kamar+Registrasi+Harian+Retur_Obat+Resep_Pulang;
                     
                     diag="";
                     perkiraantarif=0;
@@ -1845,7 +1833,7 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                         Valid.SetAngka(Tambahan),Valid.SetAngka(Kamar),Valid.SetAngka(Operasi),Valid.SetAngka(Harian),Valid.SetAngka(Jumlah),
                         Valid.SetAngka(Deposit),Valid.SetAngka(Deposit-Jumlah),rs.getString("diagnosa_awal"),diag,Valid.SetAngka(perkiraantarif),pros
                     });
-                    all=all+Laborat+Radiologi+Operasi+Obat+Ranap_Dokter+Ranap_Dokter_Paramedis+Ranap_Paramedis+Ralan_Dokter+Ralan_Dokter_Paramedis+Ralan_Paramedis+Tambahan+Potongan+Kamar+Registrasi+Harian+Retur_Obat+Resep_Pulang;
+                    all=all+Laborat+Radiologi+Operasi+Obat+Ranap_Dokter+Ranap_Dokter_Paramedis+Ranap_Paramedis+Ralan_Dokter+Ralan_Dokter_Paramedis+Ralan_Paramedis+Tambahan-Potongan+Kamar+Registrasi+Harian+Retur_Obat+Resep_Pulang;
                 }
                 tabMode.addRow(new Object[]{
                     ">> Total ",":","","","",Valid.SetAngka(ttlRegistrasi),Valid.SetAngka(ttlRanap_Dokter+ttlRanap_Paramedis+ttlRalan_Dokter+ttlRalan_Paramedis),
@@ -1864,10 +1852,10 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                 }
             }
             
-            this.setCursor(Cursor.getDefaultCursor());
         }catch(Exception e){
             System.out.println("Notifikasi : "+e);
         }
+        this.setCursor(Cursor.getDefaultCursor());
     }
     
     public void isCek(){
@@ -1949,7 +1937,8 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         }
     }
     
-    public void loadURL(String url) {
+    public void loadURL(String urlasli) {
+        String url=koneksiDB.ENKRIPSIURLHYBRIDWEB(urlasli);
         try {
             createScene();
         } catch (Exception e) {

@@ -1,9 +1,11 @@
 <?php
     include '../conf/conf.php';
+    amankanHalaman();
     include '../phpqrcode/qrlib.php'; 
 ?>
 <html>
     <head>
+        <link rel="icon" href="../favicon.ico" type="image/x-icon"/>
         <link href="style.css" rel="stylesheet" type="text/css" media="screen" />
     </head>
     <body bgcolor='#ffffff'>
@@ -11,15 +13,13 @@
             window.onload = function() { window.print(); }
         </script>
         <?php
-            $usere      = trim(isset($_GET['usere']))?trim($_GET['usere']):NULL;
-            $passwordte = trim(isset($_GET['passwordte']))?trim($_GET['passwordte']):NULL;
-            if((USERHYBRIDWEB==$usere)&&(PASHYBRIDWEB==$passwordte)){
-                $petugas       = validTeks4(str_replace("_"," ",$_GET['petugas']),20); 
-                $tanggal       = validTeks4(str_replace("_"," ",$_GET['tanggal']),20);
-                $nonota        = str_replace(": ","",getOne("select temporary_bayar_ralan.temp2 from temporary_bayar_ralan where temporary_bayar_ralan.temp9='$petugas' and temporary_bayar_ralan.temp1='No.Nota'"));
-                $norawat       = getOne("select nota_inap.no_rawat from nota_inap where nota_inap.no_nota='$nonota'");
-                $kodecarabayar = getOne("select reg_periksa.kd_pj from reg_periksa where reg_periksa.no_rawat='$norawat'");
-                $carabayar     = getOne("select penjab.png_jawab from penjab where penjab.kd_pj='$kodecarabayar'");
+            $usere      = isset($_GET['usere'])?trim($_GET['usere']):NULL;
+            $passwordte = isset($_GET['passwordte'])?trim($_GET['passwordte']):NULL;
+            if((USERHYBRIDWEB===$usere)&&(cekPassHybrid($passwordte))){
+                $petugas       = validTeks4(str_replace("_"," ",(isset($_GET['petugas'])?$_GET['petugas']:"")),20); 
+                $tanggal       = validTeks4(str_replace("_"," ",(isset($_GET['tanggal'])?$_GET['tanggal']:"")),20);
+                $nonota        = str_replace(": ","",(string)getOne("select temporary_bayar_ralan.temp2 from temporary_bayar_ralan where temporary_bayar_ralan.temp9='$petugas' and temporary_bayar_ralan.temp1='No.Nota'"));
+                $carabayar     = getOne("select penjab.png_jawab from nota_jalan inner join reg_periksa on nota_jalan.no_rawat=reg_periksa.no_rawat inner join penjab on reg_periksa.kd_pj=penjab.kd_pj where nota_jalan.no_nota='$nonota'");
                 $_sql          = "select temporary_bayar_ralan.temp1,temporary_bayar_ralan.temp2,temporary_bayar_ralan.temp3,temporary_bayar_ralan.temp4,temporary_bayar_ralan.temp5,temporary_bayar_ralan.temp6,temporary_bayar_ralan.temp7,temporary_bayar_ralan.temp8,temporary_bayar_ralan.temp9,temporary_bayar_ralan.temp10,temporary_bayar_ralan.temp11,temporary_bayar_ralan.temp12,temporary_bayar_ralan.temp13,temporary_bayar_ralan.temp14 from temporary_bayar_ralan where temporary_bayar_ralan.temp9='$petugas' order by temporary_bayar_ralan.no asc";   
                 $hasil         = bukaquery($_sql);
                 $PNG_TEMP_DIR  = dirname(__FILE__).DIRECTORY_SEPARATOR.'temp'.DIRECTORY_SEPARATOR;
@@ -63,7 +63,7 @@
                                         <td padding='0' width='20%'><font color='111111' size='1'  face='Tahoma'>".str_replace("  ","&nbsp;&nbsp;",$inapdrpasien[0])."</td> 
                                         <td padding='0' width='58%' colspan='6'><font color='111111' size='1'  face='Tahoma'>$inapdrpasien[1]</td>              
                                      </tr>";  
-                           }else if($z>8){			
+                           }else{			
                                 echo "<tr class='isi12' padding='0'>
                                         <td padding='0' width='20%'><font color='111111' size='1'  face='Tahoma'>".str_replace("   ","&nbsp;&nbsp;",$inapdrpasien[0])."</td> 
                                         <td padding='0' width='58%'><font color='111111' size='1'  face='Tahoma'>".str_replace("  ","&nbsp;&nbsp;",$inapdrpasien[1])."</td> 
@@ -83,7 +83,7 @@
                                         <table width='100%' bgcolor='#ffffff' align='left' border='0' padding='0' cellspacing='0' cellpadding='0'>
                                             <tr class='isi12' padding='0'>
                                              <td padding='0' width='50%' align=center><font color='000000' size='1'  face='Tahoma'>&nbsp;</td>   
-                                             <td padding='0' width='50%' align='center'><font color='000000' size='1'  face='Tahoma'>".getOne("select setting.kabupaten from setting").", ".$tanggal."</font></td>              
+                                             <td padding='0' width='50%' align='center'><font color='000000' size='1'  face='Tahoma'>".$setting["kabupaten"].", ".$tanggal."</font></td>              
                                             </tr>  
                                             <tr class='isi12' padding='0'>
                                              <td padding='0' width='50%' align=center><font color='000000' size='1'  face='Tahoma'>Petugas</td> 
@@ -91,14 +91,15 @@
                                             </tr>  
                                             <tr class='isi12' padding='0'>
                                              <td padding='0' width='50%' align=center><font color='000000' size='1'  face='Tahoma'>";
-                                                if(getOne("select count(petugas.nama) from petugas where petugas.nip='$petugas'")>=1){
-                                                    $filename               = $PNG_TEMP_DIR.$petugas.'.png';
+                                                $namapetugas = getOne("select petugas.nama from petugas where petugas.nip='$petugas'");
+                                                if($namapetugas!==null){
+                                                    $filename               = $PNG_TEMP_DIR.basename($petugas).'.png';
                                                     $errorCorrectionLevel   = 'L';
                                                     $matrixPointSize        = 4;
-                                                    QRcode::png("Dikeluarkan di ".$setting["nama_instansi"].", Kabupaten/Kota ".$setting["kabupaten"]."\nDitandatangani secara elektronik oleh ".getOne("select petugas.nama from petugas where petugas.nip='$petugas'")."\nID  ".getOne3("select ifnull(sha1(sidikjari.sidikjari),'".$petugas."') from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik='".$petugas."'",$petugas)."\n".$tanggal, $filename, $errorCorrectionLevel, $matrixPointSize, 2);
-                                                    echo "<img width='50' height='50' src='".$PNG_WEB_DIR.basename($filename)."'/><br>( ".getOne("select petugas.nama from petugas where petugas.nip='$petugas'")." )";    
+                                                    QRcode::png("Dikeluarkan di ".$setting["nama_instansi"].", Kabupaten/Kota ".$setting["kabupaten"]."\nDitandatangani secara elektronik oleh ".$namapetugas."\nID  ".getOne3("select ifnull(sha1(sidikjari.sidikjari),'".$petugas."') from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik='".$petugas."'",$petugas)."\n".$tanggal, $filename, $errorCorrectionLevel, $matrixPointSize, 2);
+                                                    echo "<img width='50' height='50' src='".$PNG_WEB_DIR.basename($filename)."'/><br>( ".$namapetugas." )";    
                                                 }else{
-                                                    $filename               = $PNG_TEMP_DIR.$petugas.'.png';
+                                                    $filename               = $PNG_TEMP_DIR.basename($petugas).'.png';
                                                     $errorCorrectionLevel   = 'L';
                                                     $matrixPointSize        = 4;
                                                     QRcode::png("Dikeluarkan di ".$setting["nama_instansi"].", Kabupaten/Kota ".$setting["kabupaten"]."\nDitandatangani secara elektronik oleh Admin Utama\nID ADMIN\n".$tanggal, $filename, $errorCorrectionLevel, $matrixPointSize, 2);

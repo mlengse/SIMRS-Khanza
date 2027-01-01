@@ -18,6 +18,7 @@ import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
 import fungsi.feeperujukranap;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -523,12 +524,18 @@ public final class DlgDokterAsalPasienRanap extends javax.swing.JDialog {
                             param.put("emailrs",akses.getemailrs());
                             param.put("periode",Tgl1.getSelectedItem()+" s.d. "+Tgl2.getSelectedItem());
                             param.put("tanggal",Tgl2.getDate());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             for(int r=0;r<tabMode.getRowCount();r++){
-                                Sequel.menyimpan("temporary","'"+r+"','"+tabMode.getValueAt(r,0).toString()+"','"+tabMode.getValueAt(r,1).toString()+"','"+tabMode.getValueAt(r,2).toString()+"','"+tabMode.getValueAt(r,3).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi");
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(r,0).toString())).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(r,1).toString())).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(r,2).toString())).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(r,3).toString())).append("\"").
+                                            append("},");
                             }
-                            Valid.MyReportqry("rptDokterAsalPasienRanap.jasper","report","::[ Laporan Dokter Asal Pasien Ranap ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                            Valid.MyReportjson("rptDokterAsalPasienRanap.jasper","report","::[ Laporan Dokter Asal Pasien Ranap ]::",iyemcetak,param);
+                            iyemcetak=null;
 
                             break;
                     }
@@ -727,6 +734,30 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     public void tampil(){        
         Valid.tabelKosong(tabMode);
         try{
+            HashMap<String,Integer> jumlahdokter=new HashMap<>();
+            ps=koneksi.prepareStatement(
+                    "select reg_periksa.kd_dokter,count(reg_periksa.no_rawat) as jumlah from reg_periksa where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? "+
+                    (kdpenjab.getText().trim().equals("")?"":"and reg_periksa.kd_pj=? ")+"group by reg_periksa.kd_dokter");
+            try {
+                ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
+                ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                if(!kdpenjab.getText().trim().equals("")){
+                    ps.setString(3,kdpenjab.getText());
+                }
+                rs=ps.executeQuery();
+                while(rs.next()){
+                    jumlahdokter.put(rs.getString("kd_dokter"),rs.getInt("jumlah"));
+                }
+            } catch (Exception e) {
+                System.out.println("Notif : "+e);
+            } finally{
+                if(rs!=null){
+                    rs.close();
+                }
+                if(ps!=null){
+                    ps.close();
+                }
+            }
             ps=koneksi.prepareStatement(
                     "select dokter.kd_dokter,dokter.nm_dokter from dokter where dokter.status='1' "+
                     (TCari.getText().trim().equals("")?"":"and (dokter.kd_dokter like ? or dokter.nm_dokter like ?) ")+
@@ -740,10 +771,9 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                 int jumlahpasien,totaljumlahpasien=0;
                 double jasadokter;
                 while(rs.next()){
-                    if(kdpenjab.getText().trim().equals("")){
-                        jumlahpasien=Sequel.cariInteger("select count(reg_periksa.no_rawat) from reg_periksa where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between '"+Valid.SetTgl(Tgl1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(Tgl2.getSelectedItem()+"")+"' and reg_periksa.kd_dokter='"+rs.getString("kd_dokter")+"'");
-                    }else{
-                        jumlahpasien=Sequel.cariInteger("select count(reg_periksa.no_rawat) from reg_periksa where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between '"+Valid.SetTgl(Tgl1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(Tgl2.getSelectedItem()+"")+"' and reg_periksa.kd_dokter='"+rs.getString("kd_dokter")+"' and reg_periksa.kd_pj='"+kdpenjab.getText()+"'");
+                    jumlahpasien=0;
+                    if(jumlahdokter.get(rs.getString("kd_dokter"))!=null){
+                        jumlahpasien=jumlahdokter.get(rs.getString("kd_dokter"));
                     }
                     totaljumlahpasien=totaljumlahpasien+jumlahpasien;
                     jasadokter=feeperujukranap.getFeePerujukRanap()*jumlahpasien;

@@ -7,6 +7,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -1297,30 +1298,62 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                     Valid.panggilUrl2(f.toString());
                                     break;
                                 case "Laporan 5 (Jasper)":
-                                    Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                    StringBuilder iyemcetak = new StringBuilder();
                                     int row=tabMode.getRowCount();
                                     for(i=0;i<row;i++){  
-                                        Sequel.menyimpan("temporary","'"+i+"','"+
-                                                        tabMode.getValueAt(i,0).toString()+"','"+
-                                                        tabMode.getValueAt(i,1).toString()+"','"+
-                                                        tabMode.getValueAt(i,2).toString()+"','"+
-                                                        tabMode.getValueAt(i,3).toString()+"','"+
-                                                        tabMode.getValueAt(i,4).toString()+"','"+
-                                                        tabMode.getValueAt(i,5).toString()+"','"+
-                                                        tabMode.getValueAt(i,6).toString()+"','"+
-                                                        tabMode.getValueAt(i,7).toString()+"','"+
-                                                        tabMode.getValueAt(i,8).toString()+"','"+
-                                                        tabMode.getValueAt(i,9).toString()+"','"+
-                                                        tabMode.getValueAt(i,10).toString()+"','"+
-                                                        tabMode.getValueAt(i,11).toString()+"','"+
-                                                        tabMode.getValueAt(i,12).toString()+"','"+
-                                                        tabMode.getValueAt(i,13).toString()+"','"+
-                                                        tabMode.getValueAt(i,14).toString()+"','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi Penjualan"); 
+                                        iyemcetak.append("{").
+                                                        append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString())).append("\",").
+                                                        append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString())).append("\",").
+                                                        append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString())).append("\",").
+                                                        append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString())).append("\",").
+                                                        append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(i,4).toString())).append("\",").
+                                                        append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(i,5).toString())).append("\",").
+                                                        append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(i,6).toString())).append("\",").
+                                                        append("\"temp8\":\"").append(Valid.teksJson(tabMode.getValueAt(i,7).toString())).append("\",").
+                                                        append("\"temp9\":\"").append(Valid.teksJson(tabMode.getValueAt(i,8).toString())).append("\",").
+                                                        append("\"temp10\":\"").append(Valid.teksJson(tabMode.getValueAt(i,9).toString())).append("\",").
+                                                        append("\"temp11\":\"").append(Valid.teksJson(tabMode.getValueAt(i,10).toString())).append("\",").
+                                                        append("\"temp12\":\"").append(Valid.teksJson(tabMode.getValueAt(i,11).toString())).append("\",").
+                                                        append("\"temp13\":\"").append(Valid.teksJson(tabMode.getValueAt(i,12).toString())).append("\",").
+                                                        append("\"temp14\":\"").append(Valid.teksJson(tabMode.getValueAt(i,13).toString())).append("\",").
+                                                        append("\"temp15\":\"").append(Valid.teksJson(tabMode.getValueAt(i,14).toString())).append("\"").
+                                                    append("},");
                                     }
                                     i++;
-                                    Sequel.menyimpan("temporary","'"+i+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi Penjualan"); 
-                                    i++;
-                                    Sequel.menyimpan("temporary","'"+i+"','Jml.Total :','','','','','','"+df2.format(ttlppn)+"','"+df2.format(ttlsubttl)+"','','"+df2.format(ttldisc)+"','"+df2.format(ttltambahan)+"','"+df2.format(ttlembalase)+"','"+df2.format(ttltuslah)+"','"+LTotal.getText()+"','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi Pembelian"); 
+                                    iyemcetak.append("{").
+                                                    append("\"temp1\":\"\",").
+                                                    append("\"temp2\":\"\",").
+                                                    append("\"temp3\":\"\",").
+                                                    append("\"temp4\":\"\",").
+                                                    append("\"temp5\":\"\",").
+                                                    append("\"temp6\":\"\",").
+                                                    append("\"temp7\":\"\",").
+                                                    append("\"temp8\":\"\",").
+                                                    append("\"temp9\":\"\",").
+                                                    append("\"temp10\":\"\",").
+                                                    append("\"temp11\":\"\",").
+                                                    append("\"temp12\":\"\",").
+                                                    append("\"temp13\":\"\",").
+                                                    append("\"temp14\":\"\",").
+                                                    append("\"temp15\":\"\"").
+                                                append("},");
+                                    iyemcetak.append("{").
+                                                    append("\"temp1\":\"Jml.Total :\",").
+                                                    append("\"temp2\":\"\",").
+                                                    append("\"temp3\":\"\",").
+                                                    append("\"temp4\":\"\",").
+                                                    append("\"temp5\":\"\",").
+                                                    append("\"temp6\":\"\",").
+                                                    append("\"temp7\":\"").append(Valid.teksJson(df2.format(ttlppn))).append("\",").
+                                                    append("\"temp8\":\"").append(Valid.teksJson(df2.format(ttlsubttl))).append("\",").
+                                                    append("\"temp9\":\"\",").
+                                                    append("\"temp10\":\"").append(Valid.teksJson(df2.format(ttldisc))).append("\",").
+                                                    append("\"temp11\":\"").append(Valid.teksJson(df2.format(ttltambahan))).append("\",").
+                                                    append("\"temp12\":\"").append(Valid.teksJson(df2.format(ttlembalase))).append("\",").
+                                                    append("\"temp13\":\"").append(Valid.teksJson(df2.format(ttltuslah))).append("\",").
+                                                    append("\"temp14\":\"").append(Valid.teksJson(LTotal.getText())).append("\",").
+                                                    append("\"temp15\":\"\"").
+                                                append("},");
 
                                     Map<String, Object> param = new HashMap<>();    
                                     param.put("namars",akses.getnamars());
@@ -1329,8 +1362,9 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                     param.put("propinsirs",akses.getpropinsirs());
                                     param.put("kontakrs",akses.getkontakrs());
                                     param.put("emailrs",akses.getemailrs());   
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-                                    Valid.MyReportqry("rptPenjualan.jasper","report","::[ Transaksi Penjualan Barang ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                    param.put("logo",cachelogo.getLogo()); 
+                                    Valid.MyReportjson("rptPenjualan.jasper","report","::[ Transaksi Penjualan Barang ]::",iyemcetak,param);
+                                    iyemcetak=null;
                                     break;
                             }
                         }catch(Exception e){
@@ -1739,7 +1773,7 @@ private void ppHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
 
                 if(Sequel.cariInteger(
                         "select count(*) from detailjual where detailjual.nota_jual=? and detailjual.aturan_pakai<>''",tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString().trim())>0){
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                    param.put("logo",cachelogo.getLogo());
                     Valid.MyReportqry("rptItemResepPenjualan.jasper","report","::[ Aturan Pakai Obat ]::",
                         "select penjualan.nota_jual,penjualan.tgl_jual, "+
                         "penjualan.no_rkm_medis,penjualan.nm_pasien,databarang.nama_brng,"+
@@ -1752,7 +1786,7 @@ private void ppHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
 
                 if(Sequel.cariInteger(
                         "select count(*) from obat_racikan_jual where obat_racikan_jual.nota_jual=? and obat_racikan_jual.aturan_pakai<>''",tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString().trim())>0){
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                    param.put("logo",cachelogo.getLogo());
                     Valid.MyReportqry("rptItemResepPenjualan2.jasper","report","::[ Aturan Pakai Obat ]::",
                         "select penjualan.nota_jual,penjualan.tgl_jual,metode_racik.nm_racik, "+
                         "penjualan.no_rkm_medis,penjualan.nm_pasien,obat_racikan_jual.nama_racik,"+
@@ -1787,7 +1821,7 @@ private void ppHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                 
                 if(Sequel.cariInteger(
                         "select count(*) from detailjual where detailjual.nota_jual=? and detailjual.aturan_pakai<>''",tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString().trim())>0){
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                    param.put("logo",cachelogo.getLogo());
                     Valid.MyReportqry("rptItemResepPenjualan3.jasper","report","::[ Aturan Pakai Obat ]::",
                         "select penjualan.nota_jual,penjualan.tgl_jual, "+
                         "penjualan.no_rkm_medis,penjualan.nm_pasien,databarang.nama_brng,"+
@@ -1801,7 +1835,7 @@ private void ppHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
 
                 if(Sequel.cariInteger(
                         "select count(*) from obat_racikan_jual where obat_racikan_jual.nota_jual=? and obat_racikan_jual.aturan_pakai<>''",tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString().trim())>0){
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                    param.put("logo",cachelogo.getLogo());
                     Valid.MyReportqry("rptItemResepPenjualan2.jasper","report","::[ Aturan Pakai Obat ]::",
                         "select penjualan.nota_jual,penjualan.tgl_jual,metode_racik.nm_racik, "+
                         "penjualan.no_rkm_medis,penjualan.nm_pasien,obat_racikan_jual.nama_racik,"+
@@ -1836,7 +1870,7 @@ private void ppHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                 param.put("emailrs",akses.getemailrs());   
                 if(Sequel.cariInteger(
                         "select count(*) from detailjual where detailjual.nota_jual=? and detailjual.aturan_pakai<>''",tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString().trim())>0){
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                    param.put("logo",cachelogo.getLogo());
                     Valid.MyReportqry("rptItemResepPenjualan5.jasper","report","::[ Aturan Pakai Obat ]::",
                         "select penjualan.nota_jual,penjualan.tgl_jual, "+
                         "penjualan.no_rkm_medis,penjualan.nm_pasien,databarang.nama_brng,"+
@@ -1849,7 +1883,7 @@ private void ppHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
 
                 if(Sequel.cariInteger(
                         "select count(*) from obat_racikan_jual where obat_racikan_jual.nota_jual=? and obat_racikan_jual.aturan_pakai<>''",tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString().trim())>0){
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                    param.put("logo",cachelogo.getLogo());
                     Valid.MyReportqry("rptItemResepPenjualan6.jasper","report","::[ Aturan Pakai Obat ]::",
                         "select penjualan.nota_jual,penjualan.tgl_jual,metode_racik.nm_racik, "+
                         "penjualan.no_rkm_medis,penjualan.nm_pasien,obat_racikan_jual.nama_racik,"+

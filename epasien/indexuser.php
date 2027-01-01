@@ -1,4 +1,8 @@
 <?php 
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"indexuser.php")){
+        exit(header("Location:index.php"));
+    }
+
     if(isset($_SESSION["ses_pasien"])){
         $halaman                            = isset($_GET["hal"])?$_GET["hal"]:NULL;
         $subhalaman                         = isset($_GET["act"])?$_GET["act"]:NULL;
@@ -40,13 +44,14 @@
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link href="css/style3.css" rel="stylesheet" type="text/css">
     <link href="css/style4.css" rel="stylesheet" type="text/css">
-    <link href="plugins/bootstrap/css/bootstrap.css" rel="stylesheet">
-    <link href="plugins/node-waves/waves.css" rel="stylesheet" />
-    <link href="plugins/animate-css/animate.css" rel="stylesheet" />
+    <link href="plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="plugins/node-waves/waves.min.css" rel="stylesheet" />
+    <link href="plugins/animate-css/animate.min.css" rel="stylesheet" />
     <link href="plugins/jquery-datatable/skin/bootstrap/css/dataTables.bootstrap.css" rel="stylesheet">
-    <link href="plugins/bootstrap-select/css/bootstrap-select.css" rel="stylesheet" />
+    <link href="plugins/bootstrap-select/css/bootstrap-select.min.css" rel="stylesheet" />
     <link href="css/style2.css" rel="stylesheet">
-    <link href="css/themes/all-themes.css" rel="stylesheet" />
+    <link href="css/themes/theme-pink.min.css" rel="stylesheet" />
+    <script src="plugins/jquery/jquery.min.js"></script>
 </head>
 <body class="theme-pink">
     <!--<div class="page-loader-wrapper">
@@ -276,7 +281,7 @@
         <aside id="leftsidebar" class="sidebar">
             <div class="user-info">
                 <div class="image">
-                    <img src="<?='data: image/jpeg;base64,'.base64_encode(file_get_contents($_SESSION["photo"]));?>" width="55" height="48" alt="Photo" />&nbsp;&nbsp;&nbsp;&nbsp;<b><font color="#DDFF55">No.RM : <?=encrypt_decrypt($_SESSION["ses_pasien"],"d");?></font></b>
+                    <img src="fotopasien.php?v=<?=substr(md5($_SESSION["ses_pasien"].$_SESSION["photo"]),0,12);?>" width="55" height="48" alt="Photo" />&nbsp;&nbsp;&nbsp;&nbsp;<b><font color="#DDFF55">No.RM : <?=encrypt_decrypt($_SESSION["ses_pasien"],"d");?></font></b>
                 </div>
                 <div class="info-container">
                     <div class="name" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><?=$_SESSION["nm_pasien"];?></div>
@@ -542,7 +547,7 @@
             <!-- Footer -->
             <div class="legal">
                 <div class="copyright">
-                    &copy; 2010 - 2020 <a href="javascript:void(0);">SIMKES Khanza</a>.
+                    &copy; 2010 - <?=date("Y");?> <a href="javascript:void(0);"><?=$_SESSION["nama_instansi"];?></a>.
                 </div>
             </div>
             <!-- #Footer -->
@@ -554,14 +559,11 @@
             <?php actionPages();?>
         </div>
     </section>
-    <script src="plugins/jquery/jquery.min.js"></script>
-    <script src="plugins/bootstrap/js/bootstrap.js"></script>
-    <script src="plugins/bootstrap-select/js/bootstrap-select.js"></script>
+    <script src="plugins/bootstrap/js/bootstrap.min.js"></script>
+    <script src="plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
     <script src="plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-    <script src="plugins/node-waves/waves.js"></script>
+    <script src="plugins/node-waves/waves.min.js"></script>
     <script src="plugins/jquery-countto/jquery.countTo.js"></script>
-    <script src="plugins/raphael/raphael.min.js"></script>
-    <script src="plugins/chartjs/Chart.bundle.js"></script>
     <script src="plugins/flot-charts/jquery.flot.js"></script>
     <script src="plugins/flot-charts/jquery.flot.resize.js"></script>
     <script src="plugins/flot-charts/jquery.flot.pie.js"></script>
@@ -569,14 +571,6 @@
     <script src="plugins/flot-charts/jquery.flot.time.js"></script>
     <script src="plugins/jquery-datatable/jquery.dataTables.js"></script>
     <script src="plugins/jquery-datatable/skin/bootstrap/js/dataTables.bootstrap.js"></script>
-    <script src="plugins/jquery-datatable/extensions/export/dataTables.buttons.min.js"></script>
-    <script src="plugins/jquery-datatable/extensions/export/buttons.flash.min.js"></script>
-    <script src="plugins/jquery-datatable/extensions/export/jszip.min.js"></script>
-    <script src="plugins/jquery-datatable/extensions/export/pdfmake.min.js"></script>
-    <script src="plugins/jquery-datatable/extensions/export/vfs_fonts.js"></script>
-    <script src="plugins/jquery-datatable/extensions/export/buttons.html5.min.js"></script>
-    <script src="plugins/jquery-datatable/extensions/export/buttons.print.min.js"></script>
-    <script src="plugins/jquery-sparkline/jquery.sparkline.js"></script>
     <script src="js/admin.js"></script>
     <script src="js/pages/tables/jquery-datatable.js"></script>
     <script src="js/pages/index.js"></script>

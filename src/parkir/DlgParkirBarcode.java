@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.sql.Connection;
@@ -75,28 +76,6 @@ public class DlgParkirBarcode extends javax.swing.JDialog {
         barcode.setDocument(new batasInput((byte)15).getKata(barcode));
         nomer_kartu.setDocument(new batasInput((byte)5).getKata(nomer_kartu));
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));
-        if(koneksiDB.CARICEPAT().equals("aktif")){
-            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
-                @Override
-                public void insertUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void removeUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void changedUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-            });
-        }  
     }
 
     /** This method is called from within the constructor to
@@ -547,6 +526,28 @@ public class DlgParkirBarcode extends javax.swing.JDialog {
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         tampil();
+        if(koneksiDB.CARICEPAT().equals("aktif")){
+            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        tampil();
+                    }
+                }
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        tampil();
+                    }
+                }
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        tampil();
+                    }
+                }
+            });
+        }  
     }//GEN-LAST:event_formWindowOpened
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
@@ -559,9 +560,6 @@ public class DlgParkirBarcode extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         /*this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        if((! TCari.getText().trim().equals(""))&&(CmbCrGd.getSelectedItem().equals("SHOW ALL"))&&(CmbCrStts.getSelectedItem().equals("SHOW ALL"))&&(cmbCrJk.getSelectedItem().equals("SHOW ALL"))){
-            BtnCariActionPerformed(evt);
-        }
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnBatal.requestFocus();
@@ -574,7 +572,7 @@ public class DlgParkirBarcode extends javax.swing.JDialog {
                 param.put("propinsirs",var.getpropinsirs());
                 param.put("kontakrs",var.getkontakrs());
                 param.put("emailrs",var.getemailrs());
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                param.put("logo",cachelogo.getLogo());
                 Valid.MyReport("rptDokter.jasper","report","::[ Data Dokter ]::","select kd_dokter,nm_dokter,jk,tmp_lahir, "+
                     "tgl_lahir,gol_drh,agama,almt_tgl,no_telp, "+
                     "stts_nikah,nm_sps,alumni,no_ijn_praktek "+
@@ -589,7 +587,7 @@ public class DlgParkirBarcode extends javax.swing.JDialog {
                 param.put("propinsirs",var.getpropinsirs());
                 param.put("kontakrs",var.getkontakrs());
                 param.put("emailrs",var.getemailrs());
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                param.put("logo",cachelogo.getLogo());
                 String sql=" dokter.kd_sps=spesialis.kd_sps ";
                 Valid.MyReport("rptDokter.jasper","report","::[ Data Dokter ]::","select kd_dokter,nm_dokter,jk,tmp_lahir, "+
                     "tgl_lahir,gol_drh,agama,almt_tgl,no_telp, "+
@@ -642,7 +640,7 @@ public class DlgParkirBarcode extends javax.swing.JDialog {
                     param.put("propinsirs",var.getpropinsirs());
                     param.put("kontakrs",var.getkontakrs());
                     param.put("emailrs",var.getemailrs());
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                    param.put("logo",cachelogo.getLogo());
                     Valid.MyReport("rptDokter.jasper","report","::[ Data Dokter ]::","select kd_dokter,nm_dokter,jk,tmp_lahir, "+
                         "tgl_lahir,gol_drh,agama,almt_tgl,no_telp, "+
                         "stts_nikah,nm_sps,alumni,no_ijn_praktek "+
@@ -738,7 +736,7 @@ public class DlgParkirBarcode extends javax.swing.JDialog {
         barcode.setText("");
         TCari.setText("");
         barcode.requestFocus();
-        Valid.autoNomer(tabMode,"K",4,nomer_kartu);
+        Valid.autoNomer("parkir_barcode","K",4,nomer_kartu);
         barcode.requestFocus();
     }
 

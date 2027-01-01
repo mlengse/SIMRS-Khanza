@@ -1,9 +1,11 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
-        if(!strpos($_SERVER['REQUEST_URI'],"pages/upload/")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        if(!strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages/upload/")){
             exit(header("Location:../index.php"));
         }
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 
 <div id="post">
@@ -11,12 +13,12 @@
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action             = isset($_GET['action'])?$_GET['action']:NULL;
-                $no_rawat           = validTeks4((isset($_GET['no_rawat'])?$_GET['no_rawat']:NULL),20);
-                $no_rm              = getOne("select reg_periksa.no_rkm_medis from reg_periksa where reg_periksa.no_rawat='$no_rawat'");
-                $nama_pasien        = getOne("select pasien.nm_pasien from pasien where pasien.no_rkm_medis='$no_rm'");
-                echo "<input type=hidden name=no_rawat value=$no_rawat>
-                      <input type=hidden name=action value=$action>";
+                $action             = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $no_rawat           = validTeks4((isset($iyem['no_rawat'])?$iyem['no_rawat']:NULL),20);
+                $datapasien         = mysqli_fetch_row(bukaquery("select reg_periksa.no_rkm_medis,pasien.nm_pasien from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where reg_periksa.no_rawat='$no_rawat'"));
+                $no_rm              = isset($datapasien[0])?$datapasien[0]:"";
+                $nama_pasien        = isset($datapasien[1])?$datapasien[1]:"";
+                echo "<input type=hidden name=action value=$action>";
             ?>
             <div style="width: 100%; height: 17%; overflow: auto;">
             <table width="100%" align="center">
@@ -31,7 +33,7 @@
                 <tr class="head">
                     <td width="31%" >File Gambar USG</td><td width="">:</td>
                     <td width="67%">
-                        <input name="gambar" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi1'));" type=file id="TxtIsi1" value="<?php echo $gambar;?>" size="50" maxlength="500" accept="image/jpeg,image/jpg"/>
+                        <input name="gambar" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi1'));" type=file id="TxtIsi1" size="50" maxlength="500" accept="image/jpeg,image/jpg"/>
                         <span id="MsgIsi1" style="color:#CC0000; font-size:10px;"></span>
                     </td>
                 </tr>        
@@ -41,17 +43,19 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $no_rawat   = validTeks4(trim($_POST['no_rawat']),20);
-                    $gambar     = validTeks(str_replace(" ","_","pages/upload/".$_FILES['gambar']['name']));
+                    $gambar     = "pages/upload/".(isset($_FILES['gambar']['name'])?namaUploadAcak($_FILES['gambar']['name']):"");
                     if((strtolower(substr($gambar,-4))==".jpg")||(strtolower(substr($gambar,-5))==".jpeg")){
                         if(($_FILES['gambar']['type'] == 'image/jpeg')||($_FILES['gambar']['type'] == 'image/jpg')){
-                            if((@mime_content_type($_FILES['gambar']['tmp_name'])== 'image/jpeg')||(@mime_content_type($_FILES['gambar']['tmp_name'])== 'image/jpg')){
+                            if(in_array(@mime_content_type($_FILES['gambar']['tmp_name']),array('image/jpeg','image/jpg'),true)&&validIsiUpload($_FILES['gambar']['tmp_name'])){
                                 if ((!empty($no_rawat))&&(!empty($gambar))) {
                                     try {
                                         if(Tambah(" hasil_pemeriksaan_usg_gynecologi_gambar "," '$no_rawat','$gambar' "," Gambar USG ")){
-                                            move_uploaded_file($_FILES['gambar']['tmp_name'],$gambar);
+                                            if(!@move_uploaded_file($_FILES['gambar']['tmp_name'],$gambar)){
+                                                Hapus2(" hasil_pemeriksaan_usg_gynecologi_gambar ","photo='$gambar'");
+                                                echo "<b style='color:red'>Gagal menyimpan berkas, silahkan ulangi</b>";
+                                            }
                                         }
-                                        echo"<meta http-equiv='refresh' content='1;URL=?act=List&no_rawat=$no_rawat'>";
+                                        echo"<meta http-equiv='refresh' content='1;URL=?act=List&iyem=".encrypt_decrypt(json_encode(array("no_rawat"=>$no_rawat)),"e")."'>";
                                     } catch(mysqli_sql_exception $e) {
                                         if($e->getCode()==1062){
                                             echo "<b style='color:red'>Data gambar sudah ada..!!!</b>";
@@ -78,10 +82,8 @@
                 $_sql = "SELECT * from hasil_pemeriksaan_usg_gynecologi_gambar where hasil_pemeriksaan_usg_gynecologi_gambar.no_rawat='$no_rawat'";
                 $hasil=bukaquery($_sql);
                 $jumlah=mysqli_num_rows($hasil);
-                $ttllembur=0;
-                $ttlhr=0;
 
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='5%'><div align='center'>Proses</div></td>
@@ -91,7 +93,7 @@
                       echo "<tr class='isi'>
                                 <td valign='Top' align='center'>
                                     <center>"; ?>
-                                    <a href="?act=List&action=HAPUS&no_rawat=<?php print $baris[0] ?>&gambar=<?php print $baris[1] ?>" >[hapus]</a>
+                                    <a href="?act=List&action=HAPUS&iyem=<?php echo encrypt_decrypt(json_encode(array("no_rawat"=>$baris[0])),"e"); ?>" >[hapus]</a>
                             <?php
                             echo "</center>
                                 </td>
@@ -114,8 +116,12 @@
         <?php
             if ($action=="HAPUS") {
                 try {
-                    unlink($_GET['gambar']);
-                    Hapus(" hasil_pemeriksaan_usg_gynecologi_gambar "," no_rawat ='".validTeks4($_GET['no_rawat'],20)."'","?act=List&action=TAMBAH&no_rawat=$no_rawat");
+                    $kondisihapus = "no_rawat ='".validTeks4((isset($iyem['no_rawat'])?$iyem['no_rawat']:""),20)."'";
+                    $filehapus    = getOne("select hasil_pemeriksaan_usg_gynecologi_gambar.photo from hasil_pemeriksaan_usg_gynecologi_gambar where $kondisihapus");
+                    Hapus(" hasil_pemeriksaan_usg_gynecologi_gambar ",$kondisihapus,"?act=List&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("no_rawat"=>$no_rawat)),"e"));
+                    if((!empty($filehapus))&&is_file($filehapus)){
+                        unlink($filehapus);
+                    }
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }

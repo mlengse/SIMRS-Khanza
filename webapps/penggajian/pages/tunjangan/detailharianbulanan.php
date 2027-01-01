@@ -1,3 +1,10 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+?>
 <div id="post">
     <div align="center" class="link">
 	<a href=?act=DetailTunjanganBulanan&action=TAMBAH>| Ms.Tunj Bulanan |</a>
@@ -10,10 +17,10 @@
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action   = isset($_GET['action'])?$_GET['action']:NULL;
-                @$tnj     = validTeks($_GET['tnj']);
-                @$tnj2    = validTeks($_GET['tnj2']);
-                echo "<input type=hidden name=tnj  value=$tnj><input type=hidden name=tnj2  value=$tnj2><input type=hidden name=action value=$action>";
+                $action   = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $tnj     = validTeks(isset($iyem['tnj'])?$iyem['tnj']:"");
+                $tnj2    = validTeks(isset($iyem['tnj2'])?$iyem['tnj2']:"");
+                echo "<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -49,11 +56,11 @@
             </table>
             <div align="center"><input name=BtnSimpan type=submit class="button" value="SIMPAN">&nbsp<input name=BtnKosong type=reset class="button" value="KOSONG"></div><br>
             <?php
-                @$BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
+                $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    @$tnj     = validTeks(trim($_POST['tnj']));
-                    @$tnj2    = validTeks(trim($_POST['tnj2']));
-                    if ((isset($tnj))&&(isset($tnj2))) {
+                    $tnj     = validTeks(trim(isset($_POST['tnj'])?$_POST['tnj']:""));
+                    $tnj2    = validTeks(trim(isset($_POST['tnj2'])?$_POST['tnj2']:""));
+                    if (($tnj!=="")&&($tnj2!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {
@@ -80,7 +87,7 @@
 			   inner join master_tunjangan_bulanan on harian_kurangi_bulanan.bulanan=master_tunjangan_bulanan.id ORDER BY master_tunjangan_harian.nama ASC ";
                 $hasil  = bukaquery($_sql);
                 $jumlah = mysqli_num_rows($hasil);
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='12%'><div align='center'>Proses</div></td>
@@ -91,7 +98,7 @@
                         echo "<tr class='isi'>
                                 <td>
                                     <center>
-                                      <a href=?act=DetailHarianBulanan&action=HAPUS&tnj=".$baris[2]."&tnj2=".$baris[3].">[hapus]</a>
+                                      <a href=?act=DetailHarianBulanan&action=HAPUS&iyem=".encrypt_decrypt(json_encode(array("tnj"=>$baris[2],"tnj2"=>$baris[3])),"e").">[hapus]</a>
                                     </center>
                                 </td>
                                 <td>$baris[0]</td>

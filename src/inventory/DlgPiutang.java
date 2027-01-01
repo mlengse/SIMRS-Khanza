@@ -7,6 +7,7 @@ import fungsi.validasi;
 import fungsi.akses;
 import fungsi.lokasidepoutama;
 import fungsi.ppnralan;
+import fungsi.cachelogo;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.event.KeyAdapter;
@@ -1067,7 +1068,7 @@ public class DlgPiutang extends javax.swing.JDialog {
         }else if(Jmljual.getText().trim().equals("")||Jmljual.getText().trim().equals("0")){
             Valid.textKosong(Jmljual,"jumlah barang");
         }else if(Disc.getText().trim().equals("")||Bsrdisc.getText().trim().equals("")){
-            Valid.textKosong(kdbar,"barang");
+            Valid.textKosong(Disc,"Diskon");
         }else{     
              try {
                 stok=0;   
@@ -1427,7 +1428,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     param.put("propinsirs",akses.getpropinsirs());
                     param.put("kontakrs",akses.getkontakrs());
                     param.put("emailrs",akses.getemailrs());   
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                    param.put("logo",cachelogo.getLogo());
                     try {
                         pilihanetiket = (String)JOptionPane.showInputDialog(null,"Silahkan pilih cetak aturan pakai..!!","Cetak Aturan Pakai",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Cetak Aturan Pakai Model 1","Cetak Aturan Pakai Model 2","Cetak Aturan Pakai Model 3"},"Cetak Aturan Pakai Model 1");
                         switch (pilihanetiket) {
@@ -1585,7 +1586,9 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     }//GEN-LAST:event_DiscKeyPressed
 
     private void JenisjualItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_JenisjualItemStateChanged
-         cariBatch();  
+        if(evt.getStateChange()==java.awt.event.ItemEvent.SELECTED){
+            cariBatch();
+        }
     }//GEN-LAST:event_JenisjualItemStateChanged
 
     private void BtnNotaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnNotaActionPerformed

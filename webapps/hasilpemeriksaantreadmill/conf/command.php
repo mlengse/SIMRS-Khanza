@@ -1,13 +1,13 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"conf")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"conf")){
         exit(header("Location:../index.php"));
     }
     
     function title(){
-            $judul ="Hasil USG SIMRS Khanza --)(*!!@#$%";
-            $judul = preg_replace("[^A-Za-z0-9_\-\./,|]"," ",$judul);
+            $judul ="Hasil Treadmill SIMRS Khanza --)(*!!@#$%";
+            $judul = preg_replace("/[^A-Za-z0-9_\-\.\/,| ]/","",$judul);
             $judul = str_replace(array('.','-','/',',')," ",$judul);
-            $judul = trim($judul);
+            $judul = trim(preg_replace("/\s+/"," ",$judul));
             echo "$judul";	
     }
 
@@ -45,7 +45,7 @@
 
 
     function formProtek() {
-            $aksi=isset($_GET['act'])?$_GET['act']:NULL;
+            $aksi=isset($_REQUEST['act'])?$_REQUEST['act']:NULL;
             if (!cekUser()) {
                 $form = array ('HomeAdmin','List');
                 foreach ($form as $page) {

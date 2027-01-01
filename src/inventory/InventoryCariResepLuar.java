@@ -16,6 +16,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -1032,13 +1033,15 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                     case "Laporan 5 (Jasper)":
                         if(ceksukses==false){
                             this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));        
-                            Sequel.queryu("delete from temporary_resep where temp37='"+akses.getalamatip()+"'");
+                            StringBuilder iyemcetak = new StringBuilder();
 
                             for(int i=0;i<tabMode.getRowCount();i++){  
-                                Sequel.menyimpan("temporary_resep","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                    ""+i,tabMode.getValueAt(i,0).toString(),tabMode.getValueAt(i,1).toString(),tabMode.getValueAt(i,2).toString(),
-                                    tabMode.getValueAt(i,3).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",akses.getalamatip()
-                                });
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString())).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString())).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString())).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString())).append("\"").
+                                            append("},");
                             }
 
                             Map<String, Object> param = new HashMap<>();  
@@ -1048,8 +1051,9 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());   
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-                            Valid.MyReportqry("rptResepLuar.jasper","report","::[ Daftar Resep Obat Yang Ditebus Keluar Oleh Pasien ]::","select * from temporary_resep where temporary_resep.temp37='"+akses.getalamatip()+"' order by temporary_resep.no",param);
+                            param.put("logo",cachelogo.getLogo()); 
+                            Valid.MyReportjson("rptResepLuar.jasper","report","::[ Daftar Resep Obat Yang Ditebus Keluar Oleh Pasien ]::",iyemcetak,param);
+                            iyemcetak=null;
                             this.setCursor(Cursor.getDefaultCursor());
                         }else{
                             JOptionPane.showMessageDialog(null,"Masih proses menampilkan data, harap tunggu terlebih dahulu...!");
@@ -1285,7 +1289,7 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                             rs=ps.executeQuery();
                             if(rs.next()){
                                 i=0;
-                                Sequel.queryu("delete from temporary_resep where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 ps2=koneksi.prepareStatement(
                                     "select databarang.kode_brng,databarang.nama_brng,resep_luar_obat.jml,kodesatuan.satuan,"+
                                     "resep_luar_obat.aturan_pakai from resep_luar_obat inner join databarang on resep_luar_obat.kode_brng=databarang.kode_brng "+
@@ -1294,9 +1298,13 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                                     ps2.setString(1,rs.getString("no_resep"));
                                     rs2=ps2.executeQuery();
                                     while(rs2.next()){
-                                        Sequel.menyimpan("temporary_resep","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                            ""+i,rs2.getString("nama_brng"),rs2.getString("aturan_pakai"),rs2.getString("jml"),rs2.getString("satuan"),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",akses.getalamatip()
-                                        });
+                                        iyemcetak.append("{").
+                                                        append("\"no\":\"").append(i).append("\",").
+                                                        append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_brng"))).append("\",").
+                                                        append("\"temp2\":\"").append(Valid.teksJson(rs2.getString("aturan_pakai"))).append("\",").
+                                                        append("\"temp3\":\"").append(Valid.teksJson(rs2.getString("jml"))).append("\",").
+                                                        append("\"temp4\":\"").append(Valid.teksJson(rs2.getString("satuan"))).append("\"").
+                                                    append("},");
                                         i++;
                                     }
                                 } catch (Exception e) {
@@ -1347,9 +1355,13 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
 
                                         rincianobat = rincianobat.substring(0,rincianobat.length() - 1);
 
-                                        Sequel.menyimpan("temporary_resep","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                            ""+i,rsracikan.getString("no_racik")+". "+rsracikan.getString("nama_racik")+" ("+rincianobat+")",rsracikan.getString("aturan_pakai"),rsracikan.getString("jml_dr"),rsracikan.getString("metode"),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",akses.getalamatip()
-                                        });
+                                        iyemcetak.append("{").
+                                                        append("\"no\":\"").append(i).append("\",").
+                                                        append("\"temp1\":\"").append(Valid.teksJson(rsracikan.getString("no_racik")+". "+rsracikan.getString("nama_racik")+" ("+rincianobat+")")).append("\",").
+                                                        append("\"temp2\":\"").append(Valid.teksJson(rsracikan.getString("aturan_pakai"))).append("\",").
+                                                        append("\"temp3\":\"").append(Valid.teksJson(rsracikan.getString("jml_dr"))).append("\",").
+                                                        append("\"temp4\":\"").append(Valid.teksJson(rsracikan.getString("metode"))).append("\"").
+                                                    append("},");
                                         i++;
                                     }
                                 } catch (Exception e) {
@@ -1380,9 +1392,10 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                                 finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",rs.getString("kd_dokter"));
                                 param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+rs.getString("nm_dokter")+"\nID "+(finger.equals("")?rs.getString("kd_dokter"):finger)+"\n"+Valid.SetTgl(rs.getString("tgl_perawatan")+""));
                                 param.put("jam",rs.getString("jam"));
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                param.put("logo",cachelogo.getLogo());
 
-                                Valid.MyReportqry("rptLembarResepLuar.jasper","report","::[ Lembar Resep Obat Yang Ditebus Keluar Oleh Pasien ]::","select * from temporary_resep where temporary_resep.temp37='"+akses.getalamatip()+"' order by temporary_resep.no",param);
+                                Valid.MyReportjson("rptLembarResepLuar.jasper","report","::[ Lembar Resep Obat Yang Ditebus Keluar Oleh Pasien ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 this.setCursor(Cursor.getDefaultCursor());
                             }
                         } catch(Exception ex){
@@ -1465,7 +1478,7 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                             if(rs.next()){
                                 if(akses.getkode().equals(rs.getString("kd_dokter"))){
                                     i=0;
-                                    Sequel.queryu("delete from temporary_resep where temp37='"+akses.getalamatip()+"'");
+                                    StringBuilder iyemcetak = new StringBuilder();
                                     ps2=koneksi.prepareStatement(
                                         "select databarang.kode_brng,databarang.nama_brng,resep_luar_obat.jml,kodesatuan.satuan,"+
                                         "resep_luar_obat.aturan_pakai from resep_luar_obat inner join databarang on resep_luar_obat.kode_brng=databarang.kode_brng "+
@@ -1474,9 +1487,13 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                                         ps2.setString(1,rs.getString("no_resep"));
                                         rs2=ps2.executeQuery();
                                         while(rs2.next()){
-                                            Sequel.menyimpan("temporary_resep","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                                ""+i,rs2.getString("nama_brng"),rs2.getString("aturan_pakai"),rs2.getString("jml"),rs2.getString("satuan"),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",akses.getalamatip()
-                                            });
+                                            iyemcetak.append("{").
+                                                            append("\"no\":\"").append(i).append("\",").
+                                                            append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_brng"))).append("\",").
+                                                            append("\"temp2\":\"").append(Valid.teksJson(rs2.getString("aturan_pakai"))).append("\",").
+                                                            append("\"temp3\":\"").append(Valid.teksJson(rs2.getString("jml"))).append("\",").
+                                                            append("\"temp4\":\"").append(Valid.teksJson(rs2.getString("satuan"))).append("\"").
+                                                        append("},");
                                             i++;
                                         }
                                     } catch (Exception e) {
@@ -1527,9 +1544,13 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
 
                                             rincianobat = rincianobat.substring(0,rincianobat.length() - 1);
 
-                                            Sequel.menyimpan("temporary_resep","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                                ""+i,rsracikan.getString("no_racik")+". "+rsracikan.getString("nama_racik")+" ("+rincianobat+")",rsracikan.getString("aturan_pakai"),rsracikan.getString("jml_dr"),rsracikan.getString("metode"),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",akses.getalamatip()
-                                            });
+                                            iyemcetak.append("{").
+                                                            append("\"no\":\"").append(i).append("\",").
+                                                            append("\"temp1\":\"").append(Valid.teksJson(rsracikan.getString("no_racik")+". "+rsracikan.getString("nama_racik")+" ("+rincianobat+")")).append("\",").
+                                                            append("\"temp2\":\"").append(Valid.teksJson(rsracikan.getString("aturan_pakai"))).append("\",").
+                                                            append("\"temp3\":\"").append(Valid.teksJson(rsracikan.getString("jml_dr"))).append("\",").
+                                                            append("\"temp4\":\"").append(Valid.teksJson(rsracikan.getString("metode"))).append("\"").
+                                                        append("},");
                                             i++;
                                         }
                                     } catch (Exception e) {
@@ -1559,9 +1580,9 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                                     param.put("noresep",rs.getString("no_resep"));
                                     param.put("finger","#1A");
                                     param.put("jam",rs.getString("jam"));
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
 
-                                    if(Valid.MyReportqryPDF2("rptLembarResepLuarTTE.jasper","report","::[ Lembar Resep Obat Yang Ditebus Keluar Oleh Pasien ]::","select * from temporary_resep where temporary_resep.temp37='"+akses.getalamatip()+"' order by temporary_resep.no",param)){
+                                    if(Valid.MyReportjsonPDF2("rptLembarResepLuarTTE.jasper","report","::[ Lembar Resep Obat Yang Ditebus Keluar Oleh Pasien ]::",iyemcetak,param)){
                                         File f = new File("./report/rptLembarResepLuarTTE.pdf");
                                         try {
                                             HttpPost post = new HttpPost(koneksiDB.URLAPISERTISIGN());
@@ -1602,6 +1623,7 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                                             JOptionPane.showMessageDialog(null,"Pengiriman ke Sertisign gagal : "+e);
                                         }
                                     }
+                                    iyemcetak=null;
                                     this.setCursor(Cursor.getDefaultCursor());
                                 }else{
                                     JOptionPane.showMessageDialog(null,"Hanya bisa ditandatangani oleh dokter yang bersangkutan..!!");
@@ -1694,7 +1716,7 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                             if(rs.next()){
                                 if(akses.getkode().equals(rs.getString("kd_dokter"))){
                                     i=0;
-                                    Sequel.queryu("delete from temporary_resep where temp37='"+akses.getalamatip()+"'");
+                                    StringBuilder iyemcetak = new StringBuilder();
                                     ps2=koneksi.prepareStatement(
                                         "select databarang.kode_brng,databarang.nama_brng,resep_luar_obat.jml,kodesatuan.satuan,"+
                                         "resep_luar_obat.aturan_pakai from resep_luar_obat inner join databarang on resep_luar_obat.kode_brng=databarang.kode_brng "+
@@ -1703,9 +1725,13 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                                         ps2.setString(1,rs.getString("no_resep"));
                                         rs2=ps2.executeQuery();
                                         while(rs2.next()){
-                                            Sequel.menyimpan("temporary_resep","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                                ""+i,rs2.getString("nama_brng"),rs2.getString("aturan_pakai"),rs2.getString("jml"),rs2.getString("satuan"),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",akses.getalamatip()
-                                            });
+                                            iyemcetak.append("{").
+                                                            append("\"no\":\"").append(i).append("\",").
+                                                            append("\"temp1\":\"").append(Valid.teksJson(rs2.getString("nama_brng"))).append("\",").
+                                                            append("\"temp2\":\"").append(Valid.teksJson(rs2.getString("aturan_pakai"))).append("\",").
+                                                            append("\"temp3\":\"").append(Valid.teksJson(rs2.getString("jml"))).append("\",").
+                                                            append("\"temp4\":\"").append(Valid.teksJson(rs2.getString("satuan"))).append("\"").
+                                                        append("},");
                                             i++;
                                         }
                                     } catch (Exception e) {
@@ -1756,9 +1782,13 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
 
                                             rincianobat = rincianobat.substring(0,rincianobat.length() - 1);
 
-                                            Sequel.menyimpan("temporary_resep","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                                ""+i,rsracikan.getString("no_racik")+". "+rsracikan.getString("nama_racik")+" ("+rincianobat+")",rsracikan.getString("aturan_pakai"),rsracikan.getString("jml_dr"),rsracikan.getString("metode"),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",akses.getalamatip()
-                                            });
+                                            iyemcetak.append("{").
+                                                            append("\"no\":\"").append(i).append("\",").
+                                                            append("\"temp1\":\"").append(Valid.teksJson(rsracikan.getString("no_racik")+". "+rsracikan.getString("nama_racik")+" ("+rincianobat+")")).append("\",").
+                                                            append("\"temp2\":\"").append(Valid.teksJson(rsracikan.getString("aturan_pakai"))).append("\",").
+                                                            append("\"temp3\":\"").append(Valid.teksJson(rsracikan.getString("jml_dr"))).append("\",").
+                                                            append("\"temp4\":\"").append(Valid.teksJson(rsracikan.getString("metode"))).append("\"").
+                                                        append("},");
                                             i++;
                                         }
                                     } catch (Exception e) {
@@ -1787,9 +1817,9 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                                     param.put("noresep",rs.getString("no_resep"));
                                     param.put("finger","#");
                                     param.put("jam",rs.getString("jam"));
-                                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                                    param.put("logo",cachelogo.getLogo());
 
-                                    if(Valid.MyReportqryPDF2("rptLembarResepLuarTTE.jasper","report","::[ Lembar Resep Obat Yang Ditebus Keluar Oleh Pasien ]::","select * from temporary_resep where temporary_resep.temp37='"+akses.getalamatip()+"' order by temporary_resep.no",param)){
+                                    if(Valid.MyReportjsonPDF2("rptLembarResepLuarTTE.jasper","report","::[ Lembar Resep Obat Yang Ditebus Keluar Oleh Pasien ]::",iyemcetak,param)){
                                         File f = new File("./report/rptLembarResepLuarTTE.pdf");
                                         try {
                                             HttpPost post = new HttpPost(koneksiDB.URLAKSESFILEESIGN());
@@ -1845,6 +1875,7 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
                                             JOptionPane.showMessageDialog(null,""+e);
                                         }
                                     }
+                                    iyemcetak=null;
                                     this.setCursor(Cursor.getDefaultCursor());
                                 }
                             }
@@ -2156,9 +2187,9 @@ public final class InventoryCariResepLuar extends javax.swing.JDialog {
 
     public void setNoRm(String norwt,Date tgl1) {
         TCari.setText(norwt);
-        runBackground(() ->tampil());
         Valid.SetTgl2(DTPCari1,format.format(tgl1)+" 00:00:00");
         Valid.SetTgl2(DTPCari2,format.format(tgl1)+" 23:59:59");
+        runBackground(() ->tampil());
     }
     
     public void isCek(){

@@ -1,13 +1,27 @@
 <?php
+ ini_set("session.cookie_httponly","1");
+ ini_set("session.cookie_samesite","Lax");
+ ini_set("session.use_strict_mode","1");
+ if((!empty($_SERVER["HTTPS"])&&($_SERVER["HTTPS"]!=="off"))||(isset($_SERVER["HTTP_X_FORWARDED_PROTO"])&&($_SERVER["HTTP_X_FORWARDED_PROTO"]==="https"))){
+     ini_set("session.cookie_secure","1");
+ }
+ session_start();
+ if(!isset($_SESSION['ses_admin_kepegawaian'])){
+     exit(header("Location:../../index.php"));
+ }
  include '../../../conf/conf.php';
+ amankanHalaman();
+ $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+ $iyem = is_array($iyem)?$iyem:array();
 ?>
 <html>
     <head>
+        <link rel="icon" href="../../../favicon.ico" type="image/x-icon"/>
         <link href="../../css/default.css" rel="stylesheet" type="text/css" />
     </head>
     <body>
    <?php
-        $keyword      = isset($_GET['keyword'])?$_GET['keyword']:NULL;
+        $keyword      = isset($iyem['keyword'])?$iyem['keyword']:NULL;
         $keyword      = validTeks($keyword);
         $_sql         = "SELECT * FROM set_tahun";
         $hasil        = bukaquery($_sql);
@@ -17,12 +31,11 @@
         $_sql         = "SELECT pegawai.id,pegawai.nik,pegawai.nama,pegawai.departemen,keanggotaan.koperasi,keanggotaan.jamsostek,keanggotaan.bpjs,
                         potongan.bpjs,potongan.jamsostek,potongan.dansos,potongan.simwajib,potongan.angkop,potongan.angla,potongan.telpri,potongan.pajak, 
                         potongan.pribadi,potongan.lain,potongan.ktg FROM keanggotaan inner join pegawai on keanggotaan.id=pegawai.id 
-                        inner join potongan on pegawai.id=potongan.id WHERE potongan.tahun like '%".$tahun."%' and potongan.bulan like '%".$bulan."%' 
+                        inner join potongan on pegawai.id=potongan.id WHERE potongan.tahun='".$tahun."' and potongan.bulan='".$bulan."' 
                         and pegawai.stts_aktif='AKTIF' and (pegawai.nik like '%".$keyword."%' or pegawai.nama like '%".$keyword."%' or pegawai.departemen 
                         like '%".$keyword."%' or keanggotaan.koperasi like '%".$keyword."%' or keanggotaan.bpjs like '%".$keyword."%' or 
                         keanggotaan.jamsostek like '%".$keyword."%') order by pegawai.id ASC ";
         $hasil        = bukaquery($_sql);
-        $jumlah       = mysqli_num_rows($hasil);
         $bpjs         = 0;
         $jamsos       = 0;
         $dansos       = 0;

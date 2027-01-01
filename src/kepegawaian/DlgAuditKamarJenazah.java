@@ -10,6 +10,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -86,8 +87,7 @@ public final class DlgAuditKamarJenazah extends javax.swing.JDialog {
         setSize(628,674);
 
         tabMode=new DefaultTableModel(null,new Object[]{
-            "Tanggal Audit","1.Tersedia Tempat Limbah Infeksius Dan Limbah Non Infeksius",
-            "2.Tersedia Tempat Linen Infeksius Dan Linen Non Infeksius",
+            "Tanggal Audit","1.Tersedia Tempat Limbah Infeksius Dan Limbah Non Infeksius","2.Tersedia Tempat Linen Infeksius Dan Linen Non Infeksius",
             "3.Tersedia APD Yang Lengkap (Masker, Sarung Tangan, Apron, Sepatu Boot, Kacamata Google, Tutup Kepala)",
             "4.Petugas Menggunakan APD Sesuai Indikasi (Jenazah Infeksius Dan Non Infeksius)",
             "5.Tersedia Wastafel Cuci Tangan, Dan Dilengkapi Dengan Tisu, Tempat Sampah Dan Sabun","6.Tersedia Handrub",
@@ -915,7 +915,7 @@ public final class DlgAuditKamarJenazah extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                        param.put("logo",cachelogo.getLogo()); 
             
                         Valid.MyReportqry("rptAuditKamarJenazah.jasper","report","::[ Data Audit Kamar Jenazah ]::",
                                 "select audit_kamar_jenazah.tanggal,audit_kamar_jenazah.audit1,"+

@@ -14,6 +14,7 @@ package bridging;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fungsi.batasInput;
 import fungsi.WarnaTable2;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
@@ -21,6 +22,7 @@ import fungsi.validasi;
 import fungsi.akses;
 import fungsi.lokasidepoutama;
 import fungsi.ppnralan;
+import fungsi.cachelogo;
 import inventory.riwayatobat;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -93,6 +95,7 @@ public final class ApotekBPJSInputResepObat extends javax.swing.JDialog {
     public ApotekBPJSInputResepObat(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        NmPasien.setDocument(new batasInput((byte)50).getKata(NmPasien));
         this.setLocation(10,2);
         setSize(656,250);
         
@@ -1241,7 +1244,7 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());   
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                             try {
                                 String pilihanetiket = (String)JOptionPane.showInputDialog(null,"Silahkan pilih cetak aturan pakai..!!","Cetak Aturan Pakai",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Cetak Aturan Pakai Model 1","Cetak Aturan Pakai Model 2","Cetak Aturan Pakai Model 3"},"Cetak Aturan Pakai Model 1");
                                 switch (pilihanetiket) {
@@ -1700,13 +1703,14 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
         TglResep.setText(tanggal+" "+jam);
         NoResep.setText(resep);
         NoKartu.setText(no_kartu);
-        TglSEP.setText(tglsep+" "+Sequel.cariIsi("select reg_periksa.jam_reg from reg_periksa where no_rawat=?",norwt));
+        String[] dataregperiksa=Sequel.cariIsiArray("select reg_periksa.jam_reg,reg_periksa.kd_pj,reg_periksa.kd_poli from reg_periksa where no_rawat=?",3,norwt);
+        TglSEP.setText(tglsep+" "+dataregperiksa[0]);
         NoSEP.setText(no_sep);
         KdDPJP.setText(kddpjp);
         NmDPJP.setText(nmdpdjp);
         KdPoli.setText(kdpolitujuan);
         NmPoli.setText(nmpolitujuan);
-        KdPj.setText(Sequel.cariIsi("select reg_periksa.kd_pj from reg_periksa where reg_periksa.no_rawat=?",norwt));
+        KdPj.setText(dataregperiksa[1]);
         kenaikan=Sequel.cariIsiAngka("select (set_harga_obat_ralan.hargajual/100) from set_harga_obat_ralan where set_harga_obat_ralan.kd_pj=?",KdPj.getText());
         
         if(JADIKANPIUTANGAPOTEKBPJS.equals("yes")){
@@ -1714,7 +1718,7 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
                 kdgudang.setText(DEPOAKTIFOBAT);
                 nmgudang.setText(Sequel.CariBangsal(DEPOAKTIFOBAT));
             }else{
-                bangsal=Sequel.cariIsi("select set_depo_ralan.kd_bangsal from set_depo_ralan where set_depo_ralan.kd_poli=?",Sequel.cariIsi("select reg_periksa.kd_poli from reg_periksa where reg_periksa.no_rawat=?",norwt));
+                bangsal=Sequel.cariIsi("select set_depo_ralan.kd_bangsal from set_depo_ralan where set_depo_ralan.kd_poli=?",dataregperiksa[2]);
                 if(bangsal.equals("")){
                     if(lokasidepoutama.getDepoDefault().equals("")){
                         lokasidepoutama.SetLokasiDepoUtama();

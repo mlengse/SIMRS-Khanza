@@ -44,6 +44,12 @@ import net.sf.jasperreports.engine.JRResultSetDataSource;
 import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.data.JsonDataSource;
+import java.io.BufferedWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import net.sf.jasperreports.view.JasperViewer;
 import uz.ncipro.calendar.JDateTimePicker;
 import widget.Button;
@@ -94,11 +100,13 @@ public final class validasi {
 
     public void autoNomer(String tabel,String strAwal,Integer pnj,javax.swing.JTextField teks){
         try {
-            ps=connect.prepareStatement("select * from "+tabel);
+            ps=connect.prepareStatement("select count(*) from "+tabel);
             try{
                rs=ps.executeQuery();
-               rs.last();
-               s=Integer.toString(rs.getRow()+1);
+               s="1";
+               if(rs.next()){
+                   s=Integer.toString(rs.getInt(1)+1);
+               }
                j=s.length();
                s1="";
                for(i = 1;i<=pnj-j;i++){
@@ -429,7 +437,7 @@ public final class validasi {
             nilai_field.requestFocus();
         }else if(nilai_field.getSelectedItem().equals("")){
             JOptionPane.showMessageDialog(null,"Maaf, Gagal mengedit. Pilih dulu data yang mau diedit.\nKlik data pada table untuk memilih...!!!!");
-        }else if(nilai_field.getSelectedItem()!=""){            
+        }else{            
             sek.mengedit(table,field_acuan+"='"+nilai_field.getSelectedItem()+"'", update);            
             
         }
@@ -503,7 +511,7 @@ public final class validasi {
             nilai_field.requestFocus();
         }else if(nilai_field.getSelectedItem().equals("")){
             JOptionPane.showMessageDialog(null,"Maaf, Gagal menghapus. Pilih dulu data yang mau dihapus.\nKlik data pada table untuk memilih...!!!!");
-        }else if(nilai_field.getSelectedItem()!=""){            
+        }else{            
             String data=nilai_field.getSelectedItem().toString();
             sek.meghapus(table,field,data);     
         }
@@ -811,6 +819,112 @@ public final class validasi {
         } catch (Exception e) {
             System.out.println(e);
         }
+    }
+    
+    public void MyReportjson(String reportName,String reportDirName,String judul,String filejson,String selectExpression,Map parameters){
+        try (FileInputStream filedata = new FileInputStream(filejson)) {
+            String namafile="./"+reportDirName+"/"+reportName;
+            JsonDataSource jsondt = new JsonDataSource(filedata,selectExpression);
+
+            JasperPrint jasperPrint = JasperFillManager.fillReport(namafile, parameters,jsondt);
+
+            JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
+            jasperViewer.setTitle(judul);
+            Dimension screen=Toolkit.getDefaultToolkit().getScreenSize();
+            jasperViewer.setSize(screen.width-50,screen.height-50);
+            jasperViewer.setModalExclusionType(ModalExclusionType.TOOLKIT_EXCLUDE);
+            jasperViewer.setLocationRelativeTo(null);
+            jasperViewer.setVisible(true);
+        } catch (Exception rptexcpt) {
+            System.out.println("Report Can't view because : " + rptexcpt);
+            JOptionPane.showMessageDialog(null,"Report Can't view because : "+ rptexcpt);
+        }
+    }
+    
+    public void MyReportjson(String reportName,String reportDirName,String judul,StringBuilder isi,Map parameters){
+        try {
+            String namajson=simpanJson(reportName,isi);
+            MyReportjson(reportName,reportDirName,judul,"./cache/"+namajson+".iyem",namajson,parameters);
+        } catch (Exception e) {
+            System.out.println("Report Can't view because : " + e);
+            JOptionPane.showMessageDialog(null,"Report Can't view because : "+ e);
+        }
+    }
+    
+    public void MyReportjsonPDF(String reportName,String reportDirName,String judul,StringBuilder isi,Map parameters){
+        if(MyReportjsonPDF2(reportName,reportDirName,judul,isi,parameters)==true){
+            try {
+                Desktop.getDesktop().open(new File("./"+reportDirName+"/"+reportName.replaceAll("jasper","pdf")));
+            } catch (Exception e) {
+                System.out.println("Report Can't view because : " + e);
+                JOptionPane.showMessageDialog(null,"Report Can't view because : "+ e);
+            }
+        }
+    }
+    
+    public boolean MyReportjsonPDF2(String reportName,String reportDirName,String judul,StringBuilder isi,Map parameters){
+        boolean berhasil=false;
+        try {
+            String namajson=simpanJson(reportName,isi);
+            try (FileInputStream filedata = new FileInputStream("./cache/"+namajson+".iyem")) {
+                JasperPrint jasperPrint = JasperFillManager.fillReport("./"+reportDirName+"/"+reportName,parameters,new JsonDataSource(filedata,namajson));
+                JasperExportManager.exportReportToPdfFile(jasperPrint,"./"+reportDirName+"/"+reportName.replaceAll("jasper","pdf"));
+                berhasil=true;
+            }
+        } catch (Exception e) {
+            System.out.println("Report Can't view because : " + e);
+            JOptionPane.showMessageDialog(null,"Report Can't view because : "+ e);
+        }
+        return berhasil;
+    }
+    
+    private String simpanJson(String reportName,StringBuilder isi) throws IOException{
+        String namajson=reportName.replace(".jasper","").replaceFirst("^rpt","").toLowerCase()+"cetak";
+        new File("./cache").mkdirs();
+        try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(new FileOutputStream("./cache/"+namajson+".iyem"),StandardCharsets.UTF_8))) {
+            bw.write("{\""+namajson+"\":[");
+            if(isi.length()>0){
+                bw.append(isi,0,isi.length()-1);
+            }
+            bw.write("]}");
+        }
+        return namajson;
+    }
+    
+    public String teksJson(Object nilai){
+        if(nilai==null){
+            return "";
+        }
+        String teks=nilai.toString();
+        StringBuilder hasil = new StringBuilder(teks.length()+16);
+        for(int i=0;i<teks.length();i++){
+            char c=teks.charAt(i);
+            switch (c) {
+                case '"':
+                    hasil.append("\\\"");
+                    break;
+                case '\\':
+                    hasil.append("\\\\");
+                    break;
+                case '\n':
+                    hasil.append("\\n");
+                    break;
+                case '\r':
+                    hasil.append("\\r");
+                    break;
+                case '\t':
+                    hasil.append("\\t");
+                    break;
+                default:
+                    if(c<' '){
+                        hasil.append(' ');
+                    }else{
+                        hasil.append(c);
+                    }
+                    break;
+            }
+        }
+        return hasil.toString();
     }
     
     public void MyReportqrypdf(String reportName,String reportDirName,String judul,String qry,Map parameters){
@@ -1250,7 +1364,8 @@ public final class validasi {
         }
     }
     
-    public void panggilUrl(String url){
+    public void panggilUrl(String urlasli){
+        String url=koneksiDB.ENKRIPSIURLHYBRIDWEB(urlasli);
         String os = System.getProperty("os.name").toLowerCase();
         Runtime rt = Runtime.getRuntime();                                
         try{ 
@@ -1270,7 +1385,8 @@ public final class validasi {
         } 
     }
     
-    public void panggilUrl2(String url){
+    public void panggilUrl2(String urlasli){
+        String url=koneksiDB.ENKRIPSIURLHYBRIDWEB(urlasli);
         String os = System.getProperty("os.name").toLowerCase();
         Runtime rt = Runtime.getRuntime();                                
         try{ 
@@ -1349,12 +1465,12 @@ public final class validasi {
     }
     
     public String MaxTeks(String original,int max){
-        if(original.length()>=max){
-            s=original.substring(0,(max-1));
+        if(original.length()>max){
+            s=original.substring(0,max);
         }else{
             s=original;
         }
-        return original;
+        return s;
     }
     
     public void SetTgl(JDateTimePicker dtp,String tgl){            
@@ -1498,6 +1614,7 @@ public final class validasi {
     }
     
     public String terbilang(double angka){
+        angka=Math.floor(angka);
         if(angka<12)
         {
           return nomina[(int)angka];
@@ -1536,6 +1653,16 @@ public final class validasi {
         if(angka >= 1000000 && angka <=999999999)
         {
             return terbilang((int)angka/1000000)+" juta "+ terbilang(angka%1000000);
+        }
+        
+        if(angka >= 1000000000 && angka <1000000000000.0)
+        {
+            return terbilang((long)(angka/1000000000))+" milyar "+ terbilang(angka%1000000000);
+        }
+        
+        if(angka >= 1000000000000.0)
+        {
+            return terbilang((long)(angka/1000000000000.0))+" triliun "+ terbilang(angka%1000000000000.0);
         }
         
         return "";

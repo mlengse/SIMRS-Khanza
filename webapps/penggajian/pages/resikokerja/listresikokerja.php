@@ -1,7 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 
 <div id="post">
@@ -13,10 +15,10 @@
         </div>   
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $action  = isset($_GET['action'])?$_GET['action']:NULL;
-                $keyword = trim(isset($_POST['keyword']))?trim($_POST['keyword']):NULL;
+                $action  = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $keyword = isset($_POST['keyword'])?trim($_POST['keyword']):NULL;
                 $keyword = validTeks4($keyword,20);
-                echo "<input type=hidden name=keyword value=$keyword><input type=hidden name=action value=$action>";
+                echo "<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -33,7 +35,7 @@
             $_sql    = "SELECT resiko_kerja.kode_resiko,resiko_kerja.nama_resiko,resiko_kerja.indek FROM resiko_kerja where resiko_kerja.kode_resiko like '%".$keyword."%' or resiko_kerja.nama_resiko like '%".$keyword."%' ORDER BY resiko_kerja.indek desc";
             $hasil   = bukaquery($_sql);
             $jumlah  = mysqli_num_rows($hasil);
-            if(mysqli_num_rows($hasil)!=0) {
+            if($jumlah!=0) {
                 echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                         <tr class='head'>					   
                             <td width='12%'><div align='center'>Proses</div></td>
@@ -42,11 +44,12 @@
                             <td width='20%'><div align='center'>Index</div></td>
                         </tr>";
                         while($baris = mysqli_fetch_array($hasil)) {
+                            $iyemlink = encrypt_decrypt(json_encode(array("kode_resiko"=>$baris[0])),"e");
                             echo "<tr class='isi'>
                                     <td>
                                         <center>
-                                            <a href=?act=InputResikoKerja&action=UBAH&kode_resiko=".str_replace(" ","_",$baris[0]).">[edit]</a>
-                                            <a href=?act=ListResikoKerja&action=HAPUS&kode_resiko=".str_replace(" ","_",$baris[0]).">[hapus]</a>
+                                            <a href=?act=InputResikoKerja&action=UBAH&iyem=".$iyemlink.">[edit]</a>
+                                            <a href=?act=ListResikoKerja&action=HAPUS&iyem=".$iyemlink.">[hapus]</a>
                                         </center>
                                     </td>
                                     <td>$baris[0]</td>
@@ -69,7 +72,7 @@
             $aksi=isset($_GET['action'])?$_GET['action']:NULL;
             if ($aksi=="HAPUS") {
                 try {
-                    Hapus(" resiko_kerja "," kode_resiko ='".validTeks4($_GET['kode_resiko'],3)."' ","?act=ListResikoKerja");
+                    Hapus(" resiko_kerja "," kode_resiko ='".validTeks4((isset($iyem['kode_resiko'])?$iyem['kode_resiko']:""),3)."' ","?act=ListResikoKerja");
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }
@@ -77,9 +80,10 @@
         ?>
         </div>
         <?php
+            $iyemlaporan = encrypt_decrypt(json_encode(array("keyword"=>$keyword,"usere"=>USERHYBRIDWEB,"passwordte"=>buatPassHybrid())),"e");
             echo("<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
-                        <td><div align='left'>Data : $jumlah | <a target=_blank href=../penggajian/pages/resikokerja/LaporanResikoKerja.php?iyem=".encrypt_decrypt("{\"keyword\":\"".$keyword."\",\"usere\":\"".USERHYBRIDWEB."\",\"passwordte\":\"".PASHYBRIDWEB."\"}","e").">Laporan</a> | <a target=_blank href=../penggajian/pages/resikokerja/LaporanResikoKerjaExel.php?iyem=".encrypt_decrypt("{\"keyword\":\"".$keyword."\",\"usere\":\"".USERHYBRIDWEB."\",\"passwordte\":\"".PASHYBRIDWEB."\"}","e").">Excel</a> |</div></td>                        
+                        <td><div align='left'>Data : $jumlah | <a target=_blank href=../penggajian/pages/resikokerja/LaporanResikoKerja.php?iyem=".$iyemlaporan.">Laporan</a> | <a target=_blank href=../penggajian/pages/resikokerja/LaporanResikoKerjaExel.php?iyem=".$iyemlaporan.">Excel</a> |</div></td>                        
                     </tr>     
                  </table>");
         ?>

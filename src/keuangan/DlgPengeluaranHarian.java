@@ -20,6 +20,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import javax.swing.text.Document;
@@ -34,6 +35,7 @@ import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -686,7 +688,7 @@ public final class DlgPengeluaranHarian extends javax.swing.JDialog {
         FormInput.add(btnPetugas);
         btnPetugas.setBounds(409, 42, 28, 23);
 
-        jLabel14.setText("Ketegori :");
+        jLabel14.setText("Kategori :");
         jLabel14.setName("jLabel14"); // NOI18N
         FormInput.add(jLabel14);
         jLabel14.setBounds(0, 12, 80, 23);
@@ -943,7 +945,7 @@ public final class DlgPengeluaranHarian extends javax.swing.JDialog {
                         psakun=koneksi.prepareStatement(
                             "select kategori_pengeluaran_harian.kd_rek,kategori_pengeluaran_harian.kd_rek2 from kategori_pengeluaran_harian where kategori_pengeluaran_harian.kode_kategori=?");
                         try {
-                            psakun.setString(1,KdKategori.getText());
+                            psakun.setString(1,tbResep.getValueAt(tbResep.getSelectedRow(),6).toString());
                             rs=psakun.executeQuery();
                             if(rs.next()){
                                 total=0;
@@ -959,14 +961,14 @@ public final class DlgPengeluaranHarian extends javax.swing.JDialog {
                                         sukses=false;
                                     }
                                 }
-                                if(Sequel.menyimpantf2("tampjurnal","?,?,?,?",4,new String[]{rs.getString("kd_rek"),"Akun","0",Pengeluaran.getText()})==false){
+                                if(Sequel.menyimpantf2("tampjurnal","?,?,?,?",4,new String[]{rs.getString("kd_rek"),"Akun","0",tbResep.getValueAt(tbResep.getSelectedRow(),4).toString()})==false){
                                     sukses=false;
                                 }
-                                if(Sequel.menyimpantf2("tampjurnal","?,?,?,?",4,new String[]{rs.getString("kd_rek2"),"Kontra Akun",(Valid.SetAngka(Pengeluaran.getText())+total)+"","0"})==false){
+                                if(Sequel.menyimpantf2("tampjurnal","?,?,?,?",4,new String[]{rs.getString("kd_rek2"),"Kontra Akun",(Double.parseDouble(tbResep.getValueAt(tbResep.getSelectedRow(),4).toString())+total)+"","0"})==false){
                                     sukses=false;
                                 }
                                 if(sukses==true){
-                                    sukses=jur.simpanJurnal(Nomor.getText(),"U","PEMBATALAN PENGELUARAN HARIAN"+", OLEH "+akses.getkode());
+                                    sukses=jur.simpanJurnal(tbResep.getValueAt(tbResep.getSelectedRow(),0).toString(),"U","PEMBATALAN PENGELUARAN HARIAN"+", OLEH "+akses.getkode());
                                 }
                             } 
                         } catch (Exception e) {
@@ -999,6 +1001,7 @@ public final class DlgPengeluaranHarian extends javax.swing.JDialog {
                 Sequel.AutoComitTrue();
                 if(sukses==true){
                     tabMode.removeRow(tbResep.getSelectedRow());
+                    LCount.setText(""+tabMode.getRowCount());
                     emptTeks();
                     hitung();
                 }
@@ -1026,7 +1029,6 @@ public final class DlgPengeluaranHarian extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        BtnCariActionPerformed(evt);
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             TCari.requestFocus();
@@ -1217,7 +1219,7 @@ public final class DlgPengeluaranHarian extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                         Valid.MyReportqry("rptPengeluaranHarian.jasper","report","::[ Data Pengeluaran Harian ]::",
                             "select pengeluaran_harian.no_keluar,pengeluaran_harian.tanggal, pengeluaran_harian.keterangan, pengeluaran_harian.biaya, pengeluaran_harian.nip, "+
                             "petugas.nama,pengeluaran_harian.kode_kategori,kategori_pengeluaran_harian.nama_kategori "+
@@ -1272,8 +1274,8 @@ public final class DlgPengeluaranHarian extends javax.swing.JDialog {
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
-            runBackground(() ->tampil());
             TCari.setText("");
+            runBackground(() ->tampil());
         }else{
             Valid.pindah(evt, BtnCari, NmPtg);
         }
@@ -1794,7 +1796,7 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
         if(tbResep.getSelectedRow()!= -1){
             Nomor.setText(tbResep.getValueAt(tbResep.getSelectedRow(),0).toString());
             NmKategori.setText(tbResep.getValueAt(tbResep.getSelectedRow(),2).toString().replaceAll(tbResep.getValueAt(tbResep.getSelectedRow(),6).toString()+" ",""));
-            Pengeluaran.setText(Valid.SetAngka5(Double.parseDouble(tbResep.getValueAt(tbResep.getSelectedRow(),4).toString())));
+            Pengeluaran.setText(new BigDecimal(tbResep.getValueAt(tbResep.getSelectedRow(),4).toString()).stripTrailingZeros().toPlainString());
             Keterangan.setText(tbResep.getValueAt(tbResep.getSelectedRow(),5).toString());
             KdKategori.setText(tbResep.getValueAt(tbResep.getSelectedRow(),6).toString());
             Valid.SetTgl(Tanggal,tbResep.getValueAt(tbResep.getSelectedRow(),1).toString());

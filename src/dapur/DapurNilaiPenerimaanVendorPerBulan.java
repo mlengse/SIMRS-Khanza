@@ -5,6 +5,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -454,7 +455,6 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        BtnCariActionPerformed(evt);
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             TCari.requestFocus();
@@ -692,25 +692,26 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                         Valid.panggilUrl2(f.toString());
                         break;
                     case "Laporan 5 (Jasper)":
-                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                        StringBuilder iyemcetak = new StringBuilder();
                         int row=tabMode.getRowCount();
                         for(i=0;i<row;i++){  
-                            Sequel.menyimpan("temporary","'"+i+"','"+
-                                            tabMode.getValueAt(i,0).toString()+"','"+
-                                            tabMode.getValueAt(i,1).toString()+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,2).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,3).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,4).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,5).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,6).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,7).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,8).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,9).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,10).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,11).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,12).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,13).toString()))+"','"+
-                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,14).toString()))+"','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi Penerimaan"); 
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString())).append("\",").
+                                            append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString())).append("\",").
+                                            append("\"temp3\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,2).toString())))).append("\",").
+                                            append("\"temp4\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,3).toString())))).append("\",").
+                                            append("\"temp5\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,4).toString())))).append("\",").
+                                            append("\"temp6\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,5).toString())))).append("\",").
+                                            append("\"temp7\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,6).toString())))).append("\",").
+                                            append("\"temp8\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,7).toString())))).append("\",").
+                                            append("\"temp9\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,8).toString())))).append("\",").
+                                            append("\"temp10\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,9).toString())))).append("\",").
+                                            append("\"temp11\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,10).toString())))).append("\",").
+                                            append("\"temp12\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,11).toString())))).append("\",").
+                                            append("\"temp13\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,12).toString())))).append("\",").
+                                            append("\"temp14\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,13).toString())))).append("\",").
+                                            append("\"temp15\":\"").append(Valid.teksJson(Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,14).toString())))).append("\"").
+                                        append("},");
                         }
                         Map<String, Object> param = new HashMap<>();    
                         param.put("namars",akses.getnamars());
@@ -719,8 +720,9 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-                        Valid.MyReportqry("rptDapurNilaiPenerimaanVendorPerBulan.jasper","report","::[ Nilai Penerimaan Vendor Dapur Per Bulan ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                        param.put("logo",cachelogo.getLogo()); 
+                        Valid.MyReportjson("rptDapurNilaiPenerimaanVendorPerBulan.jasper","report","::[ Nilai Penerimaan Vendor Dapur Per Bulan ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){
@@ -806,119 +808,64 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
 
     private void tampil() {
         Valid.tabelKosong(tabMode);
-        try{   
+        try{
+            kodejenis="";kodebarang="";
+            if(!Jenis.getSelectedItem().toString().equals("Semua")){
+                kodejenis=" and dapurbarang.jenis='"+Jenis.getSelectedItem().toString()+"' ";
+            }
+            if(!kdbar.getText().equals("")){
+                kodebarang=" and dapurbarang.kode_brng='"+kdbar.getText()+"' ";
+            }
+            
             ps=koneksi.prepareStatement(
-                    "select dapursuplier.kode_suplier,dapursuplier.nama_suplier from dapursuplier where "+
-                    "dapursuplier.kode_suplier like ? or dapursuplier.nama_suplier like ? order by dapursuplier.nama_suplier");
+                    "select dapursuplier.kode_suplier,dapursuplier.nama_suplier,ifnull(jumlah.januari,0) as januari,ifnull(jumlah.februari,0) as februari,ifnull(jumlah.maret,0) as maret,ifnull(jumlah.april,0) as april,ifnull(jumlah.mei,0) as mei,ifnull(jumlah.juni,0) as juni,ifnull(jumlah.juli,0) as juli,ifnull(jumlah.agustus,0) as agustus,ifnull(jumlah.september,0) as september,ifnull(jumlah.oktober,0) as oktober,ifnull(jumlah.november,0) as november,ifnull(jumlah.desember,0) as desember from dapursuplier left join "+
+                    "(select dapurpemesanan.kode_suplier,sum(if(month(dapurpemesanan.tgl_pesan)=1,dapurdetailpesan.total,0)) as januari,sum(if(month(dapurpemesanan.tgl_pesan)=2,dapurdetailpesan.total,0)) as februari,sum(if(month(dapurpemesanan.tgl_pesan)=3,dapurdetailpesan.total,0)) as maret,sum(if(month(dapurpemesanan.tgl_pesan)=4,dapurdetailpesan.total,0)) as april,sum(if(month(dapurpemesanan.tgl_pesan)=5,dapurdetailpesan.total,0)) as mei,sum(if(month(dapurpemesanan.tgl_pesan)=6,dapurdetailpesan.total,0)) as juni,sum(if(month(dapurpemesanan.tgl_pesan)=7,dapurdetailpesan.total,0)) as juli,sum(if(month(dapurpemesanan.tgl_pesan)=8,dapurdetailpesan.total,0)) as agustus,sum(if(month(dapurpemesanan.tgl_pesan)=9,dapurdetailpesan.total,0)) as september,sum(if(month(dapurpemesanan.tgl_pesan)=10,dapurdetailpesan.total,0)) as oktober,sum(if(month(dapurpemesanan.tgl_pesan)=11,dapurdetailpesan.total,0)) as november,sum(if(month(dapurpemesanan.tgl_pesan)=12,dapurdetailpesan.total,0)) as desember from dapurpemesanan "+
+                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
+                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
+                            "where dapurpemesanan.tgl_pesan between '"+ThnCari.getSelectedItem().toString()+"-01-01' and '"+ThnCari.getSelectedItem().toString()+"-12-31' "+
+                            kodejenis+kodebarang+"group by dapurpemesanan.kode_suplier) jumlah on jumlah.kode_suplier=dapursuplier.kode_suplier "+
+                    "where dapursuplier.kode_suplier like ? or dapursuplier.nama_suplier like ? order by dapursuplier.nama_suplier");
             try {
                 ps.setString(1,"%"+TCari.getText().trim()+"%");
                 ps.setString(2,"%"+TCari.getText().trim()+"%");
                 rs=ps.executeQuery();
-                kodejenis="";kodebarang="";
-                if(!Jenis.getSelectedItem().toString().equals("Semua")){
-                    kodejenis=" and dapurbarang.jenis='"+Jenis.getSelectedItem().toString()+"' ";
-                }
-                if(!kdbar.getText().equals("")){
-                    kodebarang=" and dapurbarang.kode_brng='"+kdbar.getText()+"' ";
-                }
-                
                 totaltagihan=0;totaljanuari=0;totalfebruari=0;totalmaret=0;totalapril=0;totalmei=0;totaljuni=0;totaljuli=0;
                 totalagustus=0;totalseptember=0;totaloktober=0;totalnovember=0;totaldesember=0;
                 while(rs.next()){
-                    januari=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-01' "+
-                            kodejenis+kodebarang);
+                    januari=rs.getDouble("januari");
                     totaljanuari=totaljanuari+januari;
                     
-                    februari=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-02' "+
-                            kodejenis+kodebarang);
+                    februari=rs.getDouble("februari");
                     totalfebruari=totalfebruari+februari;
                     
-                    maret=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-03' "+
-                            kodejenis+kodebarang);
+                    maret=rs.getDouble("maret");
                     totalmaret=totalmaret+maret;
                     
-                    april=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-04' "+
-                            kodejenis+kodebarang);
+                    april=rs.getDouble("april");
                     totalapril=totalapril+april;
                     
-                    mei=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-05' "+
-                            kodejenis+kodebarang);
+                    mei=rs.getDouble("mei");
                     totalmei=totalmei+mei;
                     
-                    juni=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-06' "+
-                            kodejenis+kodebarang);
+                    juni=rs.getDouble("juni");
                     totaljuni=totaljuni+juni;
                     
-                    juli=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-07' "+
-                            kodejenis+kodebarang);
+                    juli=rs.getDouble("juli");
                     totaljuli=totaljuli+juli;
                     
-                    agustus=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-08' "+
-                            kodejenis+kodebarang);
+                    agustus=rs.getDouble("agustus");
                     totalagustus=totalagustus+agustus;
                     
-                    september=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-09' "+
-                            kodejenis+kodebarang);
+                    september=rs.getDouble("september");
                     totalseptember=totalseptember+september;
                     
-                    oktober=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-10' "+
-                            kodejenis+kodebarang);
+                    oktober=rs.getDouble("oktober");
                     totaloktober=totaloktober+oktober;
                     
-                    november=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-11' "+
-                            kodejenis+kodebarang);
+                    november=rs.getDouble("november");
                     totalnovember=totalnovember+november;
                     
-                    desember=Sequel.cariIsiAngka("select sum(dapurdetailpesan.total) as total from dapurpemesanan "+
-                            "inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur "+
-                            "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng "+
-                            "where dapurpemesanan.kode_suplier='"+rs.getString("kode_suplier")+"' and "+
-                            "left(dapurpemesanan.tgl_pesan,7)='"+ThnCari.getSelectedItem().toString()+"-12' "+
-                            kodejenis+kodebarang);
+                    desember=rs.getDouble("desember");
                     totaldesember=totaldesember+desember;
                     
                     tagihan=januari+februari+maret+april+mei+juni+juli+agustus+september+oktober+november+desember;

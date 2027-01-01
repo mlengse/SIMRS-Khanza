@@ -51,7 +51,7 @@ public final class SatuSehatKirimSpecimenRadiologi extends javax.swing.JDialog {
     private PreparedStatement ps;
     private ResultSet rs;   
     private int i=0;
-    private String link="",json="",idpasien="";
+    private String link="",idsatusehat="",json="",idpasien="";
     private ApiSatuSehat api=new ApiSatuSehat();
     private HttpHeaders headers ;
     private HttpEntity requestEntity;
@@ -139,6 +139,7 @@ public final class SatuSehatKirimSpecimenRadiologi extends javax.swing.JDialog {
         
         try {
             link=koneksiDB.URLFHIRSATUSEHAT();
+            idsatusehat=koneksiDB.IDSATUSEHAT();
         } catch (Exception e) {
             System.out.println("Notif : "+e);
         }  
@@ -615,7 +616,7 @@ public final class SatuSehatKirimSpecimenRadiologi extends javax.swing.JDialog {
                                     "\"resourceType\": \"Specimen\"," +
                                     "\"identifier\": [" +
                                         "{" +
-                                            "\"system\": \"http://sys-ids.kemkes.go.id/specimen/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                            "\"system\": \"http://sys-ids.kemkes.go.id/specimen/"+idsatusehat+"\"," +
                                             "\"value\": \""+tbObat.getValueAt(i,5).toString()+"."+tbObat.getValueAt(i,12).toString()+"\"" +
                                         "}" +
                                     "]," +
@@ -625,13 +626,13 @@ public final class SatuSehatKirimSpecimenRadiologi extends javax.swing.JDialog {
                                             "{" +
                                                 "\"system\": \""+tbObat.getValueAt(i,9).toString()+"\"," +
                                                 "\"code\": \""+tbObat.getValueAt(i,8).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,10).toString()+"\"" +
+                                                "\"display\": \""+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "]" +
                                     "}," +
                                     "\"subject\": {" +
                                         "\"reference\": \"Patient/"+idpasien+"\"," +
-                                        "\"display\": \""+tbObat.getValueAt(i,3).toString()+"\"" +
+                                        "\"display\": \""+tbObat.getValueAt(i,3).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"request\": [" +
                                         "{" +
@@ -691,7 +692,7 @@ public final class SatuSehatKirimSpecimenRadiologi extends javax.swing.JDialog {
                                     "\"id\": \""+tbObat.getValueAt(i,13).toString()+"\"," +
                                     "\"identifier\": [" +
                                         "{" +
-                                            "\"system\": \"http://sys-ids.kemkes.go.id/specimen/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                            "\"system\": \"http://sys-ids.kemkes.go.id/specimen/"+idsatusehat+"\"," +
                                             "\"value\": \""+tbObat.getValueAt(i,5).toString()+"."+tbObat.getValueAt(i,12).toString()+"\"" +
                                         "}" +
                                     "]," +
@@ -701,13 +702,13 @@ public final class SatuSehatKirimSpecimenRadiologi extends javax.swing.JDialog {
                                             "{" +
                                                 "\"system\": \""+tbObat.getValueAt(i,9).toString()+"\"," +
                                                 "\"code\": \""+tbObat.getValueAt(i,8).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,10).toString()+"\"" +
+                                                "\"display\": \""+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "]" +
                                     "}," +
                                     "\"subject\": {" +
                                         "\"reference\": \"Patient/"+idpasien+"\"," +
-                                        "\"display\": \""+tbObat.getValueAt(i,3).toString()+"\"" +
+                                        "\"display\": \""+tbObat.getValueAt(i,3).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"request\": [" +
                                         "{" +
@@ -829,7 +830,7 @@ public final class SatuSehatKirimSpecimenRadiologi extends javax.swing.JDialog {
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
                    "left join satu_sehat_specimen_radiologi on satu_sehat_servicerequest_radiologi.noorder=satu_sehat_specimen_radiologi.noorder "+
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=satu_sehat_specimen_radiologi.kd_jenis_prw "+
-                   "where reg_periksa.tgl_registrasi between ? and ? "+
+                   "where permintaan_radiologi.tgl_sampel<>'0000-00-00' and reg_periksa.tgl_registrasi between ? and ? "+
                    (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
                    "pasien.nm_pasien like ? or pasien.no_ktp like ? or jns_perawatan_radiologi.nm_perawatan like ? or "+
                    "satu_sehat_mapping_radiologi.sampel_code like ? or permintaan_radiologi.noorder like ?)"));

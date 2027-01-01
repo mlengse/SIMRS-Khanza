@@ -18,6 +18,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -226,6 +227,7 @@ public class DlgBarang extends javax.swing.JDialog {
         kdjns.setDocument(new batasInput((byte) 4).getKata(kdjns));
         kdgolongan.setDocument(new batasInput((byte) 4).getKata(kdgolongan));
         kdkategori.setDocument(new batasInput((byte) 4).getKata(kdkategori));
+        TCari.setDocument(new batasInput((byte)100).getKata(TCari));
         KdIF.setDocument(new batasInput((byte) 5).getKata(KdIF));
 
         ChkInput.setSelected(false);
@@ -1524,7 +1526,6 @@ public class DlgBarang extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        BtnCariActionPerformed(evt);
         if (tabMode.getRowCount() == 0) {
             JOptionPane.showMessageDialog(null, "Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnBatal.requestFocus();
@@ -1873,7 +1874,7 @@ public class DlgBarang extends javax.swing.JDialog {
                         param.put("propinsirs", akses.getpropinsirs());
                         param.put("kontakrs", akses.getkontakrs());
                         param.put("emailrs", akses.getemailrs());
-                        param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo", cachelogo.getLogo());
                         if(TCari.getText().trim().equals("")){
                             Valid.MyReportqry("rptBarang.jasper", "report", "::[ Data Barang ]::", 
                                     "select databarang.kode_brng, databarang.nama_brng,databarang.kode_satbesar,satuanbesar.satuan as satuanbesar, "
@@ -2219,7 +2220,6 @@ private void stok_minimalKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:ev
 
     private void ppBarcodeBtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppBarcodeBtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        BtnCariActionPerformed(evt);
         if (tabMode.getRowCount() == 0) {
             JOptionPane.showMessageDialog(null, "Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnBatal.requestFocus();
@@ -2231,7 +2231,7 @@ private void stok_minimalKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:ev
             param.put("propinsirs", akses.getpropinsirs());
             param.put("kontakrs", akses.getkontakrs());
             param.put("emailrs", akses.getemailrs());
-            param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
+            param.put("logo", cachelogo.getLogo());
             Valid.MyReportqry("rptBarcodeBarang.jasper", "report", "::[ Data Barang ]::", 
                    "select databarang.kode_brng, databarang.nama_brng, "
                     + " databarang.kode_sat,kodesatuan.satuan,databarang.letak_barang, databarang.h_beli,"
@@ -2276,10 +2276,14 @@ private void stok_minimalKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:ev
 
             if (jml > 0) {
                 this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
-                jml = Math.round(jml / 3);
+                StringBuilder iyemcetak = new StringBuilder();
+                jml = (int) Math.ceil(jml / 3.0);
                 for (int i = 0; i < jml; i++) {
-                    Sequel.menyimpan("temporary", "'"+i+"','" + Kd.getText() + "','" + Kd.getText() + "','" + Kd.getText() + "','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'", "Barcode");
+                    iyemcetak.append("{").
+                                    append("\"temp1\":\"").append(Valid.teksJson(Kd.getText())).append("\",").
+                                    append("\"temp2\":\"").append(Valid.teksJson(Kd.getText())).append("\",").
+                                    append("\"temp3\":\"").append(Valid.teksJson(Kd.getText())).append("\"").
+                                append("},");
                 }
                 Map<String, Object> param = new HashMap<>();
                 param.put("namars", akses.getnamars());
@@ -2288,8 +2292,9 @@ private void stok_minimalKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:ev
                 param.put("propinsirs", akses.getpropinsirs());
                 param.put("kontakrs", akses.getkontakrs());
                 param.put("emailrs", akses.getemailrs());
-                param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
-                Valid.MyReportqry("rptBarcodeItem.jasper", "report", "::[ Barcode Perbarang ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                param.put("logo", cachelogo.getLogo());
+                Valid.MyReportjson("rptBarcodeItem.jasper","report","::[ Barcode Perbarang ]::",iyemcetak,param);
+                iyemcetak=null;
                 this.setCursor(Cursor.getDefaultCursor());
             }
         }
@@ -2887,7 +2892,7 @@ private void KapasitasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                             rs.getDouble("stokminimal"),
                             rs.getString("kdjns"),
                             rs.getString("nama"),
-                            rs.getString("expire"),
+                            Objects.toString(rs.getString("expire"),""),
                             rs.getString("kode_industri"),
                             rs.getString("nama_industri"),
                             rs.getString("kode_kategori"),
@@ -3096,7 +3101,7 @@ private void KapasitasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                         rs.getDouble("stokminimal"),
                         rs.getString("kdjns"),
                         rs.getString("nama"),
-                        rs.getString("expire"),
+                        Objects.toString(rs.getString("expire"),""),
                         rs.getString("kode_industri"),
                         rs.getString("nama_industri"),
                         rs.getString("kode_kategori"),
@@ -3251,7 +3256,7 @@ private void KapasitasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                         rs.getDouble("stokminimal"),
                         rs.getString("kdjns"),
                         rs.getString("nama"),
-                        rs.getString("expire"),
+                        Objects.toString(rs.getString("expire"),""),
                         rs.getString("kode_industri"),
                         rs.getString("nama_industri"),
                         rs.getString("kode_kategori"),
@@ -3353,7 +3358,7 @@ private void KapasitasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                                 rs.getDouble("stokminimal"),
                                 rs.getString("kdjns"),
                                 rs.getString("nama"),
-                                rs.getString("expire"),
+                                Objects.toString(rs.getString("expire"),""),
                                 rs.getString("kode_industri"),
                                 rs.getString("nama_industri"),
                                 rs.getString("kode_kategori"),
@@ -3429,7 +3434,7 @@ private void KapasitasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                                 rs.getDouble("stokminimal"),
                                 rs.getString("kdjns"),
                                 rs.getString("nama"),
-                                rs.getString("expire"),
+                                Objects.toString(rs.getString("expire"),""),
                                 rs.getString("kode_industri"),
                                 rs.getString("nama_industri"),
                                 rs.getString("kode_kategori"),

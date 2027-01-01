@@ -20,6 +20,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import javax.swing.text.Document;
@@ -33,6 +34,7 @@ import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -63,7 +65,7 @@ public final class KeuanganBayarBebanHutangLain extends javax.swing.JDialog {
     private validasi Valid=new validasi();    
     private Jurnal jur=new Jurnal();
     private Connection koneksi=koneksiDB.condb();
-    private double total=0,sisahutang=0;
+    private double total=0,sisahutang=0,biayatransaksi=0;
     private PreparedStatement ps;
     private ResultSet rs;
     private String koderekening="",kontraakun="",namakontraakun="",Host_to_Host_Bank_Mandiri="",Akun_Biaya_Mandiri="",kodemcm="",norekening="";
@@ -850,7 +852,7 @@ public final class KeuanganBayarBebanHutangLain extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void NoHutangKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_NoHutangKeyPressed
-        Valid.pindah(evt,TCari,NoHutang);
+        Valid.pindah(evt,TCari,Tanggal);
 }//GEN-LAST:event_NoHutangKeyPressed
 
     private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSimpanActionPerformed
@@ -893,34 +895,34 @@ public final class KeuanganBayarBebanHutangLain extends javax.swing.JDialog {
                     if(koderekening.equals("")){
                         JOptionPane.showMessageDialog(null,"Terjadi kesalahan akun bayar, silahkan hubungi administrator..!!");
                     }else{
+                        kontraakun="";
+                        namakontraakun="";
+                        try {
+                            myObj = new FileReader("./cache/pemberihutang.iyem");
+                            root = mapper.readTree(myObj);
+                            response = root.path("pemberihutang");
+                            if(response.isArray()){
+                               for(JsonNode list:response){
+                                   if(list.path("Kode").asText().equals(KdPemberiHutang.getText())){
+                                        kontraakun=list.path("KodeRekening").asText();
+                                        namakontraakun=list.path("NamaRekening").asText();
+                                   }
+                               }
+                            }
+                            myObj.close();
+                        } catch (Exception e) {
+                            sukses=false;
+                        } finally {
+                            if (myObj != null) try { myObj.close(); } catch (Exception e) {}
+                            response = null;
+                            root = null;
+                        }
+
                         if(koderekening.equals(Host_to_Host_Bank_Mandiri)){
                             Valid.autoNomer3("select ifnull(MAX(CONVERT(RIGHT(pembayaran_pihak_ke3_bankmandiri.nomor_pembayaran,6),signed)),0) from pembayaran_pihak_ke3_bankmandiri where left(pembayaran_pihak_ke3_bankmandiri.tgl_pembayaran,10)='"+Valid.SetTgl(Tanggal.getSelectedItem()+"")+"' ",kodemcm+"14"+Tanggal.getSelectedItem().toString().replaceAll("-",""),6,NoBukti); 
                             DlgBayarMandiri.setLocationRelativeTo(internalFrame1);
                             DlgBayarMandiri.setVisible(true);
                         }else{
-                            kontraakun="";
-                            namakontraakun="";
-                            try {
-                                myObj = new FileReader("./cache/pemberihutang.iyem");
-                                root = mapper.readTree(myObj);
-                                response = root.path("pemberihutang");
-                                if(response.isArray()){
-                                   for(JsonNode list:response){
-                                       if(list.path("Kode").asText().equals(KdPemberiHutang.getText())){
-                                            kontraakun=list.path("KodeRekening").asText();  
-                                            namakontraakun=list.path("NamaRekening").asText();  
-                                       }
-                                   }
-                                }
-                                myObj.close();
-                            } catch (Exception e) {
-                                sukses=false;
-                            } finally {
-                                if (myObj != null) try { myObj.close(); } catch (Exception e) {}
-                                response = null;
-                                root = null;
-                            }
-
                             Sequel.AutoComitFalse();
                             sukses=true;
                             if(Sequel.menyimpantf("bayar_beban_hutang_lain","?,?,?,?,?,?,?,?","Pembayaran",8,new String[]{
@@ -1016,15 +1018,27 @@ public final class KeuanganBayarBebanHutangLain extends javax.swing.JDialog {
                     root = null;
                 }
                 Sequel.mengedit("beban_hutang_lain","no_hutang='"+tbKamar.getValueAt(tbKamar.getSelectedRow(),5).toString()+"'","status='Belum Lunas', sisahutang=sisahutang+"+tbKamar.getValueAt(tbKamar.getSelectedRow(),3).toString());                      
-                Sequel.queryu("delete from tampjurnal");                    
+                biayatransaksi=0;
+                if(tbKamar.getValueAt(tbKamar.getSelectedRow(),6).toString().equals(Host_to_Host_Bank_Mandiri)){
+                    biayatransaksi=Sequel.cariIsiAngka2("select ifnull(sum(detailjurnal.debet)-sum(detailjurnal.kredit),0) from detailjurnal inner join jurnal on detailjurnal.no_jurnal=jurnal.no_jurnal where jurnal.no_bukti=? and detailjurnal.kd_rek=?",tbKamar.getValueAt(tbKamar.getSelectedRow(),8).toString(),Akun_Biaya_Mandiri);
+                    Sequel.meghapus("pembayaran_pihak_ke3_bankmandiri","nomor_pembayaran",tbKamar.getValueAt(tbKamar.getSelectedRow(),8).toString());
+                }
+                Sequel.queryu("delete from tampjurnal");
+                if(biayatransaksi>0){
+                    if(Sequel.menyimpantf2("tampjurnal","?,?,?,?","Rekening",4,new String[]{
+                        Akun_Biaya_Mandiri,"BIAYA TRANSAKSI","0",biayatransaksi+""
+                    })==false){
+                        sukses=false;
+                    }
+                }
                 if(Sequel.menyimpantf2("tampjurnal","'"+kontraakun+"','"+namakontraakun+"','0','"+tbKamar.getValueAt(tbKamar.getSelectedRow(),3).toString()+"'","Rekening")==false){
                     sukses=false;
                 }   
-                if(Sequel.menyimpantf2("tampjurnal","'"+tbKamar.getValueAt(tbKamar.getSelectedRow(),6).toString()+"','"+tbKamar.getValueAt(tbKamar.getSelectedRow(),7).toString()+"','"+tbKamar.getValueAt(tbKamar.getSelectedRow(),3).toString()+"','0'","Rekening")==false){
+                if(Sequel.menyimpantf2("tampjurnal","'"+tbKamar.getValueAt(tbKamar.getSelectedRow(),6).toString()+"','"+tbKamar.getValueAt(tbKamar.getSelectedRow(),7).toString()+"','"+(biayatransaksi+Double.parseDouble(tbKamar.getValueAt(tbKamar.getSelectedRow(),3).toString()))+"','0'","Rekening")==false){
                     sukses=false;
                 } 
                 if(sukses==true){
-                    sukses=jur.simpanJurnal(NoBukti.getText(),"U","PEMBATALAN BAYAR BEBAN HUTANG LAIN NO.HUTANG "+NoHutang.getText()+", OLEH "+akses.getkode());
+                    sukses=jur.simpanJurnal(tbKamar.getValueAt(tbKamar.getSelectedRow(),8).toString(),"U","PEMBATALAN BAYAR BEBAN HUTANG LAIN NO.HUTANG "+tbKamar.getValueAt(tbKamar.getSelectedRow(),5).toString()+", OLEH "+akses.getkode());
                 }     
             }else{
                 sukses=false;
@@ -1071,7 +1085,6 @@ public final class KeuanganBayarBebanHutangLain extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        BtnCariActionPerformed(evt);
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnKeluar.requestFocus();
@@ -1274,7 +1287,7 @@ public final class KeuanganBayarBebanHutangLain extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
                         Valid.MyReportqry("rptBayarBebanHutangLain.jasper","report","::[ Bayar Beban Hutang Lain ]::",
                             "select bayar_beban_hutang_lain.tgl_bayar, bayar_beban_hutang_lain.kode_pemberi_hutang,pemberi_hutang_lain.nama_pemberi_hutang, bayar_beban_hutang_lain.besar_cicilan,"+
                             "bayar_beban_hutang_lain.keterangan, bayar_beban_hutang_lain.no_hutang,bayar_beban_hutang_lain.nama_bayar,bayar_beban_hutang_lain.no_bukti from bayar_beban_hutang_lain "+
@@ -1456,13 +1469,31 @@ private void BtnPeminjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         if(NoHutang.getText().trim().equals("")){
             Valid.textKosong(NoHutang,"No.Hutang");
         }else{
-            if(Sequel.cariInteger("select count(no_hutang) from beban_hutang_lain where no_hutang=?",NoHutang.getText())>0){
-                KdPemberiHutang.setText(Sequel.cariIsi("select kode_pemberi_hutang from beban_hutang_lain where no_hutang=?",NoHutang.getText()));
-                NmPemberiHutang.setText(Sequel.cariIsi("select nama_pemberi_hutang from pemberi_hutang_lain where kode_pemberi_hutang=?",KdPemberiHutang.getText()));
-                sisahutang=Sequel.cariIsiAngka("SELECT sisahutang FROM beban_hutang_lain where no_hutang=?",NoHutang.getText());
-                Sisa.setText(Valid.SetAngka(Valid.roundUp(sisahutang,100)));
-            }else{
-                JOptionPane.showMessageDialog(null,"No.Hutang tidak ditemukan......!!!");
+            try {
+                ps=koneksi.prepareStatement("select beban_hutang_lain.kode_pemberi_hutang,pemberi_hutang_lain.nama_pemberi_hutang,beban_hutang_lain.sisahutang from beban_hutang_lain inner join pemberi_hutang_lain on beban_hutang_lain.kode_pemberi_hutang=pemberi_hutang_lain.kode_pemberi_hutang where beban_hutang_lain.no_hutang=?");
+                try {
+                    ps.setString(1,NoHutang.getText());
+                    rs=ps.executeQuery();
+                    if(rs.next()){
+                        KdPemberiHutang.setText(rs.getString("kode_pemberi_hutang"));
+                        NmPemberiHutang.setText(rs.getString("nama_pemberi_hutang"));
+                        sisahutang=rs.getDouble("sisahutang");
+                        Sisa.setText(Valid.SetAngka(Valid.roundUp(sisahutang,100)));
+                    }else{
+                        JOptionPane.showMessageDialog(null,"No.Hutang tidak ditemukan......!!!");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif : "+e);
+                } finally{
+                    if(rs!=null){
+                        rs.close();
+                    }
+                    if(ps!=null){
+                        ps.close();
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Notif : "+e);
             }
         }
     }//GEN-LAST:event_BtnCari1ActionPerformed
@@ -1514,7 +1545,7 @@ private void BtnPeminjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         if(evt.getKeyCode()==KeyEvent.VK_UP){
             BtnPeminjamActionPerformed(null);
         }else{
-            Valid.pindah(evt,AkunBayar,NoBukti);
+            Valid.pindah(evt,Tanggal,Cicilan);
         }
     }//GEN-LAST:event_KdPemberiHutangKeyPressed
 
@@ -1570,11 +1601,18 @@ private void BtnPeminjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                         Sequel.mengedit("beban_hutang_lain","no_hutang='"+NoHutang.getText()+"'","status='Sudah Lunas'");
                     }   
                     Sequel.mengedit("beban_hutang_lain","no_hutang='"+NoHutang.getText()+"'","sisahutang=sisahutang-"+Cicilan.getText());
-                    Sequel.queryu("delete from tampjurnal");                    
+                    Sequel.queryu("delete from tampjurnal");
+                    if(Valid.SetAngka(BiayaTransaksi.getText())>0){
+                        if(Sequel.menyimpantf2("tampjurnal","?,?,?,?","Rekening",4,new String[]{
+                            Akun_Biaya_Mandiri,"BIAYA TRANSAKSI",BiayaTransaksi.getText(),"0"
+                        })==false){
+                            sukses=false;
+                        }
+                    }
                     if(Sequel.menyimpantf2("tampjurnal","'"+kontraakun+"','"+namakontraakun+"','"+Cicilan.getText()+"','0'","Rekening")==false){
                         sukses=false;
                     }    
-                    if(Sequel.menyimpantf2("tampjurnal","'"+koderekening+"','"+AkunBayar.getSelectedItem()+"','0','"+Cicilan.getText()+"'","Rekening")==false){
+                    if(Sequel.menyimpantf2("tampjurnal","'"+koderekening+"','"+AkunBayar.getSelectedItem()+"','0','"+(Valid.SetAngka(BiayaTransaksi.getText())+Valid.SetAngka(Cicilan.getText()))+"'","Rekening")==false){
                         sukses=false;
                     } 
                     if(sukses==true){
@@ -1831,7 +1869,7 @@ private void BtnPeminjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         if(row!= -1){
             KdPemberiHutang.setText(tbKamar.getValueAt(row,1).toString());
             NmPemberiHutang.setText(tbKamar.getValueAt(row,2).toString());
-            Cicilan.setText(Valid.SetAngka5(Double.parseDouble(tbKamar.getValueAt(row,3).toString())));
+            Cicilan.setText(new BigDecimal(tbKamar.getValueAt(row,3).toString()).stripTrailingZeros().toPlainString());
             Keterangan.setText(tbKamar.getValueAt(row,4).toString());
             NoHutang.setText(tbKamar.getValueAt(row,5).toString());
             NoBukti.setText(tbKamar.getValueAt(row,8).toString());

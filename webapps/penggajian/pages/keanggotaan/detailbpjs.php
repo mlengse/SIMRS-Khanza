@@ -1,7 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 <div id="post">
     <div align="center" class="link">
@@ -14,10 +16,10 @@
     <div class="entry">
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $action  = isset($_GET['action'])?$_GET['action']:NULL;
-		$stts    = validTeks(str_replace("_"," ",isset($_GET['stts']))?str_replace("_"," ",$_GET['stts']):NULL);
-                $biaya   = validangka(isset($_GET['biaya'])?$_GET['biaya']:NULL);
-                echo "<input type=hidden name=stts  value=$stts><input type=hidden name=action value=$action>";
+                $action  = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+		$stts    = validTeks(isset($iyem['stts'])?$iyem['stts']:NULL);
+                $biaya   = validangka(isset($iyem['biaya'])?$iyem['biaya']:NULL);
+                echo "<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -37,14 +39,14 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $stts     = validTeks(trim($_POST['stts']));
-                    $biaya    = validangka(trim($_POST['biaya']));
-                    if ((isset($stts))&&(isset($biaya))) {
+                    $stts     = validTeks(trim(isset($_POST['stts'])?$_POST['stts']:""));
+                    $biaya    = validangka(trim(isset($_POST['biaya'])?$_POST['biaya']:""));
+                    if (($stts!=="")&&($biaya!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {
                                     Tambah(" bpjs "," '$stts','$biaya' "," Status Keanggotaan BPJS ");
-                                    echo"<meta http-equiv='refresh' content='1;URL=?act=DetailBpjs&action=TAMBAH&stts='$stts'>";
+                                    echo"<meta http-equiv='refresh' content='1;URL=?act=DetailBpjs&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("stts"=>$stts)),"e")."'>";
                                 } catch(mysqli_sql_exception $e) {
                                     if($e->getCode()==1062){
                                         echo "<b style='color:red'>Status keanggotaan sudah ada..!!!</b>";
@@ -56,7 +58,7 @@
 			    case "UBAH":
                                 try {
                                     Ubah(" bpjs ","biaya='$biaya' WHERE stts='$stts'  "," Status Keanggotaan BPJS ");
-                                    echo"<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=DetailBpjs&action=TAMBAH&stts='$stts'></head><body></body></html>";
+                                    echo"<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=DetailBpjs&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("stts"=>$stts)),"e")."'></head><body></body></html>";
                                 } catch(mysqli_sql_exception $e) {
                                     echo "<b style='color:red'>Gagal mengubah</b>";
                                 }
@@ -72,7 +74,7 @@
                 $_sql   = "SELECT bpjs.stts,bpjs.biaya from bpjs ORDER BY bpjs.stts ASC ";
                 $hasil  = bukaquery($_sql);
                 $jumlah = mysqli_num_rows($hasil);
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='12%'><div align='center'>Proses</div></td>
@@ -83,8 +85,8 @@
                       echo "<tr class='isi'>
                                 <td>
                                     <center>
-			      <a href=?act=DetailBpjs&action=UBAH&stts=".str_replace(" ","_",$baris[0])."&biaya=".$baris[1].">[edit]</a>";?>
-                                      <a href="?act=DetailBpjs&action=HAPUS&stts=<?php print $baris[0] ?>" >[hapus]</a>
+			      <a href=?act=DetailBpjs&action=UBAH&iyem=".encrypt_decrypt(json_encode(array("stts"=>$baris[0],"biaya"=>$baris[1])),"e").">[edit]</a>";?>
+                                      <a href="?act=DetailBpjs&action=HAPUS&iyem=<?php echo encrypt_decrypt(json_encode(array("stts"=>$baris[0])),"e"); ?>" >[hapus]</a>
                             <?php
                             echo "</center>
                                 </td>
@@ -108,7 +110,7 @@
         <?php
             if ($action=="HAPUS") {
                 try {
-                    Hapus(" bpjs "," stts ='".$stts."' ","?act=DetailBpjs&action=TAMBAH&stts=$stts");
+                    Hapus(" bpjs "," stts ='".$stts."' ","?act=DetailBpjs&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("stts"=>$stts)),"e"));
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }

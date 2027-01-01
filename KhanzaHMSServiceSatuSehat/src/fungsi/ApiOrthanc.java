@@ -39,6 +39,7 @@ public class ApiOrthanc {
     private SSLSocketFactory sslFactory;
     private Scheme scheme;
     private HttpComponentsClientHttpRequestFactory factory;
+    private RestTemplate rest;
     private String auth,authEncrypt,requestJson;
     private byte[] encodedBytes;
     private int i=1;
@@ -59,9 +60,10 @@ public class ApiOrthanc {
     
     public JsonNode AmbilSeries(String Norm,String Tanggal1,String Tanggal2){
         System.out.println("Percobaan Mengambil Photo Pasien : "+Norm);
+        root=mapper.createArrayNode();
         try{
             headers = new HttpHeaders();
-            System.out.println("Auth : "+authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
             headers.add("Authorization", "Basic "+authEncrypt);
             requestJson = "{"+
                               "\"Level\": \"Study\","+
@@ -87,7 +89,7 @@ public class ApiOrthanc {
         System.out.println("Percobaan Mengambil Gambar PNG : "+NoRawat+", Series : "+Series);
         try{
             headers = new HttpHeaders();
-            System.out.println("Auth : "+authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
             headers.add("Authorization", "Basic "+authEncrypt);
             requestEntity = new HttpEntity(headers);
             System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/series/"+Series);
@@ -119,7 +121,7 @@ public class ApiOrthanc {
         System.out.println("Percobaan Mengambil Gambar JPG : "+NoRawat+", Series : "+Series);
         try{
             headers = new HttpHeaders();
-            System.out.println("Auth : "+authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
             headers.add("Authorization", "Basic "+authEncrypt);
             requestEntity = new HttpEntity(headers);
             System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/series/"+Series);
@@ -151,7 +153,7 @@ public class ApiOrthanc {
         System.out.println("Percobaan Mengambil Gambar BMP : "+NoRawat+", Series : "+Series);
         try{
             headers = new HttpHeaders();
-            System.out.println("Auth : "+authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
             headers.add("Authorization", "Basic "+authEncrypt);
             requestEntity = new HttpEntity(headers);
             System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/series/"+Series);
@@ -183,7 +185,7 @@ public class ApiOrthanc {
         System.out.println("Percobaan Mengambil Gambar DCM : "+NoRawat+", Series : "+Series);
         try{
             headers = new HttpHeaders();
-            System.out.println("Auth : "+authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
             headers.add("Authorization", "Basic "+authEncrypt);
             requestEntity = new HttpEntity(headers);
             System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/series/"+Series);
@@ -254,20 +256,24 @@ public class ApiOrthanc {
         }
     }
     
-    public RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
-        sslContext = SSLContext.getInstance("SSL");
-        TrustManager[] trustManagers= {
-            new X509TrustManager() {
-                public X509Certificate[] getAcceptedIssuers() {return null;}
-                public void checkServerTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
-                public void checkClientTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
-            }
-        };
-        sslContext.init(null,trustManagers , new SecureRandom());
-        sslFactory=new SSLSocketFactory(sslContext,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-        scheme=new Scheme("https",443,sslFactory);
-        factory=new HttpComponentsClientHttpRequestFactory();
-        factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
-        return new RestTemplate(factory);
+    //koneksi dipakai ulang, sebelumnya setiap permintaan membuat HttpClient baru yang tidak pernah ditutup
+    public synchronized RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
+        if(rest==null){
+            sslContext = SSLContext.getInstance("SSL");
+            TrustManager[] trustManagers= {
+                new X509TrustManager() {
+                    public X509Certificate[] getAcceptedIssuers() {return null;}
+                    public void checkServerTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
+                    public void checkClientTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
+                }
+            };
+            sslContext.init(null,trustManagers , new SecureRandom());
+            sslFactory=new SSLSocketFactory(sslContext,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
+            scheme=new Scheme("https",443,sslFactory);
+            factory=new HttpComponentsClientHttpRequestFactory();
+            factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
+            rest=new RestTemplate(factory);
+        }
+        return rest;
     }
 }

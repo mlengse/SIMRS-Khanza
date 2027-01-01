@@ -1,7 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 <div id="post">
     <div align="center" class="link">
@@ -13,23 +15,25 @@
         <form name="frm_pelatihan" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action      = isset($_GET['action'])?$_GET['action']:NULL;
-                $kode        = validTeks(str_replace("_"," ",isset($_GET['kode']))?str_replace("_"," ",$_GET['kode']):NULL);
-                if($action == "TAMBAH"){
-                    $kode      = validTeks(str_replace("_"," ",isset($_GET['kode']))?str_replace("_"," ",$_GET['kode']):NULL);
+                $action      = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $kode        = validTeks(isset($iyem['kode'])?$iyem['kode']:NULL);
+                if($action != "UBAH"){
                     $nama      = "";
                     $tnj       = "";
                     $indek     = "";
-                }else if($action == "UBAH"){
+                }else{
                     $_sql      = "SELECT * FROM jnj_jabatan WHERE jnj_jabatan.kode='$kode'";
                     $hasil     = bukaquery($_sql);
                     $baris     = mysqli_fetch_row($hasil);
+                    if(!$baris){
+                        $baris = array_fill(0,4,"");
+                    }
                     $kode      = $baris[0];
                     $nama      = $baris[1];
                     $tnj       = $baris[2];
                     $indek     = $baris[3];
                 }
-                echo"<input type=hidden name=kode value=$kode><input type=hidden name=action value=$action>";
+                echo"<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -61,11 +65,11 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $kode    = validTeks(trim($_POST['kode']));
-                    $nama    = validTeks(trim($_POST['nama']));
-                    $tnj     = validangka(trim($_POST['tnj']));
-                    $indek   = validangka(trim($_POST['indek']));
-                    if ((isset($kode))&&(isset($nama))&&(isset($tnj))&&(isset($indek))) {
+                    $kode    = validTeks(trim(isset($_POST['kode'])?$_POST['kode']:""));
+                    $nama    = validTeks(trim(isset($_POST['nama'])?$_POST['nama']:""));
+                    $tnj     = validangka(trim(isset($_POST['tnj'])?$_POST['tnj']:""));
+                    $indek   = validangka(trim(isset($_POST['indek'])?$_POST['indek']:""));
+                    if (($kode!=="")&&($nama!=="")&&($tnj!=="")&&($indek!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {

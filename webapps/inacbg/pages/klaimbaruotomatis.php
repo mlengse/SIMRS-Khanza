@@ -1,33 +1,34 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 <div id="post">
     <div class="entry">   
 	<form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
         <?php
                 echo "";
-                $tahunawal      = validTeks4((isset($_GET['tahunawal'])?$_GET['tahunawal']:NULL),4);
-                $bulanawal      = validTeks4((isset($_GET['bulanawal'])?$_GET['bulanawal']:NULL),2);
-                $tanggalawal    = validTeks4((isset($_GET['tanggalawal'])?$_GET['tanggalawal']:NULL),2);
-                $tahunakhir     = validTeks4((isset($_GET['tahunakhir'])?$_GET['tahunakhir']:NULL),4);
-                $bulanakhir     = validTeks4((isset($_GET['bulanakhir'])?$_GET['bulanakhir']:NULL),2);
-                $tanggalakhir   = validTeks4((isset($_GET['tanggalakhir'])?$_GET['tanggalakhir']:NULL),2);    
-                $codernik       = validTeks4((isset($_GET['codernik'])?$_GET['codernik']:NULL),30);
-                echo "<input type=hidden name=codernik  value=$codernik>";           
+                $tahunawal      = validTeks4((isset($iyem['tahunawal'])?$iyem['tahunawal']:NULL),4);
+                $bulanawal      = validTeks4((isset($iyem['bulanawal'])?$iyem['bulanawal']:NULL),2);
+                $tanggalawal    = validTeks4((isset($iyem['tanggalawal'])?$iyem['tanggalawal']:NULL),2);
+                $tahunakhir     = validTeks4((isset($iyem['tahunakhir'])?$iyem['tahunakhir']:NULL),4);
+                $bulanakhir     = validTeks4((isset($iyem['bulanakhir'])?$iyem['bulanakhir']:NULL),2);
+                $tanggalakhir   = validTeks4((isset($iyem['tanggalakhir'])?$iyem['tanggalakhir']:NULL),2);    
+                $codernik       = validTeks4((isset($iyem['codernik'])?$iyem['codernik']:NULL),30);
+                echo "";           
         ?>
         <div style="width: 100%; height: 90%; overflow: auto;">
         <?php
             $BtnCari=isset($_POST['BtnCari'])?$_POST['BtnCari']:NULL;
             if (isset($BtnCari)) {      
-                    $tahunawal      = validTeks4(trim($_POST['tahunawal']),4);
-                    $bulanawal      = validTeks4(trim($_POST['bulanawal']),2);
-                    $tanggalawal    = validTeks4(trim($_POST['tanggalawal']),2);
-                    $tahunakhir     = validTeks4(trim($_POST['tahunakhir']),4);
-                    $bulanakhir     = validTeks4(trim($_POST['bulanakhir']),2);
-                    $tanggalakhir   = validTeks4(trim($_POST['tanggalakhir']),2);
-                    $codernik       = validTeks4(trim($_POST['codernik']),30); 
+                    $tahunawal      = validTeks4(trim(isset($_POST['tahunawal'])?$_POST['tahunawal']:""),4);
+                    $bulanawal      = validTeks4(trim(isset($_POST['bulanawal'])?$_POST['bulanawal']:""),2);
+                    $tanggalawal    = validTeks4(trim(isset($_POST['tanggalawal'])?$_POST['tanggalawal']:""),2);
+                    $tahunakhir     = validTeks4(trim(isset($_POST['tahunakhir'])?$_POST['tahunakhir']:""),4);
+                    $bulanakhir     = validTeks4(trim(isset($_POST['bulanakhir'])?$_POST['bulanakhir']:""),2);
+                    $tanggalakhir   = validTeks4(trim(isset($_POST['tanggalakhir'])?$_POST['tanggalakhir']:""),2);
             }
             if(empty($tahunawal)){
                 $tahunawal=date('Y');
@@ -97,74 +98,53 @@
                                 $gender="2";
                             }
 
-                            $prosedur="";
-                            $a=1;
-                            $hasilprosedur=bukaquery("select prosedur_pasien.kode,prosedur_pasien.jumlah from prosedur_pasien where prosedur_pasien.no_rawat='".$baris["no_rawat"]."' order by prosedur_pasien.prioritas asc");
+                            $daftarprosedur        = array();
+                            $daftarprosedurinacbg   = array();
+                            //prosedur diambil sekali, prosedur untuk INACBG (icd9.im=0) disaring dari hasil yang sama
+                            $hasilprosedur=bukaquery("select prosedur_pasien.kode,prosedur_pasien.jumlah,icd9.im from prosedur_pasien left join icd9 on prosedur_pasien.kode=icd9.kode where prosedur_pasien.no_rawat='".$baris["no_rawat"]."' order by prosedur_pasien.prioritas asc");
                             while($barisprosedur = mysqli_fetch_array($hasilprosedur)) {
-                                if($a==1){
-                                    $prosedur=$barisprosedur["kode"].str_replace("+1","","+".$barisprosedur["jumlah"]);
-                                }else{
-                                    $prosedur=$prosedur."#".$barisprosedur["kode"].str_replace("+1","","+".$barisprosedur["jumlah"]);
-                                }                
-                                $a++;
-                            }            
+                                $daftarprosedur[] = $barisprosedur["kode"].(($barisprosedur["jumlah"]=="1")?"":"+".$barisprosedur["jumlah"]);
+                                if($barisprosedur["im"]==="0"){
+                                    $daftarprosedurinacbg[] = $barisprosedur["kode"].(($barisprosedur["jumlah"]=="1")?"":"+".$barisprosedur["jumlah"]);
+                                }
+                            }
+                            $prosedur        = implode("#",$daftarprosedur);
+                            $procedureinacbg = implode("#",$daftarprosedurinacbg);
 
-                            $penyakit="";
-                            $a=1;
-                            $hasilpenyakit=bukaquery("select diagnosa_pasien.kd_penyakit from diagnosa_pasien where diagnosa_pasien.no_rawat='".$baris["no_rawat"]."' order by diagnosa_pasien.prioritas asc");
+                            $daftarpenyakit       = array();
+                            $daftarpenyakitinacbg = array();
+                            //diagnosa diambil sekali, diagnosa untuk INACBG (penyakit.im=0) disaring dari hasil yang sama
+                            $hasilpenyakit=bukaquery("select diagnosa_pasien.kd_penyakit,penyakit.im from diagnosa_pasien left join penyakit on diagnosa_pasien.kd_penyakit=penyakit.kd_penyakit where diagnosa_pasien.no_rawat='".$baris["no_rawat"]."' order by diagnosa_pasien.prioritas asc");
                             while($barispenyakit = mysqli_fetch_array($hasilpenyakit)) {
-                                if($a==1){
-                                    $penyakit=$barispenyakit["kd_penyakit"];
-                                }else{
-                                    $penyakit=$penyakit."#".$barispenyakit["kd_penyakit"];
-                                }                
-                                $a++;
-                            } 
-                            
-                            $procedureinacbg="";
-                            $a=1;
-                            $hasilprosedur=bukaquery("select prosedur_pasien.kode,prosedur_pasien.jumlah from prosedur_pasien inner join icd9 on prosedur_pasien.kode=icd9.kode where icd9.im='0' and prosedur_pasien.no_rawat='".$baris["no_rawat"]."' order by prosedur_pasien.prioritas asc");
-                            while($barisprosedur = mysqli_fetch_array($hasilprosedur)) {
-                                if($a==1){
-                                    $procedureinacbg=$barisprosedur["kode"].str_replace("+1","","+".$barisprosedur["jumlah"]);
-                                }else{
-                                    $procedureinacbg=$procedureinacbg."#".$barisprosedur["kode"].str_replace("+1","","+".$barisprosedur["jumlah"]);
-                                }                
-                                $a++;
-                            }            
-
-                            $diagnosainacbg="";
-                            $a=1;
-                            $hasilpenyakit=bukaquery("select diagnosa_pasien.kd_penyakit from diagnosa_pasien inner join penyakit on diagnosa_pasien.kd_penyakit=penyakit.kd_penyakit where penyakit.im='0' and diagnosa_pasien.no_rawat='".$baris["no_rawat"]."' order by diagnosa_pasien.prioritas asc");
-                            while($barispenyakit = mysqli_fetch_array($hasilpenyakit)) {
-                                if($a==1){
-                                    $diagnosainacbg=$barispenyakit["kd_penyakit"];
-                                }else{
-                                    $diagnosainacbg=$diagnosainacbg."#".$barispenyakit["kd_penyakit"];
-                                }                
-                                $a++;
-                            } 
+                                $daftarpenyakit[] = $barispenyakit["kd_penyakit"];
+                                if($barispenyakit["im"]==="0"){
+                                    $daftarpenyakitinacbg[] = $barispenyakit["kd_penyakit"];
+                                }
+                            }
+                            $penyakit       = implode("#",$daftarpenyakit);
+                            $diagnosainacbg = implode("#",$daftarpenyakitinacbg);
 
                             $discharge_status="5";
-                            if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Sembuh' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            $sttspulang = explode("|",(string)getOne("select group_concat(distinct kamar_inap.stts_pulang separator '|') from kamar_inap where kamar_inap.no_rawat='".$baris["no_rawat"]."'"));
+                            if(in_array("Sembuh",$sttspulang)){
                                 $discharge_status="1";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Sehat' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Sehat",$sttspulang)){
                                 $discharge_status="1";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Rujuk' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Rujuk",$sttspulang)){
                                 $discharge_status="2";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='APS' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("APS",$sttspulang)){
                                 $discharge_status="3";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Pulang Paksa' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Pulang Paksa",$sttspulang)){
                                 $discharge_status="3";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Meninggal' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Meninggal",$sttspulang)){
                                 $discharge_status="4";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='+' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("+",$sttspulang)){
                                 $discharge_status="4";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Atas Persetujuan Dokter' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Atas Persetujuan Dokter",$sttspulang)){
                                 $discharge_status="1";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Atas Permintaan Sendiri' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Atas Permintaan Sendiri",$sttspulang)){
                                 $discharge_status="3";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Lain-lain' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Lain-lain",$sttspulang)){
                                 $discharge_status="5";
                             }else{
                                 $discharge_status="1";
@@ -195,11 +175,13 @@
                                 $a++;
                             } 
 
+                            //jam registrasi, biaya registrasi dan dokter registrasi diambil sekali dari reg_periksa
+                            $datareg      = mysqli_fetch_array(bukaquery("select reg_periksa.jam_reg,reg_periksa.biaya_reg,dokter.nm_dokter from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter where reg_periksa.no_rawat='".$baris["no_rawat"]."'"));
                             $nm_dokter    = "";
                             if(!empty($nm_dokter2)){
                                 $nm_dokter = $nm_dokter2;
                             }else{
-                                $nm_dokter = getOne("select dokter.nm_dokter from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter where reg_periksa.no_rawat='".$baris["no_rawat"]."'");
+                                $nm_dokter = isset($datareg["nm_dokter"])?$datareg["nm_dokter"]:null;
                             }
                             
                             $naikkelas= $baris["klsnaik"];
@@ -233,7 +215,7 @@
                             $sistole="120";
                             $diastole="90";
                             if($baris["jnspelayanan"]=="1"){
-                                $tensi=explode("/", getOne("select pemeriksaan_ranap.tensi from pemeriksaan_ranap where pemeriksaan_ranap.no_rawat='".$baris["no_rawat"]."' order by pemeriksaan_ranap.tgl_perawatan desc,pemeriksaan_ranap.jam_rawat desc"));
+                                $tensi=explode("/", (string)getOne("select pemeriksaan_ranap.tensi from pemeriksaan_ranap where pemeriksaan_ranap.no_rawat='".$baris["no_rawat"]."' order by pemeriksaan_ranap.tgl_perawatan desc,pemeriksaan_ranap.jam_rawat desc"));
                                 if(!empty($tensi[0])){
                                     $sistole=$tensi[0];
                                 }
@@ -241,7 +223,7 @@
                                     $diastole=$tensi[1];
                                 }
                             }else{
-                                $tensi=explode("/", getOne("select pemeriksaan_ralan.tensi from pemeriksaan_ralan where pemeriksaan_ralan.no_rawat='".$baris["no_rawat"]."' order by pemeriksaan_ralan.tgl_perawatan desc,pemeriksaan_ralan.jam_rawat desc"));
+                                $tensi=explode("/", (string)getOne("select pemeriksaan_ralan.tensi from pemeriksaan_ralan where pemeriksaan_ralan.no_rawat='".$baris["no_rawat"]."' order by pemeriksaan_ralan.tgl_perawatan desc,pemeriksaan_ralan.jam_rawat desc"));
                                 if(!empty($tensi[0])){
                                     $sistole=$tensi[0];
                                 }
@@ -252,7 +234,7 @@
 
                             BuatKlaimBaru($baris["no_kartu"],$baris["no_sep"],$baris["nomr"],$baris["nama_pasien"],$baris["tanggal_lahir"]." 00:00:00", $gender);
                             EditUlangKlaim($baris["no_sep"]);
-                            UpdateDataKlaim($baris["no_sep"],$baris["no_kartu"],$baris["tglsep"]." ".getOne("select reg_periksa.jam_reg from reg_periksa where reg_periksa.no_rawat='".$baris["no_rawat"]."'"),str_replace("00:00:00","23:59:59",$baris["tglpulang"]),$baris["jnspelayanan"],$baris["klsrawat"],"","","","","",$upgrade_class_ind,$naikkelas,"","",getOne("select pasien_bayi.berat_badan from pasien_bayi where pasien_bayi.no_rkm_medis='".$baris["nomr"]."'"),$discharge_status,$penyakit,$prosedur,$diagnosainacbg,$procedureinacbg, getOne("select biaya_reg from reg_periksa where no_rawat='".$baris["no_rawat"]."'"), $nm_dokter,getKelasRS(),"","","#",$codernik,$baris["no_rawat"],$sistole,$diastole,$asalrujukan);
+                            UpdateDataKlaim($baris["no_sep"],$baris["no_kartu"],$baris["tglsep"]." ".(isset($datareg["jam_reg"])?$datareg["jam_reg"]:null),str_replace("00:00:00","23:59:59",$baris["tglpulang"]),$baris["jnspelayanan"],$baris["klsrawat"],"","","","","",$upgrade_class_ind,$naikkelas,"","",getOne("select pasien_bayi.berat_badan from pasien_bayi where pasien_bayi.no_rkm_medis='".$baris["nomr"]."'"),$discharge_status,$penyakit,$prosedur,$diagnosainacbg,$procedureinacbg, (isset($datareg["biaya_reg"])?$datareg["biaya_reg"]:null), $nm_dokter,getKelasRS(),"","","#",$codernik,$baris["no_rawat"],$sistole,$diastole,$asalrujukan);
                         }
                         
                         while($baris = mysqli_fetch_array($hasilinternal)) {
@@ -267,74 +249,53 @@
                                 $gender="2";
                             }
 
-                            $prosedur="";
-                            $a=1;
-                            $hasilprosedur=bukaquery("select prosedur_pasien.kode,prosedur_pasien.jumlah from prosedur_pasien where prosedur_pasien.no_rawat='".$baris["no_rawat"]."' order by prosedur_pasien.prioritas asc");
+                            $daftarprosedur        = array();
+                            $daftarprosedurinacbg   = array();
+                            //prosedur diambil sekali, prosedur untuk INACBG (icd9.im=0) disaring dari hasil yang sama
+                            $hasilprosedur=bukaquery("select prosedur_pasien.kode,prosedur_pasien.jumlah,icd9.im from prosedur_pasien left join icd9 on prosedur_pasien.kode=icd9.kode where prosedur_pasien.no_rawat='".$baris["no_rawat"]."' order by prosedur_pasien.prioritas asc");
                             while($barisprosedur = mysqli_fetch_array($hasilprosedur)) {
-                                if($a==1){
-                                    $prosedur=$barisprosedur["kode"].str_replace("+1","","+".$barisprosedur["jumlah"]);
-                                }else{
-                                    $prosedur=$prosedur."#".$barisprosedur["kode"].str_replace("+1","","+".$barisprosedur["jumlah"]);
-                                }                
-                                $a++;
-                            }            
+                                $daftarprosedur[] = $barisprosedur["kode"].(($barisprosedur["jumlah"]=="1")?"":"+".$barisprosedur["jumlah"]);
+                                if($barisprosedur["im"]==="0"){
+                                    $daftarprosedurinacbg[] = $barisprosedur["kode"].(($barisprosedur["jumlah"]=="1")?"":"+".$barisprosedur["jumlah"]);
+                                }
+                            }
+                            $prosedur        = implode("#",$daftarprosedur);
+                            $procedureinacbg = implode("#",$daftarprosedurinacbg);
 
-                            $penyakit="";
-                            $a=1;
-                            $hasilpenyakit=bukaquery("select diagnosa_pasien.kd_penyakit from diagnosa_pasien where diagnosa_pasien.no_rawat='".$baris["no_rawat"]."' order by diagnosa_pasien.prioritas asc");
+                            $daftarpenyakit       = array();
+                            $daftarpenyakitinacbg = array();
+                            //diagnosa diambil sekali, diagnosa untuk INACBG (penyakit.im=0) disaring dari hasil yang sama
+                            $hasilpenyakit=bukaquery("select diagnosa_pasien.kd_penyakit,penyakit.im from diagnosa_pasien left join penyakit on diagnosa_pasien.kd_penyakit=penyakit.kd_penyakit where diagnosa_pasien.no_rawat='".$baris["no_rawat"]."' order by diagnosa_pasien.prioritas asc");
                             while($barispenyakit = mysqli_fetch_array($hasilpenyakit)) {
-                                if($a==1){
-                                    $penyakit=$barispenyakit["kd_penyakit"];
-                                }else{
-                                    $penyakit=$penyakit."#".$barispenyakit["kd_penyakit"];
-                                }                
-                                $a++;
-                            } 
-                            
-                            $procedureinacbg="";
-                            $a=1;
-                            $hasilprosedur=bukaquery("select prosedur_pasien.kode,prosedur_pasien.jumlah from prosedur_pasien inner join icd9 on prosedur_pasien.kode=icd9.kode where icd9.im='0' and prosedur_pasien.no_rawat='".$baris["no_rawat"]."' order by prosedur_pasien.prioritas asc");
-                            while($barisprosedur = mysqli_fetch_array($hasilprosedur)) {
-                                if($a==1){
-                                    $procedureinacbg=$barisprosedur["kode"].str_replace("+1","","+".$barisprosedur["jumlah"]);
-                                }else{
-                                    $procedureinacbg=$procedureinacbg."#".$barisprosedur["kode"].str_replace("+1","","+".$barisprosedur["jumlah"]);
-                                }                
-                                $a++;
-                            }            
-
-                            $diagnosainacbg="";
-                            $a=1;
-                            $hasilpenyakit=bukaquery("select diagnosa_pasien.kd_penyakit from diagnosa_pasien inner join penyakit on diagnosa_pasien.kd_penyakit=penyakit.kd_penyakit where penyakit.im='0' and diagnosa_pasien.no_rawat='".$baris["no_rawat"]."' order by diagnosa_pasien.prioritas asc");
-                            while($barispenyakit = mysqli_fetch_array($hasilpenyakit)) {
-                                if($a==1){
-                                    $diagnosainacbg=$barispenyakit["kd_penyakit"];
-                                }else{
-                                    $diagnosainacbg=$diagnosainacbg."#".$barispenyakit["kd_penyakit"];
-                                }                
-                                $a++;
-                            } 
+                                $daftarpenyakit[] = $barispenyakit["kd_penyakit"];
+                                if($barispenyakit["im"]==="0"){
+                                    $daftarpenyakitinacbg[] = $barispenyakit["kd_penyakit"];
+                                }
+                            }
+                            $penyakit       = implode("#",$daftarpenyakit);
+                            $diagnosainacbg = implode("#",$daftarpenyakitinacbg);
 
                             $discharge_status="5";
-                            if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Sembuh' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            $sttspulang = explode("|",(string)getOne("select group_concat(distinct kamar_inap.stts_pulang separator '|') from kamar_inap where kamar_inap.no_rawat='".$baris["no_rawat"]."'"));
+                            if(in_array("Sembuh",$sttspulang)){
                                 $discharge_status="1";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Sehat' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Sehat",$sttspulang)){
                                 $discharge_status="1";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Rujuk' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Rujuk",$sttspulang)){
                                 $discharge_status="2";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='APS' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("APS",$sttspulang)){
                                 $discharge_status="3";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Pulang Paksa' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Pulang Paksa",$sttspulang)){
                                 $discharge_status="3";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Meninggal' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Meninggal",$sttspulang)){
                                 $discharge_status="4";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='+' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("+",$sttspulang)){
                                 $discharge_status="4";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Atas Persetujuan Dokter' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Atas Persetujuan Dokter",$sttspulang)){
                                 $discharge_status="1";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Atas Permintaan Sendiri' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Atas Permintaan Sendiri",$sttspulang)){
                                 $discharge_status="3";
-                            }else if(getOne("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.stts_pulang='Lain-lain' and kamar_inap.no_rawat='".$baris["no_rawat"]."'")>0){
+                            }else if(in_array("Lain-lain",$sttspulang)){
                                 $discharge_status="5";
                             }else{
                                 $discharge_status="1";
@@ -365,11 +326,13 @@
                                 $a++;
                             } 
 
+                            //jam registrasi, biaya registrasi dan dokter registrasi diambil sekali dari reg_periksa
+                            $datareg      = mysqli_fetch_array(bukaquery("select reg_periksa.jam_reg,reg_periksa.biaya_reg,dokter.nm_dokter from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter where reg_periksa.no_rawat='".$baris["no_rawat"]."'"));
                             $nm_dokter    = "";
                             if(!empty($nm_dokter2)){
                                 $nm_dokter = $nm_dokter2;
                             }else{
-                                $nm_dokter = getOne("select dokter.nm_dokter from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter where reg_periksa.no_rawat='".$baris["no_rawat"]."'");
+                                $nm_dokter = isset($datareg["nm_dokter"])?$datareg["nm_dokter"]:null;
                             }
                             
                             $naikkelas= $baris["klsnaik"];
@@ -403,7 +366,7 @@
                             $sistole="120";
                             $diastole="90";
                             if($baris["jnspelayanan"]=="1"){
-                                $tensi=explode("/", getOne("select pemeriksaan_ranap.tensi from pemeriksaan_ranap where pemeriksaan_ranap.no_rawat='".$baris["no_rawat"]."' order by pemeriksaan_ranap.tgl_perawatan desc,pemeriksaan_ranap.jam_rawat desc"));
+                                $tensi=explode("/", (string)getOne("select pemeriksaan_ranap.tensi from pemeriksaan_ranap where pemeriksaan_ranap.no_rawat='".$baris["no_rawat"]."' order by pemeriksaan_ranap.tgl_perawatan desc,pemeriksaan_ranap.jam_rawat desc"));
                                 if(!empty($tensi[0])){
                                     $sistole=$tensi[0];
                                 }
@@ -411,7 +374,7 @@
                                     $diastole=$tensi[1];
                                 }
                             }else{
-                                $tensi=explode("/", getOne("select pemeriksaan_ralan.tensi from pemeriksaan_ralan where pemeriksaan_ralan.no_rawat='".$baris["no_rawat"]."' order by pemeriksaan_ralan.tgl_perawatan desc,pemeriksaan_ralan.jam_rawat desc"));
+                                $tensi=explode("/", (string)getOne("select pemeriksaan_ralan.tensi from pemeriksaan_ralan where pemeriksaan_ralan.no_rawat='".$baris["no_rawat"]."' order by pemeriksaan_ralan.tgl_perawatan desc,pemeriksaan_ralan.jam_rawat desc"));
                                 if(!empty($tensi[0])){
                                     $sistole=$tensi[0];
                                 }
@@ -422,7 +385,7 @@
 
                             BuatKlaimBaruInternal($baris["no_kartu"],$baris["no_sep"],$baris["nomr"],$baris["nama_pasien"],$baris["tanggal_lahir"]." 00:00:00", $gender);
                             EditUlangKlaim($baris["no_sep"]);
-                            UpdateDataKlaimInternal($baris["no_sep"],$baris["no_kartu"],$baris["tglsep"]." ".getOne("select reg_periksa.jam_reg from reg_periksa where reg_periksa.no_rawat='".$baris["no_rawat"]."'"),str_replace("00:00:00","23:59:59",$baris["tglpulang"]),$baris["jnspelayanan"],$baris["klsrawat"],"","","","","",$upgrade_class_ind,$naikkelas,"","",getOne("select berat_badan from pasien_bayi where no_rkm_medis='".$baris["nomr"]."'"),$discharge_status,$penyakit,$prosedur,$diagnosainacbg,$procedureinacbg, getOne("select biaya_reg from reg_periksa where no_rawat='".$baris["no_rawat"]."'"), $nm_dokter,getKelasRS(),"","","#",$codernik,$baris["no_rawat"],$sistole,$diastole,$asalrujukan);
+                            UpdateDataKlaimInternal($baris["no_sep"],$baris["no_kartu"],$baris["tglsep"]." ".(isset($datareg["jam_reg"])?$datareg["jam_reg"]:null),str_replace("00:00:00","23:59:59",$baris["tglpulang"]),$baris["jnspelayanan"],$baris["klsrawat"],"","","","","",$upgrade_class_ind,$naikkelas,"","",getOne("select berat_badan from pasien_bayi where no_rkm_medis='".$baris["nomr"]."'"),$discharge_status,$penyakit,$prosedur,$diagnosainacbg,$procedureinacbg, (isset($datareg["biaya_reg"])?$datareg["biaya_reg"]:null), $nm_dokter,getKelasRS(),"","","#",$codernik,$baris["no_rawat"],$sistole,$diastole,$asalrujukan);
                         }
                 echo "</table>";           
             }else{
@@ -455,7 +418,7 @@
                         Periode : 
                         <select name="tanggalawal" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi3'));" id="TxtIsi3">
                              <?php
-                                if(!$tanggalawal==""){
+                                if($tanggalawal!=""){
                                     echo "<option id='TxtIsi3' value=$tanggalawal>$tanggalawal</option>";
                                 }                                    
                                 loadTglnow();
@@ -463,7 +426,7 @@
                         </select>                        
                         <select name="bulanawal" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi2'));" id="TxtIsi2">
                              <?php
-                                if(!$bulanawal==""){
+                                if($bulanawal!=""){
                                     echo "<option id='TxtIsi2' value=$bulanawal>$bulanawal</option>";
                                 }                                    
                                 loadBlnnow();
@@ -471,7 +434,7 @@
                         </select>                        
                         <select name="tahunawal" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi1'));" id="TxtIsi1">
                              <?php
-                                if(!$tahunawal==""){
+                                if($tahunawal!=""){
                                     echo "<option id='TxtIsi1' value=$tahunawal>$tahunawal</option>";
                                 }                                    
                                 loadThnnow();
@@ -480,7 +443,7 @@
                         &nbsp;&nbsp;s.d.&nbsp;&nbsp;                        
                         <select name="tanggalakhir" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi6'));" id="TxtIsi6">
                              <?php
-                                if(!$tanggalakhir==""){
+                                if($tanggalakhir!=""){
                                     echo "<option id='TxtIsi6' value=$tanggalakhir>$tanggalakhir</option>";
                                 }                                    
                                 loadTglnow();
@@ -488,7 +451,7 @@
                         </select>                        
                         <select name="bulanakhir" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi5'));" id="TxtIsi5">
                              <?php
-                                if(!$bulanakhir==""){
+                                if($bulanakhir!=""){
                                     echo "<option id='TxtIsi5' value=$bulanakhir>$bulanakhir</option>";
                                 }                                    
                                 loadBlnnow();
@@ -496,7 +459,7 @@
                         </select>
                         <select name="tahunakhir" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi4'));" id="TxtIsi4">
                              <?php
-                                if(!$tahunakhir==""){
+                                if($tahunakhir!=""){
                                     echo "<option id='TxtIsi4' value=$tahunakhir>$tahunakhir</option>";
                                 }                                    
                                 loadThnnow();
@@ -512,6 +475,5 @@
     </div>
 </div>
 <?php 
-   echo "<meta http-equiv='refresh' content='600;URL=?act=KlaimBaruOtomatis&tahunawal=$tahunawal&bulanawal=$bulanawal&tanggalawal=$tanggalawal&tahunakhir=$tahunakhir&bulanakhir=$bulanakhir&tanggalakhir=$tanggalakhir&codernik=$codernik'>";
+   echo "<meta http-equiv='refresh' content='600;URL=?act=KlaimBaruOtomatis&iyem=".encrypt_decrypt(json_encode(array("tahunawal"=>$tahunawal,"bulanawal"=>$bulanawal,"tanggalawal"=>$tanggalawal,"tahunakhir"=>$tahunakhir,"bulanakhir"=>$bulanakhir,"tanggalakhir"=>$tanggalakhir,"codernik"=>$codernik)),"e")."'>";
 ?>
-

@@ -1,25 +1,32 @@
 <?php
      require_once("../../conf/conf.php");
+     amankanHalaman();
+     ini_set("session.cookie_httponly","1");
+     ini_set("session.cookie_samesite","Lax");
+     ini_set("session.use_strict_mode","1");
+     if((!empty($_SERVER["HTTPS"])&&($_SERVER["HTTPS"]!=="off"))||(isset($_SERVER["HTTP_X_FORWARDED_PROTO"])&&($_SERVER["HTTP_X_FORWARDED_PROTO"]==="https"))){
+         ini_set("session.cookie_secure","1");
+     }
      session_start();
      header("Expires: Mon, 26 Jul 1997 05:00:00 GMT"); 
      header("Last-Modified: ".gmdate("D, d M Y H:i:s")." GMT"); 
-     header("Cache-Control: no-store, no-cache, must-revalidate"); 
      header("Cache-Control: post-check=0, pre-check=0", false);
      header("Pragma: no-cache"); // HTTP/1.0
 ?>
 
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
+    <link rel="icon" href="../../favicon.ico" type="image/x-icon"/>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <link href="../css/default.css" rel="stylesheet" type="text/css" />
 </head>
 <body>
     <table width="100%" border="0" align="center" cellpadding="0" cellspacing="0" class="tbl_form">
     <?php
-        $norawat      = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+        $norawat      = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
         $norawat      = json_decode(encrypt_decrypt($norawat,"d"),true); 
-        if (isset($norawat["no_rawat"])&&isset($_SESSION['ses_vedika'])) {
-            $no_rawat = validTeks4($norawat["no_rawat"],20);
+        $no_rawat     = validTeks4(isset($norawat["no_rawat"])?$norawat["no_rawat"]:"",20);
+        if (($no_rawat!="")&&isset($_SESSION['ses_vedika'])&&(getOne("select count(reg_periksa.no_rawat) from reg_periksa where reg_periksa.no_rawat='$no_rawat' and reg_periksa.kd_pj='".validTeks4(encrypt_decrypt($_SESSION["carabayar"],"d"),3)."'")>0)) {
             $_sql2 = "SELECT berkas_digital_perawatan.no_rawat,berkas_digital_perawatan.kode, 
                       master_berkas_digital.nama,berkas_digital_perawatan.lokasi_file 
                       from berkas_digital_perawatan inner join master_berkas_digital 

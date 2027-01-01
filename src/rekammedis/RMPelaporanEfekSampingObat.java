@@ -7,6 +7,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -86,14 +87,22 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
         WindowPhrase.setSize(320,100);
         
         tabMode=new DefaultTableModel(null,new Object[]{
-            "No.Rawat","No.RM","Nama Pasien","Tgl.Lahir","J.K.","Umur","Pekerjaan","Suku","No Laporan","Tanggal Laporan","Profesi Pelapor","Kode Pelapor","Nama Pelapor","Kode Ruangan","Nama Ruangan","BB(Kg)",
-            "Kehamilan Passien","Kesudahan","Penyakit Lain","Penyakit Utama","Tanggal Mulai Terjadi","Bentuk Manifestasi E.S.O yang terjadi ","Masalah Pada Mutu/ Kualitas Produk Obat","Riwayat E.S.O yang pernah dialami ","Tanggal Kesudahan ESO","Kesudahan ESO","Obat 1","Sedian 1","Jkn 1","Batch 1","Cara 1","Dosis 1","Tanggal Mulai 1","Tanggal Akhir 1 ","Indikasi 1",
-            "Obat 2","Sedian 2","Jkn 2","Batch 2","Cara 2","Dosis 2","Tanggal Mulai 2","Tanggal Akhir 2 ","Indikasi 2","Obat 3","Sedian 3","Jkn 3","Batch 3","Cara 3","Dosis 3","Tanggal Mulai 3","Tanggal Akhir 3 ","Indikasi 3","Obat 4","Sedian 4","Jkn 4","Batch 4","Cara 4","Dosis 4","Tanggal Mulai 4","Tanggal Akhir 4 ","Indikasi 4",
-            "Obat 5","Sedian 5","Jkn 5","Batch 5","Cara 5","Dosis 5","Tanggal Mulai 5","Tanggal Akhir 5 ","Indikasi 5","Obat 6","Sedian 6","Jkn 6","Batch 6","Cara 6","Dosis 6","Tanggal Mulai 6","Tanggal Akhir 6 ","Indikasi 6","Obat 7","Sedian 7","Jkn 7","Batch 7","Cara 7","Dosis 7","Tanggal Mulai 7","Tanggal Akhir 7 ","Indikasi 7",
-            "Obat 8","Sedian 8","Jkn 8","Batch 8","Cara 8","Dosis 8","Tanggal Mulai 8","Tanggal Akhir 8 ","Indikasi 8","Obat 9","Sedian 9","Jkn 9","Batch 9","Cara 9","Dosis 9","Tanggal Mulai 9","Tanggal Akhir 9 ","Indikasi 9","Obat 10","Sedian 10","Jkn 10","Batch 10","Cara 10","Dosis 10","Tanggal Mulai 10","Tanggal Akhir 10 ","Indikasi 10",
-            "Apakah reaksi E.S.O hilang setelah obat diberikan ?","Apakah reaksi E.S.O yang sama timbul sewaktu obat yang dicurigai digunakan kembali ?","Apakah ada laporan efek samping obat yang serupa ?","Skor1","Apakah efek samping obat terjadi setelah pembersihan obat yang dicurigai ?","Skor 2","Apakah efek samping obat membaik setelah obat diberhentikan atau obat antagonis khusus diberikan ?","Skor 3",
-            "Apakah efek samping obat terjadi berulang kali setelah obat diberikan kembali ?","Skor 4","Apakah ada alternative lain penyebab yang dapat menjelaskan kemungkinan efek samping obat ?","Skor 5","Apakah efek samping obat muncul kembali ketika placebo diberikan ?","Skor 6","Apakah Obat yang dicurigai terdeteksi didalam darah atau cairan tubuh lainnya dengan konsentrasi yang toksik ?","Skor 7",
-            "Apakah efek samping obat bertambah parah ketika dosis obat ditingkatkan atau bertambah ringan ketika obat diturunkan dosisnya ?","Skor 8","Apakah pasien pernah mengalami efek samping obat yang sama atau dengan obat yang mirip sebelumnya ?","Skor 9","Apakah efek samping obat dapat dikonfirmasi dengan bukti yang obyektif ?","Skor 10","Total Score","Hasil Kategori"
+            "No.Rawat","No.RM","Nama Pasien","Tgl.Lahir","J.K.","Umur","Pekerjaan","Suku","No Laporan","Tanggal Laporan","Profesi Pelapor","Kode Pelapor","Nama Pelapor",
+            "Kode Ruangan","Nama Ruangan","BB(Kg)","Kehamilan Pasien","Kesudahan","Penyakit Lain","Penyakit Utama","Tanggal Mulai Terjadi","Bentuk Manifestasi E.S.O yang terjadi ",
+            "Masalah Pada Mutu/ Kualitas Produk Obat","Riwayat E.S.O yang pernah dialami ","Tanggal Kesudahan ESO","Kesudahan ESO","Obat 1","Sedian 1","Jkn 1","Batch 1","Cara 1",
+            "Dosis 1","Tanggal Mulai 1","Tanggal Akhir 1 ","Indikasi 1","Obat 2","Sedian 2","Jkn 2","Batch 2","Cara 2","Dosis 2","Tanggal Mulai 2","Tanggal Akhir 2 ","Indikasi 2",
+            "Obat 3","Sedian 3","Jkn 3","Batch 3","Cara 3","Dosis 3","Tanggal Mulai 3","Tanggal Akhir 3 ","Indikasi 3","Obat 4","Sedian 4","Jkn 4","Batch 4","Cara 4","Dosis 4",
+            "Tanggal Mulai 4","Tanggal Akhir 4 ","Indikasi 4","Obat 5","Sedian 5","Jkn 5","Batch 5","Cara 5","Dosis 5","Tanggal Mulai 5","Tanggal Akhir 5 ","Indikasi 5","Obat 6",
+            "Sedian 6","Jkn 6","Batch 6","Cara 6","Dosis 6","Tanggal Mulai 6","Tanggal Akhir 6 ","Indikasi 6","Obat 7","Sedian 7","Jkn 7","Batch 7","Cara 7","Dosis 7","Tanggal Mulai 7",
+            "Tanggal Akhir 7 ","Indikasi 7","Obat 8","Sedian 8","Jkn 8","Batch 8","Cara 8","Dosis 8","Tanggal Mulai 8","Tanggal Akhir 8 ","Indikasi 8","Obat 9","Sedian 9","Jkn 9",
+            "Batch 9","Cara 9","Dosis 9","Tanggal Mulai 9","Tanggal Akhir 9 ","Indikasi 9","Obat 10","Sedian 10","Jkn 10","Batch 10","Cara 10","Dosis 10","Tanggal Mulai 10",
+            "Tanggal Akhir 10 ","Indikasi 10","Apakah reaksi E.S.O hilang setelah obat diberikan ?","Apakah reaksi E.S.O yang sama timbul sewaktu obat yang dicurigai digunakan kembali ?",
+            "Apakah ada laporan efek samping obat yang serupa ?","Skor1","Apakah efek samping obat terjadi setelah pembersihan obat yang dicurigai ?","Skor 2",
+            "Apakah efek samping obat membaik setelah obat diberhentikan atau obat antagonis khusus diberikan ?","Skor 3","Apakah efek samping obat terjadi berulang kali setelah obat diberikan kembali ?",
+            "Skor 4","Apakah ada alternative lain penyebab yang dapat menjelaskan kemungkinan efek samping obat ?","Skor 5","Apakah efek samping obat muncul kembali ketika placebo diberikan ?",
+            "Skor 6","Apakah Obat yang dicurigai terdeteksi didalam darah atau cairan tubuh lainnya dengan konsentrasi yang toksik ?","Skor 7",
+            "Apakah efek samping obat bertambah parah ketika dosis obat ditingkatkan atau bertambah ringan ketika obat diturunkan dosisnya ?","Skor 8",
+            "Apakah pasien pernah mengalami efek samping obat yang sama atau dengan obat yang mirip sebelumnya ?","Skor 9","Apakah efek samping obat dapat dikonfirmasi dengan bukti yang obyektif ?","Skor 10","Total Score","Hasil Kategori"
         }){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
         };
@@ -102,7 +111,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
         tbObat.setPreferredScrollableViewportSize(new Dimension(500,500));
         tbObat.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
-        for (i = 0; i < 138; i++) {
+        for (i = 0; i < 140; i++) {
             TableColumn column = tbObat.getColumnModel().getColumn(i);
             if(i==0){
                 column.setPreferredWidth(105);
@@ -380,6 +389,10 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                 column.setPreferredWidth(80);
             }else if(i==137){
                 column.setPreferredWidth(80);
+            }else if(i==138){
+                column.setPreferredWidth(80);
+            }else if(i==139){
+                column.setPreferredWidth(120);
             }
         }
         tbObat.setDefaultRenderer(Object.class, new WarnaTable());
@@ -393,29 +406,37 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
         Riwayat_eso.setDocument(new batasInput((int)1000).getKata(Riwayat_eso));
         Penyakit_Utama.setDocument(new batasInput((int)2000).getKata(Penyakit_Utama));
         TCari.setDocument(new batasInput((int)100).getKata(TCari));
+        Batch1.setDocument(new batasInput((byte)100).getKata(Batch1));
+        Batch10.setDocument(new batasInput((byte)100).getKata(Batch10));
+        Batch2.setDocument(new batasInput((byte)100).getKata(Batch2));
+        Batch3.setDocument(new batasInput((byte)100).getKata(Batch3));
+        Batch4.setDocument(new batasInput((byte)100).getKata(Batch4));
+        Batch5.setDocument(new batasInput((byte)100).getKata(Batch5));
+        Batch6.setDocument(new batasInput((byte)100).getKata(Batch6));
+        Batch7.setDocument(new batasInput((byte)100).getKata(Batch7));
+        Batch8.setDocument(new batasInput((byte)100).getKata(Batch8));
+        Batch9.setDocument(new batasInput((byte)100).getKata(Batch9));
+        Cara1.setDocument(new batasInput((byte)100).getKata(Cara1));
+        Cara10.setDocument(new batasInput((byte)100).getKata(Cara10));
+        Cara2.setDocument(new batasInput((byte)100).getKata(Cara2));
+        Cara3.setDocument(new batasInput((byte)100).getKata(Cara3));
+        Cara4.setDocument(new batasInput((byte)100).getKata(Cara4));
+        Cara5.setDocument(new batasInput((byte)100).getKata(Cara5));
+        Cara6.setDocument(new batasInput((byte)100).getKata(Cara6));
+        Cara7.setDocument(new batasInput((byte)100).getKata(Cara7));
+        Cara8.setDocument(new batasInput((byte)100).getKata(Cara8));
+        Cara9.setDocument(new batasInput((byte)100).getKata(Cara9));
+        Indikasi1.setDocument(new batasInput((byte)100).getKata(Indikasi1));
+        Indikasi10.setDocument(new batasInput((byte)100).getKata(Indikasi10));
+        Indikasi2.setDocument(new batasInput((byte)100).getKata(Indikasi2));
+        Indikasi3.setDocument(new batasInput((byte)100).getKata(Indikasi3));
+        Indikasi4.setDocument(new batasInput((byte)100).getKata(Indikasi4));
+        Indikasi5.setDocument(new batasInput((byte)100).getKata(Indikasi5));
+        Indikasi6.setDocument(new batasInput((byte)100).getKata(Indikasi6));
+        Indikasi7.setDocument(new batasInput((byte)100).getKata(Indikasi7));
+        Indikasi8.setDocument(new batasInput((byte)100).getKata(Indikasi8));
+        Indikasi9.setDocument(new batasInput((byte)100).getKata(Indikasi9));
         
-        if(koneksiDB.CARICEPAT().equals("aktif")){
-            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
-                @Override
-                public void insertUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void removeUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void changedUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-            });
-        }
         
         pegawai.addWindowListener(new WindowListener() {
             @Override
@@ -1039,6 +1060,11 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setUndecorated(true);
         setResizable(false);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
 
         internalFrame1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(240, 245, 235)), "::[ Monitoring Efek Samping Obat M.E.S.O ]::", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 11), new java.awt.Color(50, 50, 50))); // NOI18N
         internalFrame1.setFont(new java.awt.Font("Tahoma", 2, 12)); // NOI18N
@@ -1428,7 +1454,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
         FormInput.add(jLabel39);
         jLabel39.setBounds(70, 140, 120, 23);
 
-        Kesudahan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Sembuh", "Meninggal", "Sembuh dengan gejala sisa", "Belum Sembuh", "Tidak Tahu" }));
+        Kesudahan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Sembuh", "Meninggal", "Sembuh Dengan Gejala Sisa", "Belum Sembuh", "Tidak Tahu" }));
         Kesudahan.setName("Kesudahan"); // NOI18N
         Kesudahan.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
@@ -1473,7 +1499,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
         FormInput.add(jLabel49);
         jLabel49.setBounds(580, 460, 95, 23);
 
-        HasilKesudahan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Sembuh", "Meninggal", "Sembuh dengan gejala sisa", "Belum Sembuh", "Tidak Tahu" }));
+        HasilKesudahan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Sembuh", "Meninggal", "Sembuh Dengan Gejala Sisa", "Belum Sembuh", "Tidak Tahu" }));
         HasilKesudahan.setName("HasilKesudahan"); // NOI18N
         HasilKesudahan.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
@@ -3410,6 +3436,31 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        if(koneksiDB.CARICEPAT().equals("aktif")){
+            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        tampil();
+                    }
+                }
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        tampil();
+                    }
+                }
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        tampil();
+                    }
+                }
+            });
+        }
+    }//GEN-LAST:event_formWindowOpened
+
     private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSimpanActionPerformed
         if(TNoRM.getText().trim().equals("")){
             Valid.textKosong(TNoRw,"Nama Pasien");
@@ -3649,7 +3700,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='60px'><b>Penyakit Utama</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='75px'><b>Tanggal Mulai Terjadi</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='67px'><b>Bentuk Manifestasi ESO</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Masalah Kulaitas Obat</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Masalah Kualitas Obat</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Riwayat Eso</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Tanggal Kesudahan</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Kesudahan Eso</b></td>").
@@ -3764,7 +3815,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='150px'><b>Naranjo 10</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='300px'><b>Nilai Naranjo 10</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='150px'><b>Total Nilai Naranjo</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='300px'><b>Kategoi Naranjo</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='300px'><b>Kategori Naranjo</b></td>").
                                     append("</tr>");
                         for (i = 0; i < tabMode.getRowCount(); i++) {
                             htmlContent.append("<tr class='isi'>").
@@ -3959,7 +4010,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='60px'><b>Penyakit Utama</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='75px'><b>Tanggal Mulai Terjadi</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='67px'><b>Bentuk Manifestasi ESO</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Masalah Kulaitas Obat</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Masalah Kualitas Obat</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Riwayat Eso</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Tanggal Kesudahan</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Kesudahan Eso</b></td>").
@@ -4074,7 +4125,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='150px'><b>Naranjo 10</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='300px'><b>Nilai Naranjo 10</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='150px'><b>Total Nilai Naranjo</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='300px'><b>Kategoi Naranjo</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='300px'><b>Kategori Naranjo</b></td>").
                                     append("</tr>");
                         for (i = 0; i < tabMode.getRowCount(); i++) {
                             htmlContent.append("<tr class='isi'>").
@@ -4269,7 +4320,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='60px'><b>Penyakit Utama</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='75px'><b>Tanggal Mulai Terjadi</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='67px'><b>Bentuk Manifestasi ESO</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Masalah Kulaitas Obat</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Masalah Kualitas Obat</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Riwayat Eso</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Tanggal Kesudahan</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='40px'><b>Kesudahan Eso</b></td>").
@@ -4384,7 +4435,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='150px'><b>Naranjo 10</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='300px'><b>Nilai Naranjo 10</b></td>").
                                         append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='150px'><b>Total Nilai Naranjo</b></td>").
-                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='300px'><b>Kategoi Naranjo</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='300px'><b>Kategori Naranjo</b></td>").
                                     append("</tr>");
                         for (i = 0; i < tabMode.getRowCount(); i++) {
                             htmlContent.append("<tr class='isi'>").
@@ -4549,7 +4600,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                     case "Laporan 4 (CSV)":
                         htmlContent = new StringBuilder();
                         htmlContent.append(
-                            "\"No.Rawat\";\"No.RM\";\"Nama Pasien\";\"Tgl.Lahir\";\"J.K.\";\"Umur\";\"Pekerjaan\";\"Suku\";\"No Laporan\";\"Tanggal Laporan\";\"Profesi Pelapor\";\"Kode Pelapor\";\"Nama Pelapor\";\"Kode Ruangan\";\"Nama Ruangan\";\"Berat Badan\";\"Kehamilan Pasien\";\"Kesudahan\";\"Penyakit Lain\";\"Penyakit Utama\";\"Tanggal Mulai Terjadi\";\"Bentuk Manifestasi ESO\";\"Masalah Kulaitas Obat\";\"Riwayat Eso\";\"Tanggal Kesudahan\";\"Kesudahan Eso\";\"Obat 1\";\"Sedian 1\";\"Jkn 1\";\"Batch 1\";\"Cara 1\";\"Dosis 1\";\"Tanggal Mulai 1\";\"Tanggal Akhir 1\";\"Indikasi 1\";\"Obat 2\";\"Sedian 2\";\"Jkn 2\";\"Batch 2\";\"Cara 2\";\"Dosis 2\";\"Tanggal Mulai 2\";\"Tanggal Akhir 2\";\"Indikasi 2\";\"Obat 3\";\"Sedian 3\";\"Jkn 3\";\"Batch 3\";\"Cara 3\";\"Dosis 3\";\"Tanggal Mulai 3\";\"Tanggal Akhir 3\";\"Indikasi 3\";\"Obat 4\";\"Sedian 4\";\"Jkn 4\";\"Batch 4\";\"Cara 4\";\"Dosis 4\";\"Tanggal Mulai 4\";\"Tanggal Akhir 4\";\"Indikasi 4\";\"Obat 5\";\"Sedian 5\";\"Jkn 5\";\"Batch 5\";\"Cara 5\";\"Dosis 5\";\"Tanggal Mulai 5\";\"Tanggal Akhir 5\";\"Indikasi 5\";\"Obat 6\";\"Sedian 6\";\"Jkn 6\";\"Batch 6\";\"Cara 6\";\"Dosis 6\";\"Tanggal Mulai 6\";\"Tanggal Akhir 6\";\"Indikasi 6\";\"Obat 7\";\"Sedian 7\";\"Jkn 7\";\"Batch 7\";\"Cara 7\";\"Dosis 7\";\"Tanggal Mulai 7\";\"Tanggal Akhir 7\";\"Indikasi 7\";\"Obat 8\";\"Sedian 8\";\"Jkn 8\";\"Batch 8\";\"Cara 8\";\"Dosis 8\";\"Tanggal Mulai 8\";\"Tanggal Akhir 8\";\"Indikasi 8\";\"Obat 9\";\"Sedian 9\";\"Jkn 9\";\"Batch 9\";\"Cara 9\";\"Dosis 9\";\"Tanggal Mulai 9\";\"Tanggal Akhir 9\";\"Indikasi 9\";\"Obat 10\";\"Sedian 10\";\"Jkn 10\";\"Batch 10\";\"Cara 10\";\"Dosis 10\";\"Tanggal Mulai 10\";\"Tanggal Akhir 10\";\"Indikasi 10\";\"Naranjo 1\";\"Nilai Naranjo 1\";\"Naranjo 2\";\"Nilai Naranjo 2\";\"Naranjo 3\";\"Nilai Naranjo 3\";\"Naranjo 4\";\"Nilai Naranjo 4\";\"Naranjo 5\";\"Nilai Naranjo 5\";\"Naranjo 6\";\"Nilai Naranjo 6\";\"Naranjo 7\";\"Nilai Naranjo 7\";\"Naranjo 8\";\"Nilai Naranjo 8\";\"Naranjo 9\";\"Nilai Naranjo 9\";\"Naranjo 10\";\"Nilai Naranjo 10\";\"Total Nilai Naranjo\";\"Kategoi Naranjo\"\n"
+                            "\"No.Rawat\";\"No.RM\";\"Nama Pasien\";\"Tgl.Lahir\";\"J.K.\";\"Umur\";\"Pekerjaan\";\"Suku\";\"No Laporan\";\"Tanggal Laporan\";\"Profesi Pelapor\";\"Kode Pelapor\";\"Nama Pelapor\";\"Kode Ruangan\";\"Nama Ruangan\";\"Berat Badan\";\"Kehamilan Pasien\";\"Kesudahan\";\"Penyakit Lain\";\"Penyakit Utama\";\"Tanggal Mulai Terjadi\";\"Bentuk Manifestasi ESO\";\"Masalah Kualitas Obat\";\"Riwayat Eso\";\"Tanggal Kesudahan\";\"Kesudahan Eso\";\"Obat 1\";\"Sedian 1\";\"Jkn 1\";\"Batch 1\";\"Cara 1\";\"Dosis 1\";\"Tanggal Mulai 1\";\"Tanggal Akhir 1\";\"Indikasi 1\";\"Obat 2\";\"Sedian 2\";\"Jkn 2\";\"Batch 2\";\"Cara 2\";\"Dosis 2\";\"Tanggal Mulai 2\";\"Tanggal Akhir 2\";\"Indikasi 2\";\"Obat 3\";\"Sedian 3\";\"Jkn 3\";\"Batch 3\";\"Cara 3\";\"Dosis 3\";\"Tanggal Mulai 3\";\"Tanggal Akhir 3\";\"Indikasi 3\";\"Obat 4\";\"Sedian 4\";\"Jkn 4\";\"Batch 4\";\"Cara 4\";\"Dosis 4\";\"Tanggal Mulai 4\";\"Tanggal Akhir 4\";\"Indikasi 4\";\"Obat 5\";\"Sedian 5\";\"Jkn 5\";\"Batch 5\";\"Cara 5\";\"Dosis 5\";\"Tanggal Mulai 5\";\"Tanggal Akhir 5\";\"Indikasi 5\";\"Obat 6\";\"Sedian 6\";\"Jkn 6\";\"Batch 6\";\"Cara 6\";\"Dosis 6\";\"Tanggal Mulai 6\";\"Tanggal Akhir 6\";\"Indikasi 6\";\"Obat 7\";\"Sedian 7\";\"Jkn 7\";\"Batch 7\";\"Cara 7\";\"Dosis 7\";\"Tanggal Mulai 7\";\"Tanggal Akhir 7\";\"Indikasi 7\";\"Obat 8\";\"Sedian 8\";\"Jkn 8\";\"Batch 8\";\"Cara 8\";\"Dosis 8\";\"Tanggal Mulai 8\";\"Tanggal Akhir 8\";\"Indikasi 8\";\"Obat 9\";\"Sedian 9\";\"Jkn 9\";\"Batch 9\";\"Cara 9\";\"Dosis 9\";\"Tanggal Mulai 9\";\"Tanggal Akhir 9\";\"Indikasi 9\";\"Obat 10\";\"Sedian 10\";\"Jkn 10\";\"Batch 10\";\"Cara 10\";\"Dosis 10\";\"Tanggal Mulai 10\";\"Tanggal Akhir 10\";\"Indikasi 10\";\"Naranjo 1\";\"Nilai Naranjo 1\";\"Naranjo 2\";\"Nilai Naranjo 2\";\"Naranjo 3\";\"Nilai Naranjo 3\";\"Naranjo 4\";\"Nilai Naranjo 4\";\"Naranjo 5\";\"Nilai Naranjo 5\";\"Naranjo 6\";\"Nilai Naranjo 6\";\"Naranjo 7\";\"Nilai Naranjo 7\";\"Naranjo 8\";\"Nilai Naranjo 8\";\"Naranjo 9\";\"Nilai Naranjo 9\";\"Naranjo 10\";\"Nilai Naranjo 10\";\"Total Nilai Naranjo\";\"Kategori Naranjo\"\n"
                         );
                         for (i = 0; i < tabMode.getRowCount(); i++) {
                             htmlContent.append("\"").append(tbObat.getValueAt(i,0).toString()).append("\";\"").append(tbObat.getValueAt(i,1).toString()).append("\";\"").append(tbObat.getValueAt(i,2).toString()).append("\";\"").append(tbObat.getValueAt(i,3).toString()).append("\";\"").append(tbObat.getValueAt(i,4).toString()).append("\";\"").append(tbObat.getValueAt(i,5).toString()).append("\";\"").append(tbObat.getValueAt(i,6).toString()).append("\";\"").append(tbObat.getValueAt(i,7).toString()).append("\";\"").append(tbObat.getValueAt(i,8).toString()).append("\";\"").append(tbObat.getValueAt(i,9).toString()).append("\";\"").append(tbObat.getValueAt(i,10).toString()).append("\";\"").append(tbObat.getValueAt(i,11).toString()).append("\";\"").append(tbObat.getValueAt(i,12).toString()).append("\";\"").append(tbObat.getValueAt(i,13).toString()).append("\";\"").append(tbObat.getValueAt(i,14).toString()).append("\";\"").append(tbObat.getValueAt(i,15).toString()).append("\";\"").append(tbObat.getValueAt(i,16).toString()).append("\";\"").append(tbObat.getValueAt(i,17).toString()).append("\";\"").append(tbObat.getValueAt(i,18).toString()).append("\";\"").append(tbObat.getValueAt(i,19).toString()).append("\";\"").append(tbObat.getValueAt(i,20).toString()).append("\";\"").append(tbObat.getValueAt(i,21).toString()).append("\";\"").append(tbObat.getValueAt(i,22).toString()).append("\";\"").append(tbObat.getValueAt(i,23).toString()).append("\";\"").append(tbObat.getValueAt(i,24).toString()).append("\";\"").append(tbObat.getValueAt(i,25).toString()).append("\";\"").append(tbObat.getValueAt(i,26).toString()).append("\";\"").append(tbObat.getValueAt(i,27).toString()).append("\";\"").append(tbObat.getValueAt(i,28).toString()).append("\";\"").append(tbObat.getValueAt(i,29).toString()).append("\";\"").append(tbObat.getValueAt(i,30).toString()).append("\";\"").append(tbObat.getValueAt(i,31).toString()).append("\";\"").append(tbObat.getValueAt(i,32).toString()).append("\";\"").append(tbObat.getValueAt(i,33).toString()).append("\";\"").append(tbObat.getValueAt(i,34).toString()).append("\";\"").append(tbObat.getValueAt(i,35).toString()).append("\";\"").append(tbObat.getValueAt(i,36).toString()).append("\";\"").append(tbObat.getValueAt(i,37).toString()).append("\";\"").append(tbObat.getValueAt(i,38).toString()).append("\";\"").append(tbObat.getValueAt(i,39).toString()).append("\";\"").append(tbObat.getValueAt(i,40).toString()).append("\";\"").append(tbObat.getValueAt(i,41).toString()).append("\";\"").append(tbObat.getValueAt(i,42).toString()).append("\";\"").append(tbObat.getValueAt(i,43).toString()).append("\";\"").append(tbObat.getValueAt(i,44).toString()).append("\";\"").append(tbObat.getValueAt(i,45).toString()).append("\";\"").append(tbObat.getValueAt(i,46).toString()).append("\";\"").append(tbObat.getValueAt(i,47).toString()).append("\";\"").append(tbObat.getValueAt(i,48).toString()).append("\";\"").append(tbObat.getValueAt(i,49).toString()).append("\";\"").append(tbObat.getValueAt(i,50).toString()).append("\";\"").append(tbObat.getValueAt(i,51).toString()).append("\";\"").append(tbObat.getValueAt(i,52).toString()).append("\";\"").append(tbObat.getValueAt(i,53).toString()).append("\";\"").append(tbObat.getValueAt(i,54).toString()).append("\";\"").append(tbObat.getValueAt(i,55).toString()).append("\";\"").append(tbObat.getValueAt(i,56).toString()).append("\";\"").append(tbObat.getValueAt(i,57).toString()).append("\";\"").append(tbObat.getValueAt(i,58).toString()).append("\";\"").append(tbObat.getValueAt(i,59).toString()).append("\";\"").append(tbObat.getValueAt(i,60).toString()).append("\";\"").append(tbObat.getValueAt(i,61).toString()).append("\";\"").append(tbObat.getValueAt(i,62).toString()).append("\";\"").append(tbObat.getValueAt(i,63).toString()).append("\";\"").append(tbObat.getValueAt(i,64).toString()).append("\";\"").append(tbObat.getValueAt(i,65).toString()).append("\";\"").append(tbObat.getValueAt(i,66).toString()).append("\";\"").append(tbObat.getValueAt(i,67).toString()).append("\";\"").append(tbObat.getValueAt(i,68).toString()).append("\";\"").append(tbObat.getValueAt(i,69).toString()).append("\";\"").append(tbObat.getValueAt(i,70).toString()).append("\";\"").append(tbObat.getValueAt(i,71).toString()).append("\";\"").append(tbObat.getValueAt(i,72).toString()).append("\";\"").append(tbObat.getValueAt(i,73).toString()).append("\";\"").append(tbObat.getValueAt(i,74).toString()).append("\";\"").append(tbObat.getValueAt(i,75).toString()).append("\";\"").append(tbObat.getValueAt(i,76).toString()).append("\";\"").append(tbObat.getValueAt(i,77).toString()).append("\";\"").append(tbObat.getValueAt(i,78).toString()).append("\";\"").append(tbObat.getValueAt(i,79).toString()).append("\";\"").append(tbObat.getValueAt(i,80).toString()).append("\";\"").append(tbObat.getValueAt(i,81).toString()).append("\";\"").append(tbObat.getValueAt(i,82).toString()).append("\";\"").append(tbObat.getValueAt(i,83).toString()).append("\";\"").append(tbObat.getValueAt(i,84).toString()).append("\";\"").append(tbObat.getValueAt(i,85).toString()).append("\";\"").append(tbObat.getValueAt(i,86).toString()).append("\";\"").append(tbObat.getValueAt(i,87).toString()).append("\";\"").append(tbObat.getValueAt(i,88).toString()).append("\";\"").append(tbObat.getValueAt(i,89).toString()).append("\";\"").append(tbObat.getValueAt(i,90).toString()).append("\";\"").append(tbObat.getValueAt(i,91).toString()).append("\";\"").append(tbObat.getValueAt(i,92).toString()).append("\";\"").append(tbObat.getValueAt(i,93).toString()).append("\";\"").append(tbObat.getValueAt(i,94).toString()).append("\";\"").append(tbObat.getValueAt(i,95).toString()).append("\";\"").append(tbObat.getValueAt(i,96).toString()).append("\";\"").append(tbObat.getValueAt(i,97).toString()).append("\";\"").append(tbObat.getValueAt(i,98).toString()).append("\";\"").append(tbObat.getValueAt(i,99).toString()).append("\";\"").append(tbObat.getValueAt(i,100).toString()).append("\";\"").append(tbObat.getValueAt(i,101).toString()).append("\";\"").append(tbObat.getValueAt(i,102).toString()).append("\";\"").append(tbObat.getValueAt(i,103).toString()).append("\";\"").append(tbObat.getValueAt(i,104).toString()).append("\";\"").append(tbObat.getValueAt(i,105).toString()).append("\";\"").append(tbObat.getValueAt(i,106).toString()).append("\";\"").append(tbObat.getValueAt(i,107).toString()).append("\";\"").append(tbObat.getValueAt(i,108).toString()).append("\";\"").append(tbObat.getValueAt(i,109).toString()).append("\";\"").append(tbObat.getValueAt(i,110).toString()).append("\";\"").append(tbObat.getValueAt(i,111).toString()).append("\";\"").append(tbObat.getValueAt(i,112).toString()).append("\";\"").append(tbObat.getValueAt(i,113).toString()).append("\";\"").append(tbObat.getValueAt(i,114).toString()).append("\";\"").append(tbObat.getValueAt(i,115).toString()).append("\";\"").append(tbObat.getValueAt(i,116).toString()).append("\";\"").append(tbObat.getValueAt(i,117).toString()).append("\";\"").append(tbObat.getValueAt(i,118).toString()).append("\";\"").append(tbObat.getValueAt(i,119).toString()).append("\";\"").append(tbObat.getValueAt(i,120).toString()).append("\";\"").append(tbObat.getValueAt(i,121).toString()).append("\";\"").append(tbObat.getValueAt(i,122).toString()).append("\";\"").append(tbObat.getValueAt(i,123).toString()).append("\";\"").append(tbObat.getValueAt(i,124).toString()).append("\";\"").append(tbObat.getValueAt(i,125).toString()).append("\";\"").append(tbObat.getValueAt(i,126).toString()).append("\";\"").append(tbObat.getValueAt(i,127).toString()).append("\";\"").append(tbObat.getValueAt(i,128).toString()).append("\";\"").append(tbObat.getValueAt(i,129).toString()).append("\";\"").append(tbObat.getValueAt(i,130).toString()).append("\";\"").append(tbObat.getValueAt(i,131).toString()).append("\";\"").append(tbObat.getValueAt(i,132).toString()).append("\";\"").append(tbObat.getValueAt(i,133).toString()).append("\";\"").append(tbObat.getValueAt(i,134).toString()).append("\";\"").append(tbObat.getValueAt(i,135).toString()).append("\";\"").append(tbObat.getValueAt(i,136).toString()).append("\";\"").append(tbObat.getValueAt(i,137).toString()).append("\"\n");
@@ -4652,7 +4703,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
             param.put("propinsirs",akses.getpropinsirs());
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());          
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+            param.put("logo",cachelogo.getLogo()); 
             finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbObat.getValueAt(tbObat.getSelectedRow(),11).toString());
             param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbObat.getValueAt(tbObat.getSelectedRow(),12).toString()+"\nID "+(finger.equals("")?tbObat.getValueAt(tbObat.getSelectedRow(),11).toString():finger)+"\n"+Valid.SetTgl3(tbObat.getValueAt(tbObat.getSelectedRow(),9).toString())); 
             
@@ -4706,7 +4757,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                 param.put("propinsirs",akses.getpropinsirs());
                 param.put("kontakrs",akses.getkontakrs());
                 param.put("emailrs",akses.getemailrs());
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                param.put("logo",cachelogo.getLogo());
                 param.put("finger","#1A");
 
                 if(Valid.MyReportqryPDF2("rptCetakMonitoringEfekSampingObatTTE.jasper","report","::[ Laporan Monitoring Efek Samping Obat ]::",
@@ -4841,7 +4892,7 @@ public final class RMPelaporanEfekSampingObat extends javax.swing.JDialog {
                 param.put("propinsirs",akses.getpropinsirs());
                 param.put("kontakrs",akses.getkontakrs());
                 param.put("emailrs",akses.getemailrs());
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                param.put("logo",cachelogo.getLogo());
                 param.put("finger","#");
 
                 if(Valid.MyReportqryPDF2("rptCetakMonitoringEfekSampingObatTTE.jasper","report","::[ Laporan Monitoring Efek Samping Obat ]::",

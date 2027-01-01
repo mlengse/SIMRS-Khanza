@@ -1,2 +1,12 @@
+/dist/
+/build/
+.DS_Store
+/log
+/setting
+/KhanzaHMSServiceMandiri/dist/
+/KhanzaHMSServiceMobileJKNFKTP/dist/
+/KhanzaHMSServiceSatuSehat/dist/
+/KhanzaHMSServiceSPDGT/dist/
+
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/

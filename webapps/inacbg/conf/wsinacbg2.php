@@ -1,8 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"conf")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"conf")){
         exit(header("Location:../index.php"));
     }
     require_once('../../conf/conf.php');
+    amankanHalaman();
 
     function getKey() {
        $keyRS = "abcb41899d81dfdc504eceb241af9f52d07c221fbee5cebd425613a49041ad25";   
@@ -889,12 +890,20 @@
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $json);
         $response = curl_exec($ch);
+        $galat    = curl_error($ch);
+        curl_close($ch);
+        if(($response===false)||($response=="")){
+            return array("metadata"=>array("code"=>"500","message"=>"Gagal terhubung ke E-Klaim ".$galat));
+        }
         $first = strpos($response, "\n")+1;
         $last = strrpos($response, "\n")-1;
         $hasilresponse = substr($response,$first,strlen($response) - $first - $last);
         $hasildecrypt = mc_decrypt($hasilresponse, getKey());
         //echo $hasildecrypt;
         $msg = json_decode($hasildecrypt,true);
+        if(!is_array($msg)){
+            return array("metadata"=>array("code"=>"500","message"=>"Respon E-Klaim tidak dapat dibaca"));
+        }
         return $msg;
     }
 ?>

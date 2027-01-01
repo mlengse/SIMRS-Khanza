@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncarikeluar2 = $blnsekarang;
     $tglcarikeluar2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncarikeluar  = validTeks(trim(isset($_POST['tgl_cari_keluar']))?substr($_POST['tgl_cari_keluar'],6,4):$thnsekarang);
-        $blncarikeluar  = validTeks(trim(isset($_POST['tgl_cari_keluar']))?substr($_POST['tgl_cari_keluar'],3,2):$blnsekarang);
-        $tglcarikeluar  = validTeks(trim(isset($_POST['tgl_cari_keluar']))?substr($_POST['tgl_cari_keluar'],0,2):$tglsekarang);
-        $thncarikeluar2 = validTeks(trim(isset($_POST['tgl_cari_keluar2']))?substr($_POST['tgl_cari_keluar2'],6,4):$thnsekarang);
-        $blncarikeluar2 = validTeks(trim(isset($_POST['tgl_cari_keluar2']))?substr($_POST['tgl_cari_keluar2'],3,2):$blnsekarang);
-        $tglcarikeluar2 = validTeks(trim(isset($_POST['tgl_cari_keluar2']))?substr($_POST['tgl_cari_keluar2'],0,2):$tglsekarang);
+        $thncarikeluar  = validTeks(isset($_POST['tgl_cari_keluar'])?substr($_POST['tgl_cari_keluar'],6,4):$thnsekarang);
+        $blncarikeluar  = validTeks(isset($_POST['tgl_cari_keluar'])?substr($_POST['tgl_cari_keluar'],3,2):$blnsekarang);
+        $tglcarikeluar  = validTeks(isset($_POST['tgl_cari_keluar'])?substr($_POST['tgl_cari_keluar'],0,2):$tglsekarang);
+        $thncarikeluar2 = validTeks(isset($_POST['tgl_cari_keluar2'])?substr($_POST['tgl_cari_keluar2'],6,4):$thnsekarang);
+        $blncarikeluar2 = validTeks(isset($_POST['tgl_cari_keluar2'])?substr($_POST['tgl_cari_keluar2'],3,2):$blnsekarang);
+        $tglcarikeluar2 = validTeks(isset($_POST['tgl_cari_keluar2'])?substr($_POST['tgl_cari_keluar2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -69,6 +74,7 @@
                             $totalPerGolongan      = [];
                             $totalPerJenis         = [];
                             $totalPerKategori      = [];
+                            $dataBarang = [];
                             $queryRingkasanKeluar   = bukaquery(
                                 "select detail_pengeluaran_obat_bhp.kode_brng,databarang.nama_brng,kodesatuan.satuan,jenis.nama as namajenis,golongan_barang.nama as namagolongan,".
                                 "kategori_barang.nama as namakategori,sum(detail_pengeluaran_obat_bhp.jumlah) as jumlah,sum(detail_pengeluaran_obat_bhp.total) as total from pengeluaran_obat_bhp ".
@@ -79,6 +85,7 @@
                                 "group by detail_pengeluaran_obat_bhp.kode_brng order by databarang.nama_brng asc"
                             );
                             while($rsqueryRingkasanKeluar = mysqli_fetch_array($queryRingkasanKeluar)) {
+                                $dataBarang[] = array("nama_brng"=>$rsqueryRingkasanKeluar["nama_brng"],"jumlah"=>$rsqueryRingkasanKeluar["jumlah"],"total"=>$rsqueryRingkasanKeluar["total"]);
                                 $totalTagihan += $rsqueryRingkasanKeluar["total"];
                                 echo "<tr>
                                         <td align='left' style='white-space:nowrap;'>".$rsqueryRingkasanKeluar["kode_brng"]."</td>
@@ -190,11 +197,9 @@
                                 <?php
                                     $no                    = 1;
                                     $dataTerbanyakKeluar   = [];
-                                    $queryterbanyakkeluar  = bukaquery(
-                                        "select databarang.nama_brng,sum(detail_pengeluaran_obat_bhp.jumlah) as jumlah from pengeluaran_obat_bhp inner join detail_pengeluaran_obat_bhp on pengeluaran_obat_bhp.no_keluar=detail_pengeluaran_obat_bhp.no_keluar inner join databarang on detail_pengeluaran_obat_bhp.kode_brng=databarang.kode_brng ".
-                                        "where pengeluaran_obat_bhp.tanggal between '$thncarikeluar-$blncarikeluar-$tglcarikeluar' and '$thncarikeluar2-$blncarikeluar2-$tglcarikeluar2' group by detail_pengeluaran_obat_bhp.kode_brng order by jumlah desc limit 10"
-                                    );
-                                    while($rsqueryterbanyakkeluar = mysqli_fetch_array($queryterbanyakkeluar)) {
+                                    //10 besar diambil dari hasil ringkasan di atas, tidak query ulang
+                                    usort($dataBarang,function($a,$b){return $b["jumlah"]<=>$a["jumlah"];});
+                                    foreach(array_slice($dataBarang,0,10) as $rsqueryterbanyakkeluar) {
                                         $dataTerbanyakKeluar[] = [
                                             'label' => $rsqueryterbanyakkeluar["nama_brng"]." (".number_format($rsqueryterbanyakkeluar["jumlah"],0,',','.').")",
                                             'data'  => (float)$rsqueryterbanyakkeluar["jumlah"]
@@ -235,11 +240,9 @@
                                 <?php
                                     $no               = 1;
                                     $dataNilaiKeluar  = [];
-                                    $querynilaikeluar = bukaquery(
-                                        "select databarang.nama_brng,sum(detail_pengeluaran_obat_bhp.total) as total from pengeluaran_obat_bhp inner join detail_pengeluaran_obat_bhp on pengeluaran_obat_bhp.no_keluar=detail_pengeluaran_obat_bhp.no_keluar inner join databarang on detail_pengeluaran_obat_bhp.kode_brng=databarang.kode_brng ".
-                                        "where pengeluaran_obat_bhp.tanggal between '$thncarikeluar-$blncarikeluar-$tglcarikeluar' and '$thncarikeluar2-$blncarikeluar2-$tglcarikeluar2' group by detail_pengeluaran_obat_bhp.kode_brng order by total desc limit 10"
-                                    );
-                                    while($rsquerynilaikeluar = mysqli_fetch_array($querynilaikeluar)) {
+                                    //10 besar diambil dari hasil ringkasan di atas, tidak query ulang
+                                    usort($dataBarang,function($a,$b){return $b["total"]<=>$a["total"];});
+                                    foreach(array_slice($dataBarang,0,10) as $rsquerynilaikeluar) {
                                         $dataNilaiKeluar[] = [
                                             'label' => $rsquerynilaikeluar["nama_brng"]." (".number_format($rsquerynilaikeluar["total"],0,',','.').")",
                                             'data'  => (float)$rsquerynilaikeluar["total"]
@@ -263,11 +266,7 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataPieGrupSemua = <?= json_encode($dataPieGrupSemua) ?>;

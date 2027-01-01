@@ -1,3 +1,10 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"cari.php")){
+        exit(header("Location:index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+?>
 <div class="t">
 <div class="b">
 <div class="l">
@@ -15,18 +22,18 @@
         <?php
                 antisqlinjection("?page=ListPesan");
                 echo "";                
-                $action       = isset($_GET['action'])?$_GET['action']:NULL;
-                $keyword      = validTeks(isset($_GET['keyword'])?$_GET['keyword']:NULL);
-                $Thnawal      = validTeks(isset($_GET['Thnawal'])?$_GET['Thnawal']:NULL);                
+                $action       = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $keyword      = validTeks(isset($iyem['keyword'])?$iyem['keyword']:NULL);
+                $Thnawal      = validTeks(isset($iyem['Thnawal'])?$iyem['Thnawal']:NULL);                
                 if($Thnawal==""){
                     $Thnawal=date('Y');
                 }                
-                $Blnawal      = validTeks(isset($_GET['Blnawal'])?$_GET['Blnawal']:NULL);
+                $Blnawal      = validTeks(isset($iyem['Blnawal'])?$iyem['Blnawal']:NULL);
                 if($Blnawal==""){
                     $Blnawal=date('m');
                 } 
 
-                echo "<input type=hidden name=keyword value=$keyword><input type=hidden name=action value=$action>";
+                echo "<input type=hidden name=action value=$action>";
         ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -60,7 +67,7 @@
     <div style="width: 100%; height: 350px; overflow: auto; ">
 
     <?php     
-        $order= validTeks(isset($_GET['order']))?cleankar($_GET['order']):NULL;
+        $order= isset($iyem['order'])?cleankar($iyem['order']):NULL;
         if (empty($order)) $order=1;
         
         $urut="pegawai.nik asc";
@@ -100,44 +107,45 @@
         
         $BtnCari=isset($_POST['BtnCari'])?$_POST['BtnCari']:NULL;
         if (isset($BtnCari)) {      
-              $keyword= validTeks(trim($_POST['keyword']));
-              $Thnawal= validTeks(trim($_POST['Thnawal']));
-              $Blnawal= validTeks(trim($_POST['Blnawal']));           
+              $keyword= validTeks(trim(isset($_POST['keyword'])?$_POST['keyword']:""));
+              $Thnawal= validTeks(trim(isset($_POST['Thnawal'])?$_POST['Thnawal']:""));
+              $Blnawal= validTeks(trim(isset($_POST['Blnawal'])?$_POST['Blnawal']:""));           
               
-              echo "<meta http-equiv='refresh' content='1;URL=?page=Cari&Thnawal=$Thnawal&Blnawal=$Blnawal&keyword=$keyword'>";
+              echo "<meta http-equiv='refresh' content='1;URL=?page=Cari&iyem=".encrypt_decrypt(json_encode(array("Thnawal"=>$Thnawal,"Blnawal"=>$Blnawal,"keyword"=>$keyword)),"e")."'>";
         }
-        $keyword    = validTeks($keyword);
-        $say        = " rekap_presensi.jam_datang like '%$Thnawal-$Blnawal%'"; 
+        $tglawal    = sprintf("%04d-%02d-01",intval($Thnawal),intval($Blnawal));
+        $say        = " rekap_presensi.jam_datang between '$tglawal 00:00:00' and '".date("Y-m-t",strtotime($tglawal))." 23:59:59'";
+        $isicari    = array("Thnawal"=>substr($tglawal,0,4),"Blnawal"=>substr($tglawal,5,2),"keyword"=>$keyword);
         $_sql       = "SELECT pegawai.id, pegawai.nik, pegawai.nama, rekap_presensi.shift,
                         rekap_presensi.jam_datang, rekap_presensi.jam_pulang, rekap_presensi.status, 
                         rekap_presensi.keterlambatan, rekap_presensi.durasi,rekap_presensi.keterangan,
                         rekap_presensi.photo  from pegawai 
                         inner join rekap_presensi on pegawai.id=rekap_presensi.id                 
-                        where  $say and pegawai.nik like '%".$keyword."%' or
-                        $say and pegawai.nama like '%".$keyword."%' or
-                        $say and rekap_presensi.shift like '%".$keyword."%' or
-                        $say and rekap_presensi.jam_datang like '%".$keyword."%' or
-                        $say and rekap_presensi.status like '%".$keyword."%' or
-                        $say and rekap_presensi.keterlambatan like '%".$keyword."%' order by $urut,rekap_presensi.jam_datang   ";                 
+                        where $say and (pegawai.nik like '%".$keyword."%' or
+                        pegawai.nama like '%".$keyword."%' or
+                        rekap_presensi.shift like '%".$keyword."%' or
+                        rekap_presensi.jam_datang like '%".$keyword."%' or
+                        rekap_presensi.status like '%".$keyword."%' or
+                        rekap_presensi.keterlambatan like '%".$keyword."%') order by $urut,rekap_presensi.jam_datang   ";                 
 
        
         $hasil=bukaquery($_sql);
         $jumlah=mysqli_num_rows($hasil);
         
-        if(mysqli_num_rows($hasil)!=0) { 
+        if($jumlah!=0) { 
             $i=1;
             $total=0;
             echo "<table width='1600px' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
                         <td width='20px'><div align='center'><font size='2' face='Comic Sans Ms'><strong>No</strong></font></div></td>
-                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=TampilPulang&order=1'> < </a> NIK<a href='?page=TampilPulang&order=2'> > </a> </strong></font></div></td>
-                        <td width='200px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=TampilPulang&order=3'> < </a> Nama <a href='?page=TampilPulang&order=4'> > </a> </strong></font></div></td>
-                        <td width='70px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=TampilPulang&order=5'> < </a> Shift <a href='?page=TampilPulang&order=6'> > </a> </strong></font></div></td>
-                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=TampilPulang&order=7'> < </a> Jam Datang <a href='?page=TampilPulang&order=8'> > </a> </strong></font></div></td>
-                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=TampilPulang&order=9'> < </a> Jam Pulang <a href='?page=TampilPulang&order=10'> > </a> </strong></font></div></td>
-                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=TampilPulang&order=11'> < </a> Status <a href='?page=TampilPulang&order=12'> > </a> </strong></font></div></td>
-                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=TampilPulang&order=13'> < </a> Keterlambatan<a href='?page=TampilPulang&order=14'> > </a> </strong></font></div></td>
-                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=TampilPulang&order=15'> < </a> Durasi <a href='?page=TampilPulang&order=16'> > </a> </strong></font></div></td>
+                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"1")),"e")."'> < </a> NIK<a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"2")),"e")."'> > </a> </strong></font></div></td>
+                        <td width='200px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"3")),"e")."'> < </a> Nama <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"4")),"e")."'> > </a> </strong></font></div></td>
+                        <td width='70px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"5")),"e")."'> < </a> Shift <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"6")),"e")."'> > </a> </strong></font></div></td>
+                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"7")),"e")."'> < </a> Jam Datang <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"8")),"e")."'> > </a> </strong></font></div></td>
+                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"9")),"e")."'> < </a> Jam Pulang <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"10")),"e")."'> > </a> </strong></font></div></td>
+                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"11")),"e")."'> < </a> Status <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"12")),"e")."'> > </a> </strong></font></div></td>
+                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"13")),"e")."'> < </a> Keterlambatan<a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"14")),"e")."'> > </a> </strong></font></div></td>
+                        <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"15")),"e")."'> < </a> Durasi <a href='?page=Cari&iyem=".encrypt_decrypt(json_encode($isicari+array("order"=>"16")),"e")."'> > </a> </strong></font></div></td>
                         <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> Keterangan </strong></font></div></td>
                         <td width='100px'><div align='center'><font size='2' face='Comic Sans Ms'><strong> Photo </strong></font></div></td>
                     </tr>";
@@ -159,9 +167,9 @@
                                 <td valign='Top'>$baris[7]</td>         
                                 <td valign='Top'>$baris[8]</td>        
                                 <td valign='Top'>$baris[9]<br/>
-                                    <a href=?page=GantiKeterangan&pageion=UBAH&id=".str_replace(" ","_",$baris[0]).">[Ubah]</a>
+                                    <a href=?page=GantiKeterangan&action=UBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$baris[0],"jam_datang"=>$baris[4])),"e").">[Ubah]</a>
                                 </td>       
-                                <td valign='Top' align='center'>$gb</a></td>                          
+                                <td valign='Top' align='center'>$gb</td>                          
                              </tr>";$i++;
                     }
             echo "</table>";

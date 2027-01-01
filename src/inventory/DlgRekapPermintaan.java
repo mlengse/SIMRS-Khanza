@@ -5,6 +5,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -43,7 +44,7 @@ public class DlgRekapPermintaan extends javax.swing.JDialog {
     private ResultSet rs;
     private int i=0,z=0;
     private boolean[] pilihan;
-    private String[] kodebarang,namabarang,satuan,jenis,jumlah,kodesat;
+    private String[] kodebarang,namabarang,satuan,jenis,jumlah,kodesat,isi;
     private double harga=0,jml=0;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
@@ -589,7 +590,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                         param.put("tanggal1",Valid.SetTgl(Tgl1.getSelectedItem()+""));  
                         param.put("tanggal2",Valid.SetTgl(Tgl2.getSelectedItem()+""));  
                         param.put("parameter","%"+TCari.getText().trim()+"%");   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                        param.put("logo",cachelogo.getLogo()); 
                         Valid.MyReport("rptRekapPermintaan.jasper",param,"::[ Laporan Ringkasan Permintaan Obat/Alkes/BHP Medis ]::");
                         this.setCursor(Cursor.getDefaultCursor());
                         break;
@@ -847,7 +848,9 @@ private void BtnSeek2KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
             jenis=null;
             jenis=new String[z]; 
             kodesat=null;
-            kodesat=new String[z]; 
+            kodesat=new String[z];
+            isi=null;
+            isi=new String[z];
 
             z=0;        
             for(i=0;i<tbDokter.getRowCount();i++){
@@ -859,6 +862,7 @@ private void BtnSeek2KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                     jenis[z]=tbDokter.getValueAt(i,4).toString();
                     jumlah[z]=tbDokter.getValueAt(i,5).toString();
                     kodesat[z]=tbDokter.getValueAt(i,6).toString();
+                    isi[z]=tbDokter.getValueAt(i,7).toString();
                     z++;
                 }
             }
@@ -866,7 +870,7 @@ private void BtnSeek2KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
             Valid.tabelKosong(tabMode);
             for(i=0;i<z;i++){
                 tabMode.addRow(new Object[] {
-                    pilihan[i],kodebarang[i],namabarang[i],satuan[i],jenis[i],jumlah[i],kodesat[i]
+                    pilihan[i],kodebarang[i],namabarang[i],satuan[i],jenis[i],jumlah[i],kodesat[i],isi[i]
                 });
             }
             

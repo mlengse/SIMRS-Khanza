@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -505,7 +506,7 @@ public final class DlgKegiatanFarmasi extends javax.swing.JDialog {
                 param.put("propinsirs",akses.getpropinsirs());
                 param.put("kontakrs",akses.getkontakrs());
                 param.put("emailrs",akses.getemailrs());   
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                param.put("logo",cachelogo.getLogo());
                 param.put("periode",Tgl1.getSelectedItem()+" s.d. "+Tgl2.getSelectedItem()); 
                 param.put("tanggal",Tgl2.getDate());   
 
@@ -519,17 +520,19 @@ public final class DlgKegiatanFarmasi extends javax.swing.JDialog {
                         }
                         switch (pilihan) {
                             case "Laporan 1 (Jasper)":
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for (i = 0; i < tabMode.getRowCount(); i++) {
                                     if(!tbBangsal.getValueAt(i,0).toString().contains(">>")){
-                                        Sequel.menyimpan("temporary","'"+i+"','"+
-                                                tabMode.getValueAt(i,0).toString()+"','"+
-                                                tabMode.getValueAt(i,1).toString()+"','"+
-                                                tabMode.getValueAt(i,2).toString()+"','"+
-                                                tabMode.getValueAt(i,3).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Kegiatan Farmasi");
+                                        iyemcetak.append("{").
+                                                        append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString())).append("\",").
+                                                        append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString())).append("\",").
+                                                        append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString())).append("\",").
+                                                        append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString())).append("\"").
+                                                    append("},");
                                     }
                                 }
-                                Valid.MyReportqry("rptKegiatanFarmasi1.jasper","report","::[ Laporan Kegiatan Farmasi ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                Valid.MyReportjson("rptKegiatanFarmasi1.jasper","report","::[ Laporan Kegiatan Farmasi ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 break;
                             case "Laporan 2 (HTML)":
                                 htmlContent = new StringBuilder();
@@ -682,17 +685,19 @@ public final class DlgKegiatanFarmasi extends javax.swing.JDialog {
                         }
                         switch (pilihan) {
                             case "Laporan 1 (Jasper)":
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for (i = 0; i < tabMode2.getRowCount(); i++) {
                                     if(!tbBangsal2.getValueAt(i,0).toString().contains(">>")){
-                                        Sequel.menyimpan("temporary","'"+i+"','"+
-                                                tabMode2.getValueAt(i,0).toString()+"','"+
-                                                tabMode2.getValueAt(i,1).toString()+"','"+
-                                                tabMode2.getValueAt(i,2).toString()+"','"+
-                                                tabMode2.getValueAt(i,3).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Kegiatan Farmasi");
+                                        iyemcetak.append("{").
+                                                        append("\"temp1\":\"").append(Valid.teksJson(tabMode2.getValueAt(i,0).toString())).append("\",").
+                                                        append("\"temp2\":\"").append(Valid.teksJson(tabMode2.getValueAt(i,1).toString())).append("\",").
+                                                        append("\"temp3\":\"").append(Valid.teksJson(tabMode2.getValueAt(i,2).toString())).append("\",").
+                                                        append("\"temp4\":\"").append(Valid.teksJson(tabMode2.getValueAt(i,3).toString())).append("\"").
+                                                    append("},");
                                     }
                                 }
-                                Valid.MyReportqry("rptKegiatanFarmasi2.jasper","report","::[ Laporan Kegiatan Farmasi ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                Valid.MyReportjson("rptKegiatanFarmasi2.jasper","report","::[ Laporan Kegiatan Farmasi ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 break;
                             case "Laporan 2 (HTML)":
                                 htmlContent = new StringBuilder();
@@ -845,17 +850,19 @@ public final class DlgKegiatanFarmasi extends javax.swing.JDialog {
                         }
                         switch (pilihan) {
                             case "Laporan 1 (Jasper)":
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for (i = 0; i < tabMode3.getRowCount(); i++) {
                                     if(!tbBangsal3.getValueAt(i,0).toString().contains(">>")){
-                                        Sequel.menyimpan("temporary","'"+i+"','"+
-                                                tabMode3.getValueAt(i,0).toString()+"','"+
-                                                tabMode3.getValueAt(i,1).toString()+"','"+
-                                                tabMode3.getValueAt(i,2).toString()+"','"+
-                                                tabMode3.getValueAt(i,3).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Kegiatan Farmasi");
+                                        iyemcetak.append("{").
+                                                        append("\"temp1\":\"").append(Valid.teksJson(tabMode3.getValueAt(i,0).toString())).append("\",").
+                                                        append("\"temp2\":\"").append(Valid.teksJson(tabMode3.getValueAt(i,1).toString())).append("\",").
+                                                        append("\"temp3\":\"").append(Valid.teksJson(tabMode3.getValueAt(i,2).toString())).append("\",").
+                                                        append("\"temp4\":\"").append(Valid.teksJson(tabMode3.getValueAt(i,3).toString())).append("\"").
+                                                    append("},");
                                     }
                                 }
-                                Valid.MyReportqry("rptKegiatanFarmasi3.jasper","report","::[ Laporan Kegiatan Farmasi ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                Valid.MyReportjson("rptKegiatanFarmasi3.jasper","report","::[ Laporan Kegiatan Farmasi ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 break;
                             case "Laporan 2 (HTML)":
                                 htmlContent = new StringBuilder();
@@ -1008,18 +1015,20 @@ public final class DlgKegiatanFarmasi extends javax.swing.JDialog {
                         }
                         switch (pilihan) {
                             case "Laporan 1 (Jasper)":
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for (i = 0; i < tabMode4.getRowCount(); i++) {
                                     if(!tbBangsal4.getValueAt(i,0).toString().contains(">>")){
-                                        Sequel.menyimpan("temporary","'"+i+"','"+
-                                                tabMode4.getValueAt(i,0).toString()+"','"+
-                                                tabMode4.getValueAt(i,1).toString()+"','"+
-                                                tabMode4.getValueAt(i,2).toString()+"','"+
-                                                tabMode4.getValueAt(i,3).toString()+"','"+
-                                                tabMode4.getValueAt(i,4).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Kegiatan Farmasi");
+                                        iyemcetak.append("{").
+                                                        append("\"temp1\":\"").append(Valid.teksJson(tabMode4.getValueAt(i,0).toString())).append("\",").
+                                                        append("\"temp2\":\"").append(Valid.teksJson(tabMode4.getValueAt(i,1).toString())).append("\",").
+                                                        append("\"temp3\":\"").append(Valid.teksJson(tabMode4.getValueAt(i,2).toString())).append("\",").
+                                                        append("\"temp4\":\"").append(Valid.teksJson(tabMode4.getValueAt(i,3).toString())).append("\",").
+                                                        append("\"temp5\":\"").append(Valid.teksJson(tabMode4.getValueAt(i,4).toString())).append("\"").
+                                                    append("},");
                                     }
                                 }
-                                Valid.MyReportqry("rptKegiatanFarmasi4.jasper","report","::[ Laporan Kegiatan Farmasi ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                Valid.MyReportjson("rptKegiatanFarmasi4.jasper","report","::[ Laporan Kegiatan Farmasi ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 break;
                             case "Laporan 2 (HTML)":
                                 htmlContent = new StringBuilder();
@@ -1178,18 +1187,20 @@ public final class DlgKegiatanFarmasi extends javax.swing.JDialog {
                         }
                         switch (pilihan) {
                             case "Laporan 1 (Jasper)":
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for (i = 0; i < tabMode5.getRowCount(); i++) {
                                     if(!tbBangsal5.getValueAt(i,0).toString().contains(">>")){
-                                        Sequel.menyimpan("temporary","'"+i+"','"+
-                                                tabMode5.getValueAt(i,0).toString()+"','"+
-                                                tabMode5.getValueAt(i,1).toString()+"','"+
-                                                tabMode5.getValueAt(i,2).toString()+"','"+
-                                                tabMode5.getValueAt(i,3).toString()+"','"+
-                                                tabMode5.getValueAt(i,4).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Kegiatan Farmasi");
+                                        iyemcetak.append("{").
+                                                        append("\"temp1\":\"").append(Valid.teksJson(tabMode5.getValueAt(i,0).toString())).append("\",").
+                                                        append("\"temp2\":\"").append(Valid.teksJson(tabMode5.getValueAt(i,1).toString())).append("\",").
+                                                        append("\"temp3\":\"").append(Valid.teksJson(tabMode5.getValueAt(i,2).toString())).append("\",").
+                                                        append("\"temp4\":\"").append(Valid.teksJson(tabMode5.getValueAt(i,3).toString())).append("\",").
+                                                        append("\"temp5\":\"").append(Valid.teksJson(tabMode5.getValueAt(i,4).toString())).append("\"").
+                                                    append("},");
                                     }
                                 }
-                                Valid.MyReportqry("rptKegiatanFarmasi5.jasper","report","::[ Laporan Kegiatan Farmasi ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                Valid.MyReportjson("rptKegiatanFarmasi5.jasper","report","::[ Laporan Kegiatan Farmasi ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 break;
                             case "Laporan 2 (HTML)":
                                 htmlContent = new StringBuilder();
@@ -1348,18 +1359,20 @@ public final class DlgKegiatanFarmasi extends javax.swing.JDialog {
                         }
                         switch (pilihan) {
                             case "Laporan 1 (Jasper)":
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for (i = 0; i < tabMode6.getRowCount(); i++) {
                                     if(!tbBangsal6.getValueAt(i,0).toString().contains(">>")){
-                                        Sequel.menyimpan("temporary","'"+i+"','"+
-                                                tabMode6.getValueAt(i,0).toString()+"','"+
-                                                tabMode6.getValueAt(i,1).toString()+"','"+
-                                                tabMode6.getValueAt(i,2).toString()+"','"+
-                                                tabMode6.getValueAt(i,3).toString()+"','"+
-                                                tabMode6.getValueAt(i,4).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Kegiatan Farmasi");
+                                        iyemcetak.append("{").
+                                                        append("\"temp1\":\"").append(Valid.teksJson(tabMode6.getValueAt(i,0).toString())).append("\",").
+                                                        append("\"temp2\":\"").append(Valid.teksJson(tabMode6.getValueAt(i,1).toString())).append("\",").
+                                                        append("\"temp3\":\"").append(Valid.teksJson(tabMode6.getValueAt(i,2).toString())).append("\",").
+                                                        append("\"temp4\":\"").append(Valid.teksJson(tabMode6.getValueAt(i,3).toString())).append("\",").
+                                                        append("\"temp5\":\"").append(Valid.teksJson(tabMode6.getValueAt(i,4).toString())).append("\"").
+                                                    append("},");
                                     }
                                 }
-                                Valid.MyReportqry("rptKegiatanFarmasi6.jasper","report","::[ Laporan Kegiatan Farmasi ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                Valid.MyReportjson("rptKegiatanFarmasi6.jasper","report","::[ Laporan Kegiatan Farmasi ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 break;
                             case "Laporan 2 (HTML)":
                                 htmlContent = new StringBuilder();

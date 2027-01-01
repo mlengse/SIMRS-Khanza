@@ -16,6 +16,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -1202,7 +1203,7 @@ public final class DlgJnsPerawatanOperasi extends javax.swing.JDialog {
         }else if(TAlat.getText().trim().equals("")){
             Valid.textKosong(TAlat,"Alat OK");
         }else if(TAnastesi.getText().trim().equals("")){
-            Valid.textKosong(TAnastesi,"Dokter Anetesi");
+            Valid.textKosong(TAnastesi,"Dokter Anestesi");
         }else if(TAsisAnastesi.getText().trim().equals("")){
             Valid.textKosong(TAsisAnastesi,"Asisten Anestesi 1");
         }else if(TAsisAnastesi1.getText().trim().equals("")){
@@ -1316,7 +1317,7 @@ public final class DlgJnsPerawatanOperasi extends javax.swing.JDialog {
         }else if(TAlat.getText().trim().equals("")){
             Valid.textKosong(TAlat,"Alat OK");
         }else if(TAnastesi.getText().trim().equals("")){
-            Valid.textKosong(TAnastesi,"Dokter Anetesi");
+            Valid.textKosong(TAnastesi,"Dokter Anestesi");
         }else if(TAsisAnastesi.getText().trim().equals("")){
             Valid.textKosong(TAsisAnastesi,"Asisten Anestesi 1");
         }else if(TAsisAnastesi1.getText().trim().equals("")){
@@ -1395,9 +1396,6 @@ public final class DlgJnsPerawatanOperasi extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        if(! TCari.getText().trim().equals("")){
-            BtnCariActionPerformed(evt);
-        }
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnBatal.requestFocus();
@@ -1756,7 +1754,7 @@ public final class DlgJnsPerawatanOperasi extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                         Valid.MyReportqry("rptPaketOperasi.jasper","report","::[ Data Paket Operasi ]::",
                                "select paket_operasi.kode_paket, paket_operasi.nm_perawatan,(paket_operasi.operator1+paket_operasi.operator2+paket_operasi.operator3+"+
                                    "paket_operasi.asisten_operator1+paket_operasi.asisten_operator2+paket_operasi.asisten_operator3+paket_operasi.instrumen+"+
@@ -1817,8 +1815,8 @@ public final class DlgJnsPerawatanOperasi extends javax.swing.JDialog {
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
-            runBackground(() ->tampil());
             TCari.setText("");
+            runBackground(() ->tampil());
         }else{
             Valid.pindah(evt, BtnPrint, BtnKeluar);
         }

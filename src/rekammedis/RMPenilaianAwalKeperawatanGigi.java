@@ -20,6 +20,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -111,7 +112,7 @@ public final class RMPenilaianAwalKeperawatanGigi extends javax.swing.JDialog {
             "Kebiasaan Sikat Gigi","Kebiasaan Lain","Keterangan Kebiasaan Lain","Obat Yang Diminum Saat Ini","Alat Bantu","Keterangan Alat Bantu","Prothesa",
             "Keterangan Prothesa","Status Psikologis","Keterangan Status Psikologis","Hubungan Keluarga","Tinggal Dengan","Keterangan Tinggal","Ekonomi","Budaya",
             "Keterangan Budaya","Edukasi","Keterangan Edukasi","Cara Berjalan A","Cara Berjalan B","Cara Berjalan C","Hasil Pengkajian Resiko Jatuh","Lapor Dokter",
-            "Jam Lapor","Tingkat Nyeri","Lokasi","Skala Nyeri","Durasi","Frekuensi","Nyeri Hilang Bila","Keterangan Hilang Nyeri","Diberitahunkan Dokter",
+            "Jam Lapor","Tingkat Nyeri","Lokasi","Skala Nyeri","Durasi","Frekuensi","Nyeri Hilang Bila","Keterangan Hilang Nyeri","Diberitahukan Dokter",
             "Jam Diberitahukan","Kebersihan Mulut","Mukosa Mulut","Karies","Karang Gigi","Gingiva","Palatum","Rencana","NIP","Nama Petugas"
         }){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
@@ -2818,10 +2819,10 @@ public final class RMPenilaianAwalKeperawatanGigi extends javax.swing.JDialog {
                                                             append("<td width='32%' valign='top'>Bahasa</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nama_bahasa")).append("</td>").
                                                         append("</tr>").
                                                         append("<tr class='isi2'>").
-                                                            append("<td width='32%' valign='top'>Tgl.Lahir</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nama_cacat")).append("</td>").
+                                                            append("<td width='32%' valign='top'>Tgl.Lahir</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("tgl_lahir")).append("</td>").
                                                         append("</tr>").
                                                         append("<tr class='isi2'>").
-                                                            append("<td width='32%' valign='top'>Cacat Fisik</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("tgl_lahir")).append("</td>").
+                                                            append("<td width='32%' valign='top'>Cacat Fisik</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nama_cacat")).append("</td>").
                                                         append("</tr>").
                                                         append("<tr class='isi2'>").
                                                             append("<td width='32%' valign='top'>Petugas</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nip")).append(" ").append(rs.getString("nama")).append("</td>").
@@ -3097,10 +3098,10 @@ public final class RMPenilaianAwalKeperawatanGigi extends javax.swing.JDialog {
                                                             append("<td width='32%' valign='top'>Bahasa</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nama_bahasa")).append("</td>").
                                                         append("</tr>").
                                                         append("<tr class='isi2'>").
-                                                            append("<td width='32%' valign='top'>Tgl.Lahir</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nama_cacat")).append("</td>").
+                                                            append("<td width='32%' valign='top'>Tgl.Lahir</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("tgl_lahir")).append("</td>").
                                                         append("</tr>").
                                                         append("<tr class='isi2'>").
-                                                            append("<td width='32%' valign='top'>Cacat Fisik</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("tgl_lahir")).append("</td>").
+                                                            append("<td width='32%' valign='top'>Cacat Fisik</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nama_cacat")).append("</td>").
                                                         append("</tr>").
                                                         append("<tr class='isi2'>").
                                                             append("<td width='32%' valign='top'>Petugas</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nip")).append(" ").append(rs.getString("nama")).append("</td>").
@@ -3376,10 +3377,10 @@ public final class RMPenilaianAwalKeperawatanGigi extends javax.swing.JDialog {
                                                             append("<td width='32%' valign='top'>Bahasa</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nama_bahasa")).append("</td>").
                                                         append("</tr>").
                                                         append("<tr class='isi2'>").
-                                                            append("<td width='32%' valign='top'>Tgl.Lahir</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nama_cacat")).append("</td>").
+                                                            append("<td width='32%' valign='top'>Tgl.Lahir</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("tgl_lahir")).append("</td>").
                                                         append("</tr>").
                                                         append("<tr class='isi2'>").
-                                                            append("<td width='32%' valign='top'>Cacat Fisik</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("tgl_lahir")).append("</td>").
+                                                            append("<td width='32%' valign='top'>Cacat Fisik</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nama_cacat")).append("</td>").
                                                         append("</tr>").
                                                         append("<tr class='isi2'>").
                                                             append("<td width='32%' valign='top'>Petugas</td><td valign='top'>:&nbsp;</td><td width='67%' valign='top'>").append(rs.getString("nip")).append(" ").append(rs.getString("nama")).append("</td>").
@@ -3592,7 +3593,7 @@ public final class RMPenilaianAwalKeperawatanGigi extends javax.swing.JDialog {
                         case "Laporan 4 (CSV)":
                             htmlContent = new StringBuilder();
                             htmlContent.append(
-                                "\"No.Rawat\";\"No.RM\";\"Nama Pasien\";\"J.K.\";\"Agama\";\"Bahasa\";\"Cacat Fisik\";\"Tgl.Lahir\";\"Tgl.Asuhan\";\"Informasi\";\"TD\";\"Nadi\";\"RR\";\"Suhu\";\"BB\";\"TB\";\"BMI\";\"Keluhan Utama\";\"Riwayat Penyakit\";\"Keterangan Riwayat Penyakit\";\"Riwayat Alergi\";\"Perawatan Gigi\";\"Keterangan Perawatan Gigi\";\"Kebiasaan Sikat Gigi\";\"Kebiasaan Lain\";\"Keterangan Kebiasaan Lain\";\"Obat Yang Diminum Saat Ini\";\"Alat Bantu\";\"Keterangan Alat Bantu\";\"Prothesa\";\"Keterangan Prothesa\";\"Status Psikologis\";\"Keterangan Status Psikologis\";\"Hubungan Keluarga\";\"Tinggal Dengan\";\"Keterangan Tinggal\";\"Ekonomi\";\"Budaya\";\"Keterangan Budaya\";\"Edukasi\";\"Keterangan Edukasi\";\"Cara Berjalan A\";\"Cara Berjalan B\";\"Cara Berjalan C\";\"Hasil Pengkajian Resiko Jatuh\";\"Lapor Dokter\";\"Jam Lapor\";\"Tingkat Nyeri\";\"Lokasi\";\"Skala Nyeri\";\"Durasi\";\"Frekuensi\";\"Nyeri Hilang Bila\";\"Keterangan Hilang Nyeri\";\"Diberitahunkan Dokter\";\"Jam Diberitahukan\";\"Kebersihan Mulut\";\"Mukosa Mulut\";\"Karies\";\"Karang Gigi\";\"Gingiva\";\"Palatum\";\"Rencana\";\"NIP\";\"Nama Petugas\"\n"
+                                "\"No.Rawat\";\"No.RM\";\"Nama Pasien\";\"J.K.\";\"Agama\";\"Bahasa\";\"Cacat Fisik\";\"Tgl.Lahir\";\"Tgl.Asuhan\";\"Informasi\";\"TD\";\"Nadi\";\"RR\";\"Suhu\";\"BB\";\"TB\";\"BMI\";\"Keluhan Utama\";\"Riwayat Penyakit\";\"Keterangan Riwayat Penyakit\";\"Riwayat Alergi\";\"Perawatan Gigi\";\"Keterangan Perawatan Gigi\";\"Kebiasaan Sikat Gigi\";\"Kebiasaan Lain\";\"Keterangan Kebiasaan Lain\";\"Obat Yang Diminum Saat Ini\";\"Alat Bantu\";\"Keterangan Alat Bantu\";\"Prothesa\";\"Keterangan Prothesa\";\"Status Psikologis\";\"Keterangan Status Psikologis\";\"Hubungan Keluarga\";\"Tinggal Dengan\";\"Keterangan Tinggal\";\"Ekonomi\";\"Budaya\";\"Keterangan Budaya\";\"Edukasi\";\"Keterangan Edukasi\";\"Cara Berjalan A\";\"Cara Berjalan B\";\"Cara Berjalan C\";\"Hasil Pengkajian Resiko Jatuh\";\"Lapor Dokter\";\"Jam Lapor\";\"Tingkat Nyeri\";\"Lokasi\";\"Skala Nyeri\";\"Durasi\";\"Frekuensi\";\"Nyeri Hilang Bila\";\"Keterangan Hilang Nyeri\";\"Diberitahukan Dokter\";\"Jam Diberitahukan\";\"Kebersihan Mulut\";\"Mukosa Mulut\";\"Karies\";\"Karang Gigi\";\"Gingiva\";\"Palatum\";\"Rencana\";\"NIP\";\"Nama Petugas\"\n"
                             );
                             for(int i=0;i<tabMode.getRowCount();i++){
                                 htmlContent.append("\"")
@@ -3992,8 +3993,8 @@ public final class RMPenilaianAwalKeperawatanGigi extends javax.swing.JDialog {
                 param.put("propinsirs",akses.getpropinsirs());
                 param.put("kontakrs",akses.getkontakrs());
                 param.put("emailrs",akses.getemailrs());
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                param.put("nyeri",Sequel.cariGambar("select gambar.nyeri from gambar"));
+                param.put("logo",cachelogo.getLogo());
+                param.put("nyeri",cachelogo.getGambarNyeri());
                 finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbObat.getValueAt(tbObat.getSelectedRow(),63).toString());
                 param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbObat.getValueAt(tbObat.getSelectedRow(),64).toString()+"\nID "+(finger.equals("")?tbObat.getValueAt(tbObat.getSelectedRow(),63).toString():finger)+"\n"+Valid.SetTgl3(tbObat.getValueAt(tbObat.getSelectedRow(),8).toString()));
                 try {
@@ -4084,8 +4085,8 @@ public final class RMPenilaianAwalKeperawatanGigi extends javax.swing.JDialog {
                     param.put("propinsirs",akses.getpropinsirs());
                     param.put("kontakrs",akses.getkontakrs());
                     param.put("emailrs",akses.getemailrs());
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                    param.put("nyeri",Sequel.cariGambar("select gambar.nyeri from gambar"));
+                    param.put("logo",cachelogo.getLogo());
+                    param.put("nyeri",cachelogo.getGambarNyeri());
                     param.put("finger","#1A");
                     try {
                         masalahkeperawatan="";
@@ -4265,8 +4266,8 @@ public final class RMPenilaianAwalKeperawatanGigi extends javax.swing.JDialog {
                 param.put("propinsirs",akses.getpropinsirs());
                 param.put("kontakrs",akses.getkontakrs());
                 param.put("emailrs",akses.getemailrs());
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                param.put("nyeri",Sequel.cariGambar("select gambar.nyeri from gambar"));
+                param.put("logo",cachelogo.getLogo());
+                param.put("nyeri",cachelogo.getGambarNyeri());
                 param.put("finger","#");
                 try {
                     masalahkeperawatan="";
@@ -5323,7 +5324,7 @@ public final class RMPenilaianAwalKeperawatanGigi extends javax.swing.JDialog {
                 for(i=0;i<tbMasalahKeperawatan.getRowCount();i++){
                     if(tbMasalahKeperawatan.getValueAt(i,0).toString().equals("true")){
                         for(JsonNode list:response){
-                            if(list.path("KodeMasalah").asText().toLowerCase().equals(tbMasalahKeperawatan.getValueAt(i,1).toString())&&
+                            if(list.path("KodeMasalah").asText().equals(tbMasalahKeperawatan.getValueAt(i,1).toString())&&
                                     list.path("NamaRencana").asText().toLowerCase().contains(TCariRencana.getText().toLowerCase())){
                                 tabModeRencana.addRow(new Object[]{
                                     false,list.path("KodeRencana").asText(),list.path("NamaRencana").asText()

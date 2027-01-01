@@ -1,5 +1,5 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 ?>
@@ -27,19 +27,19 @@
                          <div class="table-responsive">
                             <table class="table table-hover" >
                                <tr>
-                                   <th width="15%"><center>Nomer Bed</center></th>
+                                   <th width="15%"><center>Nomor Bed</center></th>
                                    <th width="40%"><center>Nama Kamar</center></th>
                                    <th width="15%"><center>Kelas</center></th>
                                    <th width="15%"><center>Tarif Kamar</center></th>
                                    <th width="15%"><center>Status Kamar</center></th>
                                </tr>
                                <?php 
-                                  $kamar      = trim(isset($_POST['kamar']))?trim($_POST['kamar']):NULL;
+                                  $kamar      = isset($_POST['kamar'])?trim($_POST['kamar']):NULL;
                                   $kamar      = cleankar($kamar);
                                   if(strlen($kamar)>20){
                                         header('Location: https://www.google.com');
                                   }else{
-                                        $querykamar = bukaquery("select kamar.kd_kamar,bangsal.nm_bangsal,kamar.kelas,kamar.trf_kamar,kamar.status from bangsal inner join kamar on kamar.kd_bangsal=bangsal.kd_bangsal where kamar.statusdata='1' ".(isset($kamar)?" and (kamar.kd_kamar like '%$kamar%' or bangsal.nm_bangsal like '%$kamar%' or kamar.kelas like '%$kamar%' or kamar.status like '%$kamar%')":"")." order by kamar.kelas");
+                                        $querykamar = bukaquery("select kamar.kd_kamar,bangsal.nm_bangsal,kamar.kelas,kamar.trf_kamar,kamar.status from bangsal inner join kamar on kamar.kd_bangsal=bangsal.kd_bangsal where kamar.statusdata='1' ".($kamar!==""?" and (kamar.kd_kamar like '%$kamar%' or bangsal.nm_bangsal like '%$kamar%' or kamar.kelas like '%$kamar%' or kamar.status like '%$kamar%')":"")." order by kamar.kelas");
                                         while($rsquerykamar = mysqli_fetch_array($querykamar)) {
                                             echo "<tr>
                                                     <td align='left'>".$rsquerykamar["kd_kamar"]."</td>

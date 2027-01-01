@@ -16,6 +16,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -402,9 +403,6 @@ public final class DlgKehadiran extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        if(! TCari.getText().trim().equals("")){
-            BtnCariActionPerformed(evt);
-        }
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             TCari.requestFocus();
@@ -642,24 +640,25 @@ public final class DlgKehadiran extends javax.swing.JDialog {
                         Valid.panggilUrl2(f.toString());
                         break;
                     case "Laporan 5 (Jasper)":
-                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                        StringBuilder iyemcetak = new StringBuilder();
                         for(int r=0;r<tbBangsal.getRowCount();r++){  
-                                Sequel.menyimpan("temporary","'"+r+"','"+
-                                                tbBangsal.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                                tbBangsal.getValueAt(r,1).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,2).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,3).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,4).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,5).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,6).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,7).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,8).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,9).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,10).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,11).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,12).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,13).toString().replaceAll("'","`")+"','"+
-                                                tbBangsal.getValueAt(r,14).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Nota Pembayaran");
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,2).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,3).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp5\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,4).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp6\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,5).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp7\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,6).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp8\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,7).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp9\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,8).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp10\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,9).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp11\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,10).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp12\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,11).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp13\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,12).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp14\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,13).toString().replaceAll("'","`"))).append("\",").
+                                                append("\"temp15\":\"").append(Valid.teksJson(tbBangsal.getValueAt(r,14).toString().replaceAll("'","`"))).append("\"").
+                                            append("},");
                         }
             
                         Map<String, Object> param = new HashMap<>();                 
@@ -670,8 +669,9 @@ public final class DlgKehadiran extends javax.swing.JDialog {
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());   
                         param.put("tahun","BULAN "+BlnCari.getSelectedItem()+" TAHUN "+ThnCari.getSelectedItem());   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-                        Valid.MyReportqry("rptHadir.jasper","report","::[ Rekap Kehadiran Pegawai ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                        param.put("logo",cachelogo.getLogo()); 
+                        Valid.MyReportjson("rptHadir.jasper","report","::[ Rekap Kehadiran Pegawai ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){

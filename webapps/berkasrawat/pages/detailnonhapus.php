@@ -1,6 +1,6 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
-        if(!strpos($_SERVER['REQUEST_URI'],"pages/upload/")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        if(!strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages/upload/")){
             exit(header("Location:../index.php"));
         }
     }
@@ -10,13 +10,13 @@
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action       = isset($_GET['action'])?$_GET['action']:NULL;
-                $norawat      = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+                $action       = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $norawat      = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
                 $norawat      = json_decode(encrypt_decrypt($norawat,"d"),true); 
                 if (isset($norawat["no_rawat"])) {
                     $no_rawat = validTeks4($norawat["no_rawat"],20);
                 }else{
-                    exit(header("Location:../index.php"));
+                    exit(header("Location:index.php"));
                 }
                 
                 $_sql         = "select reg_periksa.no_reg,reg_periksa.no_rawat,reg_periksa.tgl_registrasi,reg_periksa.jam_reg,
@@ -41,10 +41,9 @@
                 @$png_jawab    = $baris["png_jawab"];
 
                 $dokumen       = "";
-                $urlDetail     = "?act=Detail2NonHapus&action=TAMBAH&iyem=".encrypt_decrypt("{\"no_rawat\":\"".validTeks($no_rawat)."\"}","e");
+                $urlDetail     = "?act=DetailNonHapus&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("no_rawat"=>validTeks($no_rawat))),"e");
 
-                echo "<input type=hidden name=no_rawat value=$no_rawat>
-                      <input type=hidden name=action value=$action>";
+                echo "<input type=hidden name=action value=$action>";
                 echo "<div align='center' class='link'>
                           <a href=?act=ListNonHapus>| List Berkas |</a>
                       </div>";
@@ -105,7 +104,7 @@
                     </tr>
                     <tr class="isi2">
                         <td width="25%" >File Berkas(PDF/JPG)</td><td width="">:</td>
-                        <td width="75%"><input name="dokumen" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi2'));" type=file id="TxtIsi2" value="<?php echo $dokumen;?>" size="30" maxlength="255" accept="application/pdf,image/jpeg,image/jpg"/>
+                        <td width="75%"><input name="dokumen" class="text" onkeydown="setDefault(this, document.getElementById('MsgIsi2'));" type=file id="TxtIsi2" size="30" maxlength="255" accept="application/pdf,image/jpeg,image/jpg"/>
                         <span id="MsgIsi2" style="color:#CC0000; font-size:10px;"></span>
                         </td>
                     </tr>        
@@ -115,18 +114,20 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $no_rawat           = validTeks(trim($_POST['no_rawat']));
-                    $kode               = validTeks(trim($_POST['kode']));
-                    $dokumen            = validTeks(str_replace(" ","_","pages/upload/".$_FILES['dokumen']['name']));
-                    if((strtolower(substr($dokumen,-4))==".jpg")||(strtolower(substr($dokumen,-4))==".pdf")||(strtolower(substr($dokumen,-5))==".jpeg")){
+                    $kode               = validTeks(trim(isset($_POST['kode'])?$_POST['kode']:""));
+                    $dokumen            = "pages/upload/".(isset($_FILES['dokumen']['name'])?namaUploadAcak($_FILES['dokumen']['name']):"");
+                    if(in_array(strtolower(substr($dokumen,-4)),array(".jpg",".pdf"),true)||(strtolower(substr($dokumen,-5))==".jpeg")){
                         if(($_FILES['dokumen']['type'] == 'application/pdf')||($_FILES['dokumen']['type'] == 'image/jpeg')||($_FILES['dokumen']['type'] == 'image/jpg')){
-                            if((@mime_content_type($_FILES['dokumen']['tmp_name'])== 'application/pdf')||(@mime_content_type($_FILES['dokumen']['tmp_name'])== 'image/jpeg')||(@mime_content_type($_FILES['dokumen']['tmp_name'])== 'image/jpg')){
+                            if(in_array(@mime_content_type($_FILES['dokumen']['tmp_name']),array('application/pdf','image/jpeg','image/jpg'),true)&&validIsiUpload($_FILES['dokumen']['tmp_name'])){
                                 if ((!empty($no_rawat))&&(!empty($kode))&&(!empty($dokumen))) {
                                     switch($action) {
                                         case "TAMBAH":
                                             try {
-                                                if(Tambah3(" berkas_digital_perawatan "," '$no_rawat','$kode','$dokumen' "," Berkas Digital Perawatan ")){
-                                                    move_uploaded_file($_FILES['dokumen']['tmp_name'],$dokumen);
+                                                if(Tambah3(" berkas_digital_perawatan "," '$no_rawat','$kode','$dokumen' ")){
+                                                    if(!@move_uploaded_file($_FILES['dokumen']['tmp_name'],$dokumen)){
+                                                        Hapus2(" berkas_digital_perawatan ","lokasi_file='$dokumen'");
+                                                        echo "<b style='color:red'>Gagal menyimpan berkas, silahkan ulangi</b>";
+                                                    }
                                                 }
                                                 echo "<meta http-equiv='refresh' content='1;URL=$urlDetail'>";
                                             } catch(mysqli_sql_exception $e) {
@@ -160,10 +161,8 @@
                         where berkas_digital_perawatan.no_rawat='$no_rawat' ORDER BY master_berkas_digital.nama ASC ";
                 $hasil=bukaquery($_sql);
                 $jumlah=mysqli_num_rows($hasil);
-                $ttllembur=0;
-                $ttlhr=0;
 
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='35%'><div align='center'>Berkas Digital</div></td>

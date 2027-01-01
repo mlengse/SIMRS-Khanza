@@ -1,7 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 <div id="post">
    <div align="center" class="link">
@@ -13,17 +15,19 @@
         <form name="frm_ruang" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action      = isset($_GET['action'])?$_GET['action']:NULL;
-                $nama        = validTeks(isset($_GET['nama'])?$_GET['nama']:NULL);
+                $action      = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $nama        = validTeks(isset($iyem['nama'])?$iyem['nama']:NULL);
                 if($action == "TAMBAH"){
-                    $nama      = validTeks(isset($_GET['nama'])?$_GET['nama']:NULL);
                 }else if($action == "UBAH"){
                     $_sql      = "SELECT bidang.nama FROM bidang WHERE bidang.nama='$nama'";
                     $hasil     = bukaquery($_sql);
                     $baris     = mysqli_fetch_row($hasil);
+                    if(!$baris){
+                        $baris = array_fill(0,1,"");
+                    }
                     $nama      = $baris[0];
                 }
-                echo"<input type=hidden name=nama value=$nama><input type=hidden name=action value=$action>";
+                echo"<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -37,7 +41,7 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $nama   = trim(isset($_POST['nama']))?trim($_POST['nama']):NULL;
+                    $nama   = isset($_POST['nama'])?trim($_POST['nama']):NULL;
                     $nama   = validTeks($nama);
                     if (!empty($nama)) {
                         switch($action) {
@@ -55,7 +59,7 @@
                                 break;
                             case "UBAH":
                                 try {
-                                    Ubah(" bidang "," nama='$nama' WHERE nama='".validTeks($_GET['nama'])."' ","bidang");
+                                    Ubah(" bidang "," nama='$nama' WHERE nama='".validTeks(isset($iyem['nama'])?$iyem['nama']:"")."' ","bidang");
                                     echo"<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=ListBidang'></head><body></body></html>";
                                 } catch(mysqli_sql_exception $e) {
                                     echo "<b style='color:red'>Gagal mengubah</b>";

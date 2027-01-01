@@ -1,5 +1,6 @@
 <?php
     include '../conf/conf.php';
+    amankanHalaman();
     header("Content-type: application/x-msdownload");
     header("Content-Disposition: attachment; filename=LaporanRL53penyakitranap.xls");
     header("Pragma: no-cache");
@@ -9,14 +10,14 @@
     <body>
     <?php
         reportsqlinjection();      
-        $usere      = trim(isset($_GET['usere']))?trim($_GET['usere']):NULL;
-        $passwordte = trim(isset($_GET['passwordte']))?trim($_GET['passwordte']):NULL;
-        if((USERHYBRIDWEB==$usere)&&(PASHYBRIDWEB==$passwordte)){
-            $tanggal1      = validTeks4($_GET['tanggal1'],20); 
-            $tanggal2      = validTeks4($_GET['tanggal2'],20); 
-            $alamatip      = validTeks4(str_replace("_"," ",$_GET['alamatip']),20); 
+        $usere      = isset($_GET['usere'])?trim($_GET['usere']):NULL;
+        $passwordte = isset($_GET['passwordte'])?trim($_GET['passwordte']):NULL;
+        if((USERHYBRIDWEB===$usere)&&(cekPassHybrid($passwordte))){
+            $tanggal1      = validTeks4((isset($_GET['tanggal1'])?$_GET['tanggal1']:""),20); 
+            $tanggal2      = validTeks4((isset($_GET['tanggal2'])?$_GET['tanggal2']:""),20); 
+            $alamatip      = validTeks4(str_replace("_"," ",(isset($_GET['alamatip'])?$_GET['alamatip']:"")),20); 
 
-            $_sql = "select * from temporary where temporary.temp37='$alamatip' order by temporary.no";                
+            $_sql = "select temporary.no,temporary.temp1,temporary.temp2,temporary.temp3,temporary.temp4,temporary.temp5,temporary.temp6,temporary.temp7,temporary.temp8 from temporary where temporary.temp37='$alamatip' order by temporary.no";                
             $hasil=bukaquery($_sql);
 
             if(mysqli_num_rows($hasil)!=0) { 

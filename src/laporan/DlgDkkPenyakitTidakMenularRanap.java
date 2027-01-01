@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -614,59 +615,62 @@ public final class DlgDkkPenyakitTidakMenularRanap extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                            param.put("logo",cachelogo.getLogo());
+                            StringBuilder iyemcetak = new StringBuilder();
                             if(TabRawat.getSelectedIndex()==0){
                                 for(int r=0;r<tabMode.getRowCount();r++){
-                                    Sequel.menyimpan("temporary","'"+r+"','"+
-                                                    tabMode.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                                    tabMode.getValueAt(r,1).toString().replaceAll("'","`") +"','"+
-                                                    tabMode.getValueAt(r,2).toString().replaceAll("RUMAH SAKIT","                              RUMAH SAKIT")+"','"+
-                                                    tabMode.getValueAt(r,3).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,4).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,5).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,6).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,7).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,8).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,9).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,10).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,11).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,12).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,13).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,14).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,15).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,16).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,17).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,18).toString().replaceAll("'","`")+"','"+
-                                                    tabMode.getValueAt(r,19).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Nota Pembayaran");
+                                    iyemcetak.append("{").
+                                                    append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(r,2).toString().replaceAll("RUMAH SAKIT","                              RUMAH SAKIT"))).append("\",").
+                                                    append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(r,3).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(r,4).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp6\":\"").append(Valid.teksJson(tabMode.getValueAt(r,5).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(r,6).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp8\":\"").append(Valid.teksJson(tabMode.getValueAt(r,7).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp9\":\"").append(Valid.teksJson(tabMode.getValueAt(r,8).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp10\":\"").append(Valid.teksJson(tabMode.getValueAt(r,9).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp11\":\"").append(Valid.teksJson(tabMode.getValueAt(r,10).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp12\":\"").append(Valid.teksJson(tabMode.getValueAt(r,11).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp13\":\"").append(Valid.teksJson(tabMode.getValueAt(r,12).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp14\":\"").append(Valid.teksJson(tabMode.getValueAt(r,13).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp15\":\"").append(Valid.teksJson(tabMode.getValueAt(r,14).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp16\":\"").append(Valid.teksJson(tabMode.getValueAt(r,15).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp17\":\"").append(Valid.teksJson(tabMode.getValueAt(r,16).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp18\":\"").append(Valid.teksJson(tabMode.getValueAt(r,17).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp19\":\"").append(Valid.teksJson(tabMode.getValueAt(r,18).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp20\":\"").append(Valid.teksJson(tabMode.getValueAt(r,19).toString().replaceAll("'","`"))).append("\"").
+                                                append("},");
                                 }
                             }else if(TabRawat.getSelectedIndex()==1){
                                 for(int r=0;r<tabMode2.getRowCount();r++){
-                                    Sequel.menyimpan("temporary","'"+r+"','"+
-                                                    tabMode2.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                                    tabMode2.getValueAt(r,1).toString().replaceAll("'","`") +"','"+
-                                                    tabMode2.getValueAt(r,2).toString().replaceAll("RUMAH SAKIT","                              RUMAH SAKIT")+"','"+
-                                                    tabMode2.getValueAt(r,3).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,4).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,5).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,6).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,7).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,8).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,9).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,10).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,11).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,12).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,13).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,14).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,15).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,16).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,17).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,18).toString().replaceAll("'","`")+"','"+
-                                                    tabMode2.getValueAt(r,19).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Nota Pembayaran");
+                                    iyemcetak.append("{").
+                                                    append("\"temp1\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp2\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp3\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,2).toString().replaceAll("RUMAH SAKIT","                              RUMAH SAKIT"))).append("\",").
+                                                    append("\"temp4\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,3).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp5\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,4).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp6\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,5).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp7\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,6).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp8\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,7).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp9\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,8).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp10\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,9).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp11\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,10).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp12\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,11).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp13\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,12).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp14\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,13).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp15\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,14).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp16\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,15).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp17\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,16).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp18\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,17).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp19\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,18).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp20\":\"").append(Valid.teksJson(tabMode2.getValueAt(r,19).toString().replaceAll("'","`"))).append("\"").
+                                                append("},");
                                 }
                             }
 
-                            Valid.MyReportqry("rptDkkPenyakitTakMenularRanap.jasper","report","::[ Penyakit Menular Rawat Inap ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                            Valid.MyReportjson("rptDkkPenyakitTakMenularRanap.jasper","report","::[ Penyakit Menular Rawat Inap ]::",iyemcetak,param);
+                            iyemcetak=null;
 
                             break;
                     }
@@ -812,8 +816,8 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                 tth45s64p=0;tth65plusl=0;tth65plusp=0;ttotall=0;ttotalp=0;ttotaljml=0;tmatil=0;tmatip=0;
                 while(rs.next()){
                     kr1l=0;kr1p=0;th1s4l=0;th1s4p=0;th5s14l=0;th5s14p=0;th15s44l=0;th15S44p=0;th45s64l=0;th45s64p=0;th65plusl=0;th65plusp=0;totall=0;totalp=0;totaljml=0;matil=0;matip=0;
-                    ps2=koneksi.prepareStatement("select concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur) as umur,pasien.jk,pasien.no_rkm_medis from pasien inner join reg_periksa inner join diagnosa_pasien "+
-                                "on pasien.no_rkm_medis=reg_periksa.no_rkm_medis and reg_periksa.no_rawat=diagnosa_pasien.no_rawat where "+
+                    ps2=koneksi.prepareStatement("select concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur) as umur,pasien.jk,pasien.no_rkm_medis,pasien_mati.no_rkm_medis is not null as mati from pasien inner join reg_periksa inner join diagnosa_pasien "+
+                                "on pasien.no_rkm_medis=reg_periksa.no_rkm_medis and reg_periksa.no_rawat=diagnosa_pasien.no_rawat left join pasien_mati on pasien_mati.no_rkm_medis=pasien.no_rkm_medis where "+
                                 "diagnosa_pasien.status='Ranap' and diagnosa_pasien.prioritas='1' and reg_periksa.tgl_registrasi between ? and ? and diagnosa_pasien.kd_penyakit=? "+
                                 "group by diagnosa_pasien.no_rawat");
                     try {            
@@ -822,7 +826,7 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                         ps2.setString(3,rs.getString("kd_penyakit"));
                         rs2=ps2.executeQuery();
                         while(rs2.next()){   
-                            mati=Sequel.cariInteger("select ifnull(count(pasien_mati.no_rkm_medis),0) from pasien_mati where pasien_mati.no_rkm_medis=?",rs2.getString("no_rkm_medis"));
+                            mati=rs2.getInt("mati");
                             switch (rs2.getString("jk")) {
                                 case "L":
                                     matil=matil+mati;
@@ -966,8 +970,8 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                 tth45s64p=0;tth65plusl=0;tth65plusp=0;ttotall=0;ttotalp=0;ttotaljml=0;tmatil=0;tmatip=0;
                 while(rs.next()){
                     kr1l=0;kr1p=0;th1s4l=0;th1s4p=0;th5s14l=0;th5s14p=0;th15s44l=0;th15S44p=0;th45s64l=0;th45s64p=0;th65plusl=0;th65plusp=0;totall=0;totalp=0;totaljml=0;matil=0;matip=0;
-                    ps2=koneksi.prepareStatement("select concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur) as umur,pasien.jk,pasien.no_rkm_medis from pasien inner join reg_periksa inner join diagnosa_pasien inner join kamar_inap "+
-                                "on pasien.no_rkm_medis=reg_periksa.no_rkm_medis and reg_periksa.no_rawat=diagnosa_pasien.no_rawat and reg_periksa.no_rawat=kamar_inap.no_rawat where "+
+                    ps2=koneksi.prepareStatement("select concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur) as umur,pasien.jk,pasien.no_rkm_medis,pasien_mati.no_rkm_medis is not null as mati from pasien inner join reg_periksa inner join diagnosa_pasien inner join kamar_inap "+
+                                "on pasien.no_rkm_medis=reg_periksa.no_rkm_medis and reg_periksa.no_rawat=diagnosa_pasien.no_rawat and reg_periksa.no_rawat=kamar_inap.no_rawat left join pasien_mati on pasien_mati.no_rkm_medis=pasien.no_rkm_medis where "+
                                 "diagnosa_pasien.status='Ranap' and diagnosa_pasien.prioritas='1' and kamar_inap.tgl_keluar between ? and ? and diagnosa_pasien.kd_penyakit=? "+
                                 "group by diagnosa_pasien.no_rawat");
                     try {            
@@ -976,7 +980,7 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                         ps2.setString(3,rs.getString("kd_penyakit"));
                         rs2=ps2.executeQuery();
                         while(rs2.next()){   
-                            mati=Sequel.cariInteger("select ifnull(count(pasien_mati.no_rkm_medis),0) from pasien_mati where pasien_mati.no_rkm_medis=?",rs2.getString("no_rkm_medis"));
+                            mati=rs2.getInt("mati");
                             switch (rs2.getString("jk")) {
                                 case "L":
                                     matil=matil+mati;

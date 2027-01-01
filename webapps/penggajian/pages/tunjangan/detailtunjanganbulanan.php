@@ -1,3 +1,10 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+?>
 <div id="post">
      <div align="center" class="link">
 	<a href=?act=DetailTunjanganBulanan&action=TAMBAH>| Ms.Tunj Bulanan |</a>
@@ -9,11 +16,11 @@
     <div class="entry">
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $action     = isset($_GET['action'])?$_GET['action']:NULL;
-		$id         = validTeks(isset($_GET['id'])?$_GET['id']:NULL);
-		$nama       = validTeks(str_replace("_"," ",isset($_GET['nama']))?str_replace("_"," ",$_GET['nama']):NULL);
-                $tnj        = validangka(isset($_GET['tnj'])?$_GET['tnj']:NULL);
-                echo "<input type=hidden name=id  value=$id><input type=hidden name=action value=$action>";
+                $action     = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+		$id         = validTeks(isset($iyem['id'])?$iyem['id']:NULL);
+		$nama       = validTeks(isset($iyem['nama'])?$iyem['nama']:NULL);
+                $tnj        = validangka(isset($iyem['tnj'])?$iyem['tnj']:NULL);
+                echo "<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -35,17 +42,16 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-		    $id       = validTeks(trim(isset($_POST['id']))?trim($_POST['id']):NULL);
-                    $nama     = trim(isset($_POST['nama']))?trim($_POST['nama']):NULL;
+                    $nama     = isset($_POST['nama'])?trim($_POST['nama']):NULL;
                     $nama     = validTeks($nama);
-                    $tnj      = trim(isset($_POST['tnj']))?trim($_POST['tnj']):NULL;
+                    $tnj      = isset($_POST['tnj'])?trim($_POST['tnj']):NULL;
                     $tnj      = validangka($tnj);
-                    if ((isset($nama))&&(isset($tnj))) {
+                    if (($nama!=="")&&($tnj!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {
                                     Tambah(" master_tunjangan_bulanan ","'0','$nama','$tnj' "," Master Tunjangan bulanan ");
-                                    echo"<meta http-equiv='refresh' content='1;URL=?act=DetailTunjanganBulanan&action=TAMBAH&nama='$nama'>";
+                                    echo"<meta http-equiv='refresh' content='1;URL=?act=DetailTunjanganBulanan&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("nama"=>$nama)),"e")."'>";
                                 } catch(mysqli_sql_exception $e) {
                                     if($e->getCode()==1062){
                                         echo "<b style='color:red'>Data tunjangan sudah ada..!!!</b>";
@@ -57,7 +63,7 @@
                             case "UBAH":
                                 try {
                                     Ubah(" master_tunjangan_bulanan ","tnj='$tnj',nama='$nama' WHERE id='$id' "," Master Tunjangan bulanan");
-                                    echo"<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=DetailTunjanganBulanan&action=TAMBAH&nama='$nama'></head><body></body></html>";
+                                    echo"<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=DetailTunjanganBulanan&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("nama"=>$nama)),"e")."'></head><body></body></html>";
                                 } catch(mysqli_sql_exception $e) {
                                     echo "<b style='color:red'>Gagal mengubah</b>";
                                 }
@@ -73,7 +79,7 @@
                 $_sql    = "SELECT master_tunjangan_bulanan.id,master_tunjangan_bulanan.nama,master_tunjangan_bulanan.tnj from master_tunjangan_bulanan ORDER BY master_tunjangan_bulanan.nama ASC ";
                 $hasil   = bukaquery($_sql);
                 $jumlah  = mysqli_num_rows($hasil);
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='12%'><div align='center'>Proses</div></td>
@@ -84,8 +90,8 @@
                       echo "<tr class='isi'>
                                 <td>
                                     <center>
-                                        <a href=?act=DetailTunjanganBulanan&action=UBAH&id=".$baris[0]."&nama=".str_replace(" ","_",$baris[1])."&tnj=".$baris[2].">[edit]</a>
-                                        <a href=?act=DetailTunjanganBulanan&action=HAPUS&id=".$baris[0]."&nama=".str_replace(" ","_",$baris[1]).">[hapus]</a>
+                                        <a href=?act=DetailTunjanganBulanan&action=UBAH&iyem=".encrypt_decrypt(json_encode(array("id"=>$baris[0],"nama"=>$baris[1],"tnj"=>$baris[2])),"e").">[edit]</a>
+                                        <a href=?act=DetailTunjanganBulanan&action=HAPUS&iyem=".encrypt_decrypt(json_encode(array("id"=>$baris[0],"nama"=>$baris[1])),"e").">[hapus]</a>
                                     </center>
                                 </td>
                                 <td>$baris[1]</td>
@@ -108,7 +114,7 @@
         <?php
             if ($action=="HAPUS") {
                 try {
-                    Hapus(" master_tunjangan_bulanan "," id ='".$id."' ","?act=DetailTunjanganBulanan&action=TAMBAH&nama=".$nama);
+                    Hapus(" master_tunjangan_bulanan "," id ='".$id."' ","?act=DetailTunjanganBulanan&action=TAMBAH&iyem=".encrypt_decrypt(json_encode(array("nama"=>$nama)),"e"));
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }

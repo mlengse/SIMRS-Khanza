@@ -51,7 +51,7 @@ public final class SatuSehatKirimServiceRequestRadiologi extends javax.swing.JDi
     private PreparedStatement ps;
     private ResultSet rs;   
     private int i=0;
-    private String link="",json="",iddokter="",idpasien="";
+    private String link="",idsatusehat="",json="",iddokter="",idpasien="";
     private ApiSatuSehat api=new ApiSatuSehat();
     private HttpHeaders headers ;
     private HttpEntity requestEntity;
@@ -151,6 +151,7 @@ public final class SatuSehatKirimServiceRequestRadiologi extends javax.swing.JDi
         
         try {
             link=koneksiDB.URLFHIRSATUSEHAT();
+            idsatusehat=koneksiDB.IDSATUSEHAT();
         } catch (Exception e) {
             System.out.println("Notif : "+e);
         }  
@@ -636,7 +637,7 @@ public final class SatuSehatKirimServiceRequestRadiologi extends javax.swing.JDi
                                     "\"resourceType\": \"ServiceRequest\"," +
                                     "\"identifier\": [" +
                                         "{" +
-                                            "\"system\": \"http://sys-ids.kemkes.go.id/acsn/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                            "\"system\": \"http://sys-ids.kemkes.go.id/acsn/"+idsatusehat+"\"," +
                                             "\"value\": \""+tbObat.getValueAt(i,9).toString().replaceAll("PR","")+tbObat.getValueAt(i,17).toString()+"\"" +
                                         "}" +
                                     "]," +
@@ -658,30 +659,30 @@ public final class SatuSehatKirimServiceRequestRadiologi extends javax.swing.JDi
                                             "{" +
                                                 "\"system\": \""+tbObat.getValueAt(i,14).toString()+"\"," +
                                                 "\"code\": \""+tbObat.getValueAt(i,13).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,15).toString()+"\"" +
+                                                "\"display\": \""+tbObat.getValueAt(i,15).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "]," +
-                                        "\"text\": \""+tbObat.getValueAt(i,12).toString()+"\"" +
+                                        "\"text\": \""+tbObat.getValueAt(i,12).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"subject\": {" +
                                         "\"reference\": \"Patient/"+idpasien+"\"" +
                                     "}," +
                                     "\"encounter\": {" +
                                         "\"reference\": \"Encounter/"+tbObat.getValueAt(i,8).toString()+"\"," +
-                                        "\"display\": \"Permintaan "+tbObat.getValueAt(i,12).toString()+" atas nama pasien "+tbObat.getValueAt(i,3).toString()+" No.RM "+tbObat.getValueAt(i,2).toString()+" No.Rawat "+tbObat.getValueAt(i,1).toString()+", pada tanggal "+tbObat.getValueAt(i,10).toString()+"\"" +
+                                        "\"display\": \"Permintaan "+tbObat.getValueAt(i,12).toString().replace("\\", "/").replace("\"", "'")+" atas nama pasien "+tbObat.getValueAt(i,3).toString().replace("\\", "/").replace("\"", "'")+" No.RM "+tbObat.getValueAt(i,2).toString().replace("\\", "/").replace("\"", "'")+" No.Rawat "+tbObat.getValueAt(i,1).toString().replace("\\", "/").replace("\"", "'")+", pada tanggal "+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"authoredOn\" : \""+tbObat.getValueAt(i,10).toString().replaceAll(" ","T")+"+07:00\"," +
                                     "\"requester\": {" +
                                         "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                        "\"display\": \""+tbObat.getValueAt(i,6).toString()+"\"" +
+                                        "\"display\": \""+tbObat.getValueAt(i,6).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"performer\": [{" +
-                                        "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                        "\"reference\": \"Organization/"+idsatusehat+"\"," +
                                         "\"display\": \"Ruang Radiologi/Petugas Radiologi\"" +
                                     "}]," +
                                     "\"reasonCode\": [" +
                                         "{" +
-                                            "\"text\": \""+tbObat.getValueAt(i,11).toString()+"\"" +
+                                            "\"text\": \""+tbObat.getValueAt(i,11).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                         "}" +
                                     "]" +
                                 "}";
@@ -737,7 +738,7 @@ public final class SatuSehatKirimServiceRequestRadiologi extends javax.swing.JDi
                                     "\"id\": \""+tbObat.getValueAt(i,16).toString()+"\"," +
                                     "\"identifier\": [" +
                                         "{" +
-                                            "\"system\": \"http://sys-ids.kemkes.go.id/acsn/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                            "\"system\": \"http://sys-ids.kemkes.go.id/acsn/"+idsatusehat+"\"," +
                                             "\"value\": \""+tbObat.getValueAt(i,9).toString().replaceAll("PR","")+tbObat.getValueAt(i,17).toString()+"\"" +
                                         "}" +
                                     "]," +
@@ -759,30 +760,30 @@ public final class SatuSehatKirimServiceRequestRadiologi extends javax.swing.JDi
                                             "{" +
                                                 "\"system\": \""+tbObat.getValueAt(i,14).toString()+"\"," +
                                                 "\"code\": \""+tbObat.getValueAt(i,13).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,15).toString()+"\"" +
+                                                "\"display\": \""+tbObat.getValueAt(i,15).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "]," +
-                                        "\"text\": \""+tbObat.getValueAt(i,12).toString()+"\"" +
+                                        "\"text\": \""+tbObat.getValueAt(i,12).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"subject\": {" +
                                         "\"reference\": \"Patient/"+idpasien+"\"" +
                                     "}," +
                                     "\"encounter\": {" +
                                         "\"reference\": \"Encounter/"+tbObat.getValueAt(i,8).toString()+"\"," +
-                                        "\"display\": \"Permintaan "+tbObat.getValueAt(i,12).toString()+" atas nama pasien "+tbObat.getValueAt(i,3).toString()+" No.RM "+tbObat.getValueAt(i,2).toString()+" No.Rawat "+tbObat.getValueAt(i,1).toString()+", pada tanggal "+tbObat.getValueAt(i,10).toString()+"\"" +
+                                        "\"display\": \"Permintaan "+tbObat.getValueAt(i,12).toString().replace("\\", "/").replace("\"", "'")+" atas nama pasien "+tbObat.getValueAt(i,3).toString().replace("\\", "/").replace("\"", "'")+" No.RM "+tbObat.getValueAt(i,2).toString().replace("\\", "/").replace("\"", "'")+" No.Rawat "+tbObat.getValueAt(i,1).toString().replace("\\", "/").replace("\"", "'")+", pada tanggal "+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"authoredOn\" : \""+tbObat.getValueAt(i,10).toString().replaceAll(" ","T")+"+07:00\"," +
                                     "\"requester\": {" +
                                         "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                        "\"display\": \""+tbObat.getValueAt(i,6).toString()+"\"" +
+                                        "\"display\": \""+tbObat.getValueAt(i,6).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                     "}," +
                                     "\"performer\": [{" +
-                                        "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                        "\"reference\": \"Organization/"+idsatusehat+"\"," +
                                         "\"display\": \"Ruang Radiologi/Petugas Radiologi\"" +
                                     "}]," +
                                     "\"reasonCode\": [" +
                                         "{" +
-                                            "\"text\": \""+tbObat.getValueAt(i,11).toString()+"\"" +
+                                            "\"text\": \""+tbObat.getValueAt(i,11).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                         "}" +
                                     "]" +
                                 "}";

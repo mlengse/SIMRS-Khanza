@@ -1,8 +1,13 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $tahunsekarang = date("Y");
     $tahuncari     = $tahunsekarang;
     if(isset($_POST["BtnCari"])){
-        $tahuncari = validTeks(trim(isset($_POST['tahun_cari']))?$_POST['tahun_cari']:$tahunsekarang);
+        $tahuncari = validTeks(isset($_POST['tahun_cari'])?$_POST['tahun_cari']:$tahunsekarang);
     }
 ?>
 <div class="block-header">
@@ -62,16 +67,23 @@
                             $totalTagihanAll = 0;
                             $dataPerVendor   = [];
                             $querySuplier = bukaquery("select dapursuplier.kode_suplier,dapursuplier.nama_suplier from dapursuplier order by dapursuplier.nama_suplier asc");
+                            $rekapPerBulan = [];
+                            $queryPerBulan = bukaquery(
+                                "select dapurpemesanan.kode_suplier,left(dapurpemesanan.tgl_pesan,7) as bulantahun,sum(dapurdetailpesan.total) as total ".
+                                "from dapurpemesanan inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur ".
+                                "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng ".
+                                "where left(dapurpemesanan.tgl_pesan,4)='".$tahuncari."' ".
+                                "group by dapurpemesanan.kode_suplier,left(dapurpemesanan.tgl_pesan,7)"
+                            );
+                            while($rsperbulan = mysqli_fetch_array($queryPerBulan)) {
+                                $rekapPerBulan[$rsperbulan["kode_suplier"]][$rsperbulan["bulantahun"]] = (float) $rsperbulan["total"];
+                            }
                             while($rssuplier = mysqli_fetch_array($querySuplier)) {
                                 $nilaiBulan     = [];
                                 $tagihanSuplier = 0;
                                 for($b=1;$b<=12;$b++) {
                                     $bulanStr = str_pad($b,2,'0',STR_PAD_LEFT);
-                                    $nilai = (float) getOne(
-                                        "select sum(dapurdetailpesan.total) from dapurpemesanan inner join dapurdetailpesan on dapurpemesanan.no_faktur=dapurdetailpesan.no_faktur ".
-                                        "inner join dapurbarang on dapurdetailpesan.kode_brng=dapurbarang.kode_brng where dapurpemesanan.kode_suplier='".$rssuplier["kode_suplier"]."' ".
-                                        "and left(dapurpemesanan.tgl_pesan,7)='".$tahuncari."-".$bulanStr."'"
-                                    );
+                                    $nilai = isset($rekapPerBulan[$rssuplier["kode_suplier"]][$tahuncari."-".$bulanStr]) ? $rekapPerBulan[$rssuplier["kode_suplier"]][$tahuncari."-".$bulanStr] : 0;
                                     $nilaiBulan[]           = $nilai;
                                     $totalBulan[$b-1]      += $nilai;
                                     $tagihanSuplier         += $nilai;
@@ -131,10 +143,6 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataPerVendor = <?= json_encode($dataPerVendor) ?>;

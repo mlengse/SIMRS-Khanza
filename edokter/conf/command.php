@@ -1,9 +1,9 @@
 <?php
     function title(){
         $judul ="Aplikasi E-Dokter --)(*!!@#$%";
-        $judul = preg_replace("[^A-Za-z0-9_\-\./,|]"," ",$judul);
+        $judul = preg_replace("/[^A-Za-z0-9_\-\.\/,| ]/","",$judul);
         $judul = str_replace(array('.','-','/',',')," ",$judul);
-        $judul = trim($judul);
+        $judul = trim(preg_replace("/\s+/"," ",$judul));
         echo "$judul";	
     }
 
@@ -30,7 +30,7 @@
     }
 
     function formProtek() {
-        $aksi=isset($_GET['act'])?$_GET['act']:NULL;
+        $aksi=isset($_REQUEST['act'])?$_REQUEST['act']:NULL;
         if (!cekSessiAdmin()) {
             $form = array (
                 'HomeUser','Pasien','KonsultasiDokter','KonsultasiPerawat','BalasKonsultasiDokter','BalasKonsultasiPerawat',

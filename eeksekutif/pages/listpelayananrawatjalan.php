@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncaripelayanan2 = $blnsekarang;
     $tglcaripelayanan2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncaripelayanan  = validTeks(trim(isset($_POST['tgl_cari_pelayanan']))?substr($_POST['tgl_cari_pelayanan'],6,4):$thnsekarang);
-        $blncaripelayanan  = validTeks(trim(isset($_POST['tgl_cari_pelayanan']))?substr($_POST['tgl_cari_pelayanan'],3,2):$blnsekarang);
-        $tglcaripelayanan  = validTeks(trim(isset($_POST['tgl_cari_pelayanan']))?substr($_POST['tgl_cari_pelayanan'],0,2):$tglsekarang);
-        $thncaripelayanan2 = validTeks(trim(isset($_POST['tgl_cari_pelayanan2']))?substr($_POST['tgl_cari_pelayanan2'],6,4):$thnsekarang);
-        $blncaripelayanan2 = validTeks(trim(isset($_POST['tgl_cari_pelayanan2']))?substr($_POST['tgl_cari_pelayanan2'],3,2):$blnsekarang);
-        $tglcaripelayanan2 = validTeks(trim(isset($_POST['tgl_cari_pelayanan2']))?substr($_POST['tgl_cari_pelayanan2'],0,2):$tglsekarang);
+        $thncaripelayanan  = validTeks(isset($_POST['tgl_cari_pelayanan'])?substr($_POST['tgl_cari_pelayanan'],6,4):$thnsekarang);
+        $blncaripelayanan  = validTeks(isset($_POST['tgl_cari_pelayanan'])?substr($_POST['tgl_cari_pelayanan'],3,2):$blnsekarang);
+        $tglcaripelayanan  = validTeks(isset($_POST['tgl_cari_pelayanan'])?substr($_POST['tgl_cari_pelayanan'],0,2):$tglsekarang);
+        $thncaripelayanan2 = validTeks(isset($_POST['tgl_cari_pelayanan2'])?substr($_POST['tgl_cari_pelayanan2'],6,4):$thnsekarang);
+        $blncaripelayanan2 = validTeks(isset($_POST['tgl_cari_pelayanan2'])?substr($_POST['tgl_cari_pelayanan2'],3,2):$blnsekarang);
+        $tglcaripelayanan2 = validTeks(isset($_POST['tgl_cari_pelayanan2'])?substr($_POST['tgl_cari_pelayanan2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -68,8 +73,10 @@
                                     $no             = 1;
                                     $totalCaraBayar = 0;
                                     $dataCaraBayar  = [];
-                                    $querycarabayar = bukaquery("select penjab.png_jawab,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join penjab on reg_periksa.kd_pj=penjab.kd_pj where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by penjab.kd_pj order by jumlah desc");
+                                    $kumpulanCaraBayar = [];
+                                    $querycarabayar = bukaquery("select penjab.kd_pj,penjab.png_jawab,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join penjab on reg_periksa.kd_pj=penjab.kd_pj where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by penjab.kd_pj order by jumlah desc");
                                     while($rsquerycarabayar = mysqli_fetch_array($querycarabayar)) {
+                                        $kumpulanCaraBayar[] = $rsquerycarabayar;
                                         $totalCaraBayar += $rsquerycarabayar["jumlah"];
                                         $dataCaraBayar[] = [
                                             'label' => $rsquerycarabayar["png_jawab"]." (".$rsquerycarabayar["jumlah"].")",
@@ -168,8 +175,10 @@
                                     $no        = 1;
                                     $totalPoli = 0;
                                     $dataPoli  = [];
-                                    $querypoli = bukaquery("select poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by poliklinik.kd_poli order by jumlah desc");
+                                    $kumpulanPoli = [];
+                                    $querypoli = bukaquery("select poliklinik.kd_poli,poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah,sum(reg_periksa.status_poli='Lama') as lama,sum(reg_periksa.status_poli='Baru') as baru,sum(pasien.jk='L') as laki,sum(pasien.jk='P') as perempuan from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by poliklinik.kd_poli order by jumlah desc");
                                     while($rsquerypoli = mysqli_fetch_array($querypoli)) {
+                                        $kumpulanPoli[] = $rsquerypoli;
                                         $totalPoli += $rsquerypoli["jumlah"];
                                         $dataPoli[] = [
                                             'label' => $rsquerypoli["nm_poli"]." (".$rsquerypoli["jumlah"].")",
@@ -373,16 +382,20 @@
                                 <?php
                                     $no               = 1;
                                     $totalDokterPoli  = 0;
-                                    $querypolidokter  = bukaquery("select poliklinik.kd_poli,poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by poliklinik.kd_poli order by jumlah desc");
-                                    while($rsquerypolidokter = mysqli_fetch_array($querypolidokter)) {
+                                    //poli diambil dari hasil query poli di atas, dokter semua poli diambil sekali lalu dikelompokkan per poli
+                                    $kumpulanDokterPoli = [];
+                                    $querydokterpoli    = bukaquery("select reg_periksa.kd_poli,dokter.nm_dokter,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by reg_periksa.kd_poli,dokter.kd_dokter order by jumlah desc");
+                                    while($rsquerydokterpoli = mysqli_fetch_array($querydokterpoli)) {
+                                        $kumpulanDokterPoli[$rsquerydokterpoli["kd_poli"]][] = $rsquerydokterpoli;
+                                    }
+                                    foreach($kumpulanPoli as $rsquerypolidokter) {
                                         $totalDokterPoli += $rsquerypolidokter["jumlah"];
                                         echo "<tr>
                                                 <td align='center'><b>".$no++."</b></td>
                                                 <td align='left'><b>".$rsquerypolidokter["nm_poli"]."</b></td>
                                                 <td align='center'><b>".$rsquerypolidokter["jumlah"]."</b></td>
                                               </tr>";
-                                        $querydokterpoli = bukaquery("select dokter.nm_dokter,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter where reg_periksa.kd_poli='".$rsquerypolidokter["kd_poli"]."' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by dokter.kd_dokter order by jumlah desc");
-                                        while($rsquerydokterpoli = mysqli_fetch_array($querydokterpoli)) {
+                                        foreach((isset($kumpulanDokterPoli[$rsquerypolidokter["kd_poli"]])?$kumpulanDokterPoli[$rsquerypolidokter["kd_poli"]]:[]) as $rsquerydokterpoli) {
                                             echo "<tr>
                                                     <td></td>
                                                     <td align='left'>".$rsquerydokterpoli["nm_dokter"]."</td>
@@ -425,16 +438,15 @@
                                     $totalPoliStts  = 0;
                                     $totalPoliLama  = 0;
                                     $totalPoliBaru  = 0;
-                                    $querypolistts  = bukaquery("select poliklinik.kd_poli,poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by poliklinik.kd_poli order by jumlah desc");
-                                    while($rsquerypolistts = mysqli_fetch_array($querypolistts)) {
+                                    foreach($kumpulanPoli as $rsquerypolistts) {
                                         $totalPoliStts += $rsquerypolistts["jumlah"];
                                         echo "<tr>
                                                 <td align='center'><b>".$no++."</b></td>
                                                 <td align='left'><b>".$rsquerypolistts["nm_poli"]."</b></td>
                                                 <td align='center'><b>".$rsquerypolistts["jumlah"]."</b></td>
                                               </tr>";
-                                        $jmlLama = (int)getOne("select count(reg_periksa.no_rawat) from reg_periksa where reg_periksa.kd_poli='".$rsquerypolistts["kd_poli"]."' and reg_periksa.status_poli='Lama' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2'");
-                                        $jmlBaru = (int)getOne("select count(reg_periksa.no_rawat) from reg_periksa where reg_periksa.kd_poli='".$rsquerypolistts["kd_poli"]."' and reg_periksa.status_poli='Baru' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2'");
+                                        $jmlLama = (int)$rsquerypolistts["lama"];
+                                        $jmlBaru = (int)$rsquerypolistts["baru"];
                                         $totalPoliLama += $jmlLama;
                                         $totalPoliBaru += $jmlBaru;
                                         echo "<tr>
@@ -491,16 +503,15 @@
                                     $totalPoliJk        = 0;
                                     $totalPoliLaki      = 0;
                                     $totalPoliPerempuan = 0;
-                                    $querypolijk = bukaquery("select poliklinik.kd_poli,poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by poliklinik.kd_poli order by jumlah desc");
-                                    while($rsquerypolijk = mysqli_fetch_array($querypolijk)) {
+                                    foreach($kumpulanPoli as $rsquerypolijk) {
                                         $totalPoliJk += $rsquerypolijk["jumlah"];
                                         echo "<tr>
                                                 <td align='center'><b>".$no++."</b></td>
                                                 <td align='left'><b>".$rsquerypolijk["nm_poli"]."</b></td>
                                                 <td align='center'><b>".$rsquerypolijk["jumlah"]."</b></td>
                                               </tr>";
-                                        $jmlLaki = (int)getOne("select count(reg_periksa.no_rawat) from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where reg_periksa.kd_poli='".$rsquerypolijk["kd_poli"]."' and pasien.jk='L' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2'");
-                                        $jmlPerempuan = (int)getOne("select count(reg_periksa.no_rawat) from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where reg_periksa.kd_poli='".$rsquerypolijk["kd_poli"]."' and pasien.jk='P' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2'");
+                                        $jmlLaki = (int)$rsquerypolijk["laki"];
+                                        $jmlPerempuan = (int)$rsquerypolijk["perempuan"];
                                         $totalPoliLaki += $jmlLaki;
                                         $totalPoliPerempuan += $jmlPerempuan;
                                         echo "<tr>
@@ -555,16 +566,20 @@
                                 <?php
                                     $no                  = 1;
                                     $totalCaraBayarPoli  = 0;
-                                    $querycarabayarpoli  = bukaquery("select penjab.kd_pj,penjab.png_jawab,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join penjab on reg_periksa.kd_pj=penjab.kd_pj where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by penjab.kd_pj order by jumlah desc");
-                                    while($rsquerycarabayarpoli = mysqli_fetch_array($querycarabayarpoli)) {
+                                    //cara bayar diambil dari hasil query cara bayar di atas, poli semua cara bayar diambil sekali lalu dikelompokkan per cara bayar
+                                    $kumpulanPoliCaraBayar = [];
+                                    $querypolicarabayar    = bukaquery("select reg_periksa.kd_pj,poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.kd_poli<>'IGDK' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by reg_periksa.kd_pj,poliklinik.kd_poli order by jumlah desc");
+                                    while($rsquerypolicarabayar = mysqli_fetch_array($querypolicarabayar)) {
+                                        $kumpulanPoliCaraBayar[$rsquerypolicarabayar["kd_pj"]][] = $rsquerypolicarabayar;
+                                    }
+                                    foreach($kumpulanCaraBayar as $rsquerycarabayarpoli) {
                                         $totalCaraBayarPoli += $rsquerycarabayarpoli["jumlah"];
                                         echo "<tr>
                                                 <td align='center'><b>".$no++."</b></td>
                                                 <td align='left'><b>".$rsquerycarabayarpoli["png_jawab"]."</b></td>
                                                 <td align='center'><b>".$rsquerycarabayarpoli["jumlah"]."</b></td>
                                               </tr>";
-                                        $querypolicarabayar = bukaquery("select poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.kd_poli<>'IGDK' and reg_periksa.kd_pj='".$rsquerycarabayarpoli["kd_pj"]."' and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by poliklinik.kd_poli order by jumlah desc");
-                                        while($rsquerypolicarabayar = mysqli_fetch_array($querypolicarabayar)) {
+                                        foreach((isset($kumpulanPoliCaraBayar[$rsquerycarabayarpoli["kd_pj"]])?$kumpulanPoliCaraBayar[$rsquerycarabayarpoli["kd_pj"]]:[]) as $rsquerypolicarabayar) {
                                             echo "<tr>
                                                     <td></td>
                                                     <td align='left'>".$rsquerypolicarabayar["nm_poli"]."</td>
@@ -638,11 +653,7 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataCaraBayar = <?= json_encode($dataCaraBayar) ?>;

@@ -1,7 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 <div id="post">
     <div align="center" class="link">
@@ -13,21 +15,23 @@
         <form name="frm_pelatihan" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action             = isset($_GET['action'])?$_GET['action']:NULL;
-                $kode_emergency     = validTeks(str_replace("_"," ",isset($_GET['kode_emergency'])?$_GET['kode_emergency']:NULL));
-                if($action == "TAMBAH"){
-                    $kode_emergency = validTeks(str_replace("_"," ",isset($_GET['kode_emergency'])?$_GET['kode_emergency']:NULL));
+                $action             = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $kode_emergency     = validTeks(isset($iyem['kode_emergency'])?$iyem['kode_emergency']:"");
+                if($action != "UBAH"){
                     $nama_emergency = "";
                     $indek          = "";
-                }else if($action == "UBAH"){
+                }else{
                     $_sql           = "SELECT * FROM emergency_index WHERE emergency_index.kode_emergency='$kode_emergency'";
                     $hasil          = bukaquery($_sql);
                     $baris          = mysqli_fetch_row($hasil);
+                    if(!$baris){
+                        $baris = array_fill(0,3,"");
+                    }
                     $kode_emergency = $baris[0];
                     $nama_emergency = $baris[1];
                     $indek          = $baris[2];
                 }
-                echo"<input type=hidden name=kode_emergency value=$kode_emergency><input type=hidden name=action value=$action>";
+                echo"<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -53,12 +57,12 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $kode_emergency    = trim($_POST['kode_emergency']);
+                    $kode_emergency    = trim(isset($_POST['kode_emergency'])?$_POST['kode_emergency']:"");
                     $kode_emergency    = validTeks4($kode_emergency,3);
-                    $nama_emergency    = trim($_POST['nama_emergency']);
+                    $nama_emergency    = trim(isset($_POST['nama_emergency'])?$_POST['nama_emergency']:"");
                     $nama_emergency    = validTeks6($nama_emergency,100);
-                    $indek             = validangka(trim($_POST['indek']));
-                    if ((isset($kode_emergency))&&(isset($nama_emergency))&&(isset($indek))) {
+                    $indek             = validangka(trim(isset($_POST['indek'])?$_POST['indek']:""));
+                    if (($kode_emergency!=="")&&($nama_emergency!=="")&&($indek!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {

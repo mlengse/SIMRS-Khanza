@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang        = date("Y-m-d");
     $thnsekarang     = substr($sekarang,0,4);
     $blnsekarang     = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncaripiutang2 = $blnsekarang;
     $tglcaripiutang2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncaripiutang  = validTeks(trim(isset($_POST['tgl_cari_piutang']))?substr($_POST['tgl_cari_piutang'],6,4):$thnsekarang);
-        $blncaripiutang  = validTeks(trim(isset($_POST['tgl_cari_piutang']))?substr($_POST['tgl_cari_piutang'],3,2):$blnsekarang);
-        $tglcaripiutang  = validTeks(trim(isset($_POST['tgl_cari_piutang']))?substr($_POST['tgl_cari_piutang'],0,2):$tglsekarang);
-        $thncaripiutang2 = validTeks(trim(isset($_POST['tgl_cari_piutang2']))?substr($_POST['tgl_cari_piutang2'],6,4):$thnsekarang);
-        $blncaripiutang2 = validTeks(trim(isset($_POST['tgl_cari_piutang2']))?substr($_POST['tgl_cari_piutang2'],3,2):$blnsekarang);
-        $tglcaripiutang2 = validTeks(trim(isset($_POST['tgl_cari_piutang2']))?substr($_POST['tgl_cari_piutang2'],0,2):$tglsekarang);
+        $thncaripiutang  = validTeks(isset($_POST['tgl_cari_piutang'])?substr($_POST['tgl_cari_piutang'],6,4):$thnsekarang);
+        $blncaripiutang  = validTeks(isset($_POST['tgl_cari_piutang'])?substr($_POST['tgl_cari_piutang'],3,2):$blnsekarang);
+        $tglcaripiutang  = validTeks(isset($_POST['tgl_cari_piutang'])?substr($_POST['tgl_cari_piutang'],0,2):$tglsekarang);
+        $thncaripiutang2 = validTeks(isset($_POST['tgl_cari_piutang2'])?substr($_POST['tgl_cari_piutang2'],6,4):$thnsekarang);
+        $blncaripiutang2 = validTeks(isset($_POST['tgl_cari_piutang2'])?substr($_POST['tgl_cari_piutang2'],3,2):$blnsekarang);
+        $tglcaripiutang2 = validTeks(isset($_POST['tgl_cari_piutang2'])?substr($_POST['tgl_cari_piutang2'],0,2):$tglsekarang);
     }
     
     $tglAwalPiutang  = $thncaripiutang."-".$blncaripiutang."-".$tglcaripiutang;
@@ -57,8 +62,13 @@
         if(!isset($bulanKategori[$blnP])) {
             $bulanKategori[$blnP] = $kategoriKosong;
         }
+        $piutangAkunList = [];
+        $queryPiutangAkun = bukaquery("select akun_piutang.nama_bayar,sum(detail_piutang_pasien.totalpiutang) from detail_piutang_pasien inner join akun_piutang on detail_piutang_pasien.nama_bayar=akun_piutang.nama_bayar where detail_piutang_pasien.no_rawat='".$rsjalan["no_rawat"]."' group by akun_piutang.nama_bayar");
+        while($rspiutangakun = mysqli_fetch_row($queryPiutangAkun)) {
+            $piutangAkunList[$rspiutangakun[0]] = (float) $rspiutangakun[1];
+        }
         foreach($akunList as $idx => $akun) {
-            $bayar = (float) getOne("select sum(detail_piutang_pasien.totalpiutang) from detail_piutang_pasien where detail_piutang_pasien.no_rawat='".$rsjalan["no_rawat"]."' and detail_piutang_pasien.nama_bayar='".$akun["label"]."'");
+            $bayar = isset($piutangAkunList[$akun["label"]])?$piutangAkunList[$akun["label"]]:0;
             $akunList[$idx]["rawatjalan"] += $bayar;
             $akunList[$idx]["total"]      += $bayar;
             $tanggalAkun[$tglP][$idx]     += $bayar;
@@ -89,8 +99,13 @@
         if(!isset($bulanKategori[$blnP])) {
             $bulanKategori[$blnP] = $kategoriKosong;
         }
+        $piutangAkunList = [];
+        $queryPiutangAkun = bukaquery("select akun_piutang.nama_bayar,sum(detail_piutang_pasien.totalpiutang) from detail_piutang_pasien inner join akun_piutang on detail_piutang_pasien.nama_bayar=akun_piutang.nama_bayar where detail_piutang_pasien.no_rawat='".$rsinap["no_rawat"]."' group by akun_piutang.nama_bayar");
+        while($rspiutangakun = mysqli_fetch_row($queryPiutangAkun)) {
+            $piutangAkunList[$rspiutangakun[0]] = (float) $rspiutangakun[1];
+        }
         foreach($akunList as $idx => $akun) {
-            $bayar = (float) getOne("select sum(detail_piutang_pasien.totalpiutang) from detail_piutang_pasien where detail_piutang_pasien.no_rawat='".$rsinap["no_rawat"]."' and detail_piutang_pasien.nama_bayar='".$akun["label"]."'");
+            $bayar = isset($piutangAkunList[$akun["label"]])?$piutangAkunList[$akun["label"]]:0;
             $akunList[$idx]["rawatinap"] += $bayar;
             $akunList[$idx]["total"]     += $bayar;
             $tanggalAkun[$tglP][$idx]    += $bayar;
@@ -551,11 +566,7 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataPieAkun = <?= json_encode($dataPieAkun) ?>;

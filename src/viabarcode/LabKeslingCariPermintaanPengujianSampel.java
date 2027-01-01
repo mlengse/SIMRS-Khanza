@@ -5,6 +5,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -248,6 +249,8 @@ public class LabKeslingCariPermintaanPengujianSampel extends javax.swing.JDialog
         tbRekapPermintaan.setDefaultRenderer(Object.class, new WarnaTable());
         
         NoPermintaan.setDocument(new batasInput((byte)20).getKata(NoPermintaan));
+        Keterangan.setDocument(new batasInput((int)1000).getKata(Keterangan));
+        Keterangan2.setDocument(new batasInput((int)1000).getKata(Keterangan2));
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));          
         
         ChkAccor.setSelected(false);
@@ -2178,11 +2181,14 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
             }else{
                 if(tbDetailPermintaan.getRowCount()!=0){
                     this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                    Sequel.queryu("delete from temporary");
+                    StringBuilder iyemcetak = new StringBuilder();
                     for(i=0;i<tbDetailPermintaan.getRowCount();i++){ 
-                        Sequel.menyimpan("temporary","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                            "0",tbDetailPermintaan.getValueAt(i,0).toString(),tbDetailPermintaan.getValueAt(i,1).toString(),tbDetailPermintaan.getValueAt(i,2).toString(),tbDetailPermintaan.getValueAt(i,4).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""
-                        });               
+                        iyemcetak.append("{").
+                                        append("\"temp1\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,0).toString())).append("\",").
+                                        append("\"temp2\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,1).toString())).append("\",").
+                                        append("\"temp3\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,2).toString())).append("\",").
+                                        append("\"temp4\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,4).toString())).append("\"").
+                                    append("},");
                     }
                     Map<String, Object> param = new HashMap<>();
                     param.put("namapelanggan",tbPermintaan.getValueAt(tbPermintaan.getSelectedRow(),3).toString().trim());
@@ -2210,10 +2216,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     param.put("propinsirs",akses.getpropinsirs());
                     param.put("kontakrs",akses.getkontakrs());
                     param.put("emailrs",akses.getemailrs());   
-                    param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                    param.put("logo",cachelogo.getLogo()); 
                     String finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbPermintaan.getValueAt(tbPermintaan.getSelectedRow(),8).toString().trim());
                     param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbPermintaan.getValueAt(tbPermintaan.getSelectedRow(),9).toString().trim()+"\nID "+(finger.equals("")?tbPermintaan.getValueAt(tbPermintaan.getSelectedRow(),8).toString().trim():finger)+"\n"+Valid.SetTgl5(tbPermintaan.getValueAt(tbPermintaan.getSelectedRow(),0).toString().trim())); 
-                    Valid.MyReport("rptPermintaanPengujianSampelLaboratKesling.jasper","report","::[ Permintaan Pengujian Sampel Laborat Kesehatan Lingkungan ]::",param);   
+                    Valid.MyReportjson("rptPermintaanPengujianSampelLaboratKesling.jasper","report","::[ Permintaan Pengujian Sampel Laborat Kesehatan Lingkungan ]::",iyemcetak,param);
+                    iyemcetak=null;
                     this.setCursor(Cursor.getDefaultCursor());
                 }else{
                     JOptionPane.showMessageDialog(null,"Silahkan tampilkan data detail permintaan terlebih dahulu...!!!");
@@ -2254,11 +2261,14 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                 if(tbDetailPermintaan.getRowCount()!=0){
                     if(akses.getkode().equals(tbPermintaan.getValueAt(tbPermintaan.getSelectedRow(),8).toString().trim())){
                         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                        Sequel.queryu("delete from temporary");
+                        StringBuilder iyemcetak = new StringBuilder();
                         for(i=0;i<tbDetailPermintaan.getRowCount();i++){
-                            Sequel.menyimpan("temporary","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                "0",tbDetailPermintaan.getValueAt(i,0).toString(),tbDetailPermintaan.getValueAt(i,1).toString(),tbDetailPermintaan.getValueAt(i,2).toString(),tbDetailPermintaan.getValueAt(i,4).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""
-                            });
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,0).toString())).append("\",").
+                                            append("\"temp2\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,1).toString())).append("\",").
+                                            append("\"temp3\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,2).toString())).append("\",").
+                                            append("\"temp4\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,4).toString())).append("\"").
+                                        append("},");
                         }
                         Map<String, Object> param = new HashMap<>();
                         param.put("namapelanggan",tbPermintaan.getValueAt(tbPermintaan.getSelectedRow(),3).toString().trim());
@@ -2286,9 +2296,9 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
                         param.put("finger","#1A");
-                        if(Valid.MyReportPDF2("rptPermintaanPengujianSampelLaboratKeslingTTE.jasper","report","::[ Permintaan Pengujian Sampel Laborat Kesehatan Lingkungan ]::",param)){
+                        if(Valid.MyReportjsonPDF2("rptPermintaanPengujianSampelLaboratKeslingTTE.jasper","report","::[ Permintaan Pengujian Sampel Laborat Kesehatan Lingkungan ]::",iyemcetak,param)){
                             File f = new File("./report/rptPermintaanPengujianSampelLaboratKeslingTTE.pdf");
                             try {
                                 HttpPost post = new HttpPost(koneksiDB.URLAPISERTISIGN());
@@ -2329,6 +2339,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                 JOptionPane.showMessageDialog(null,"Pengiriman ke Sertisign gagal : "+e);
                             }
                         }
+                        iyemcetak=null;
                         this.setCursor(Cursor.getDefaultCursor());
                     }else{
                         JOptionPane.showMessageDialog(null,"Hanya bisa ditandatangani oleh petugas yang bersangkutan..!!");
@@ -2399,11 +2410,14 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     if(tbDetailPermintaan.getRowCount()!=0){
                         if(akses.getkode().equals(tbPermintaan.getValueAt(tbPermintaan.getSelectedRow(),8).toString().trim())){
                             this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                            Sequel.queryu("delete from temporary");
+                            StringBuilder iyemcetak = new StringBuilder();
                             for(i=0;i<tbDetailPermintaan.getRowCount();i++){
-                                Sequel.menyimpan("temporary","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
-                                    "0",tbDetailPermintaan.getValueAt(i,0).toString(),tbDetailPermintaan.getValueAt(i,1).toString(),tbDetailPermintaan.getValueAt(i,2).toString(),tbDetailPermintaan.getValueAt(i,4).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""
-                                });
+                                iyemcetak.append("{").
+                                                append("\"temp1\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,0).toString())).append("\",").
+                                                append("\"temp2\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,1).toString())).append("\",").
+                                                append("\"temp3\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,2).toString())).append("\",").
+                                                append("\"temp4\":\"").append(Valid.teksJson(tbDetailPermintaan.getValueAt(i,4).toString())).append("\"").
+                                            append("},");
                             }
                             Map<String, Object> param = new HashMap<>();
                             param.put("namapelanggan",tbPermintaan.getValueAt(tbPermintaan.getSelectedRow(),3).toString().trim());
@@ -2431,9 +2445,9 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                            param.put("logo",cachelogo.getLogo());
                             param.put("finger","#");
-                            if(Valid.MyReportPDF2("rptPermintaanPengujianSampelLaboratKeslingTTE.jasper","report","::[ Permintaan Pengujian Sampel Laborat Kesehatan Lingkungan ]::",param)){
+                            if(Valid.MyReportjsonPDF2("rptPermintaanPengujianSampelLaboratKeslingTTE.jasper","report","::[ Permintaan Pengujian Sampel Laborat Kesehatan Lingkungan ]::",iyemcetak,param)){
                                 File f = new File("./report/rptPermintaanPengujianSampelLaboratKeslingTTE.pdf");
                                 try {
                                     HttpPost post = new HttpPost(koneksiDB.URLAKSESFILEESIGN());
@@ -2489,6 +2503,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                     JOptionPane.showMessageDialog(null,""+e);
                                 }
                             }
+                            iyemcetak=null;
                             this.setCursor(Cursor.getDefaultCursor());
                         }
                     }else{

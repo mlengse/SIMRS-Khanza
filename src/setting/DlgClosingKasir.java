@@ -16,6 +16,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -173,12 +174,12 @@ public class DlgClosingKasir extends javax.swing.JDialog {
         internalFrame1.setName("internalFrame1"); // NOI18N
         internalFrame1.setLayout(new java.awt.BorderLayout(1, 1));
 
-        Scroll.setToolTipText("<html>Untuk mengatur closing shift silahkan gunakkan jam secara bersambung,<br>\njangan menggunakan jam yang sama antara jam mulai dengan jam selesai<br>\npada shift sebelumnya</html>");
+        Scroll.setToolTipText("<html>Untuk mengatur closing shift silahkan gunakan jam secara bersambung,<br>\njangan menggunakan jam yang sama antara jam mulai dengan jam selesai<br>\npada shift sebelumnya</html>");
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
         tbJadwal.setAutoCreateRowSorter(false);
-        tbJadwal.setToolTipText("<html>Untuk mengatur closing shift silahkan gunakkan jam secara bersambung,<br>\njangan menggunakan jam yang sama antara jam mulai dengan jam selesai<br>\npada shift sebelumnya</html>");
+        tbJadwal.setToolTipText("<html>Untuk mengatur closing shift silahkan gunakan jam secara bersambung,<br>\njangan menggunakan jam yang sama antara jam mulai dengan jam selesai<br>\npada shift sebelumnya</html>");
         tbJadwal.setName("tbJadwal"); // NOI18N
         tbJadwal.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -584,9 +585,6 @@ public class DlgClosingKasir extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        if(! TCari.getText().trim().equals("")){
-            BtnCariActionPerformed(evt);
-        }
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnBatal.requestFocus();
@@ -759,7 +757,7 @@ public class DlgClosingKasir extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());   
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                            param.put("logo",cachelogo.getLogo()); 
                             Valid.MyReportqry("rptJamKasir.jasper","report","::[ Jam Closing Shift ]::",
                                     "select * from closing_kasir where shift like '%"+TCari.getText().trim()+"%'  order by shift",param);            
                         break;
@@ -804,14 +802,14 @@ public class DlgClosingKasir extends javax.swing.JDialog {
 }//GEN-LAST:event_BtnCariKeyPressed
 
     private void BtnAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnAllActionPerformed
-        runBackground(() ->tampil());
         TCari.setText("");
+        runBackground(() ->tampil());
 }//GEN-LAST:event_BtnAllActionPerformed
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
-            runBackground(() ->tampil());
             TCari.setText("");
+            runBackground(() ->tampil());
         }else{
             Valid.pindah(evt, BtnCari,cmbShift);
         }

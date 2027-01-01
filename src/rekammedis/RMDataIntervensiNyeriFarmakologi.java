@@ -11,6 +11,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -139,6 +140,7 @@ public final class RMDataIntervensiNyeriFarmakologi extends javax.swing.JDialog 
         Obat.setDocument(new batasInput((int)100).getKata(Obat));
         DosisEfek.setDocument(new batasInput((int)100).getKata(DosisEfek));
         Rute.setDocument(new batasInput((byte)30).getKata(Rute));
+        TCari.setDocument(new batasInput((byte)100).getKata(TCari));
         
         ChkInput.setSelected(false);
         isForm();
@@ -1083,7 +1085,7 @@ public final class RMDataIntervensiNyeriFarmakologi extends javax.swing.JDialog 
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        param.put("logo",cachelogo.getLogo());
 
                         if(TCari.getText().trim().equals("")){
                             Valid.MyReportqry("rptDataIntervensiNyeriFarmakologi.jasper","report","::[ Data Intervensi Nyeri Farmakologi ]::",
@@ -1257,7 +1259,7 @@ public final class RMDataIntervensiNyeriFarmakologi extends javax.swing.JDialog 
             param.put("propinsirs",akses.getpropinsirs());
             param.put("kontakrs",akses.getkontakrs());
             param.put("emailrs",akses.getemailrs());   
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+            param.put("logo",cachelogo.getLogo()); 
             Valid.MyReportqry("rptFormulirIntervensiNyeriFarmakologi.jasper","report","::[ Formulir Intervensi Nyeri Farmakologi ]::",
                     "select reg_periksa.no_rawat,reg_periksa.tgl_registrasi,reg_periksa.jam_reg,pasien.no_rkm_medis,pasien.nm_pasien,reg_periksa.umurdaftar,reg_periksa.sttsumur,"+
                     "pasien.jk,pasien.tgl_lahir,intervensi_nyeri_farmakologi.tgl_perawatan,intervensi_nyeri_farmakologi.jam_rawat,intervensi_nyeri_farmakologi.nama_obat,"+

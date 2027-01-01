@@ -1,4 +1,10 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+
    $_sql         = "SELECT * FROM set_tahun";
    $hasil        = bukaquery($_sql);
    $baris        = mysqli_fetch_row($hasil);
@@ -19,7 +25,7 @@
         $hasil             = bukaquery($_sql);
         $jumlah            = mysqli_num_rows($hasil);
         $pendapatan_tuslah = "0";
-        if(mysqli_num_rows($hasil)!=0) {
+        if($jumlah!=0) {
             echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
                         <td width='12%'><div align='center'>Proses</div></td>                        
@@ -35,7 +41,7 @@
                         <td>
                             <center>
                             <a href=?act=InputTuslah&action=UBAH>[edit]</a>
-                            <a href=?act=ListTuslah&action=HAPUSAKTE&bagian_kry=".$baris[0].">[hapus]</a>
+                            <a href=?act=ListTuslah&action=HAPUSAKTE&iyem=".encrypt_decrypt(json_encode(array("bagian_kry"=>$baris[0])),"e").">[hapus]</a>
                             </center>
                         </td>
                         <td>".formatDuit($baris[0])."</td>
@@ -64,10 +70,10 @@
     &nbsp;Pembagian Tuslah : 
     <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
         <?php
-            $action  = isset($_GET['action'])?$_GET['action']:NULL;
-            $keyword = trim(isset($_POST['keyword']))?trim($_POST['keyword']):NULL;
+            $action  = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+            $keyword = isset($_POST['keyword'])?trim($_POST['keyword']):NULL;
             $keyword = validTeks($keyword);
-            echo "<input type=hidden name=keyword value=$keyword><input type=hidden name=action value=$action>";
+            echo "<input type=hidden name=action value=$action>";
         ?>
         <table width="100%" align="center">
             <tr class="head">
@@ -86,7 +92,7 @@
         $jumlah = mysqli_num_rows($hasil);
 	$ttl    = 0;
 	$prosen = 0;
-        if(mysqli_num_rows($hasil)!=0) {
+        if($jumlah!=0) {
             echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
                         <td width='12%'><div align='center'>Proses</div></td>
@@ -99,11 +105,12 @@
                 $bagiankry = ($baris[2]/100)*$pendapatan_tuslah;
                 $ttl       = $ttl+$bagiankry;
                 $prosen    = $prosen+$baris[2];
+                $iyemlink = encrypt_decrypt(json_encode(array("id"=>$baris[0])),"e");
                 echo "<tr class='isi'>
                         <td>
                             <center>
-                                <a href=?act=InputPenerimaTuslah&action=UBAH&id=".str_replace(" ","_",$baris[0]).">[edit]</a>
-                                <a href=?act=ListTuslah&action=HAPUSPENERIMA&id=".str_replace(" ","_",$baris[0]).">[hapus]</a>
+                                <a href=?act=InputPenerimaTuslah&action=UBAH&iyem=".$iyemlink.">[edit]</a>
+                                <a href=?act=ListTuslah&action=HAPUSPENERIMA&iyem=".$iyemlink.">[hapus]</a>
                             </center>
                         </td>
                         <td>$baris[1]</td>
@@ -128,21 +135,22 @@
         $aksi=isset($_GET['action'])?$_GET['action']:NULL;
         if ($aksi=="HAPUSAKTE") {
             try {
-                Hapus(" set_tuslah  "," pendapatan_tuslah ='".validangka($_GET['bagian_kry'])."' and tahun='$tahun' and bulan='$bulan' ","?act=ListTuslah");
+                Hapus(" set_tuslah  "," pendapatan_tuslah ='".validangka(isset($iyem['bagian_kry'])?$iyem['bagian_kry']:"")."' and tahun='$tahun' and bulan='$bulan' ","?act=ListTuslah");
             } catch(mysqli_sql_exception $e) {
                 echo "<b style='color:red'>Gagal menghapus</b>";
             }
         }
         if ($aksi=="HAPUSPENERIMA") {
             try {
-                Hapus(" pembagian_tuslah "," id ='".validTeks($_GET['id'])."'","?act=ListTuslah");
+                Hapus(" pembagian_tuslah "," id ='".validTeks(isset($iyem['id'])?$iyem['id']:"")."'","?act=ListTuslah");
             } catch(mysqli_sql_exception $e) {
                 echo "<b style='color:red'>Gagal menghapus</b>";
             }
         }
+        $iyemlink = encrypt_decrypt(json_encode(array("keyword"=>$keyword)),"e");
         echo("<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                 <tr class='head'>
-                    <td><div align='left'>Data : $jumlah, Ttl Prosen : ".$prosen."%, Ttl Bagian : ".formatDuit($ttl)." | <a target=_blank href=../penggajian/pages/tuslah/LaporanTuslah.php?&keyword=$keyword>Laporan</a> | <a target=_blank href=../penggajian/pages/tuslah/LaporanTuslahExel.php?&keyword=$keyword>Excel</a> |</div></td>                        
+                    <td><div align='left'>Data : $jumlah, Ttl Prosen : ".$prosen."%, Ttl Bagian : ".formatDuit($ttl)." | <a target=_blank href=../penggajian/pages/tuslah/LaporanTuslah.php?iyem=".$iyemlink.">Laporan</a> | <a target=_blank href=../penggajian/pages/tuslah/LaporanTuslahExel.php?iyem=".$iyemlink.">Excel</a> |</div></td>                        
                 </tr>     
              </table>");
     ?>

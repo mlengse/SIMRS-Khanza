@@ -11,6 +11,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -92,13 +93,10 @@ public final class DlgAuditFasilitasKebersihanTangan extends javax.swing.JDialog
         setSize(628,674);
 
         tabMode=new DefaultTableModel(null,new Object[]{
-            "Tanggal Audit","ID Ruang","Ruang/Unit","1.Tersedia Wastafel Dan Berfungsi Dengan Baik",
-            "2.Tersedia Sabun Cair Di Setiap Wastafel",
-            "3.Tersedia Tisu Kertas Di Setiap Wastafel",
-            "4.Tersedia Cairan Antiseptik Untuk Cuci Tangan Di Wastafel",
-            "5.Wastafel Bebas Dari Peralatan Yang Tidak Tepat","6.Fasilitas Tempat Cuci Tangan Bersih",
-            "7.Ada Tempat Sampah Di Bawah Wastafel","8.Tersedia Handrub Di Setiap Ruangan",
-            "9.Tersedia Poster Kebersihan Tangan","Ttl.Nilai(%)"
+            "Tanggal Audit","ID Ruang","Ruang/Unit","1.Tersedia Wastafel Dan Berfungsi Dengan Baik","2.Tersedia Sabun Cair Di Setiap Wastafel",
+            "3.Tersedia Tisu Kertas Di Setiap Wastafel","4.Tersedia Cairan Antiseptik Untuk Cuci Tangan Di Wastafel",
+            "5.Wastafel Bebas Dari Peralatan Yang Tidak Tepat","6.Fasilitas Tempat Cuci Tangan Bersih","7.Ada Tempat Sampah Di Bawah Wastafel",
+            "8.Tersedia Handrub Di Setiap Ruangan","9.Tersedia Poster Kebersihan Tangan","Ttl.Nilai(%)"
         }){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
         };
@@ -1075,7 +1073,7 @@ public final class DlgAuditFasilitasKebersihanTangan extends javax.swing.JDialog
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                        param.put("logo",cachelogo.getLogo()); 
             
                         if(TCari.getText().trim().equals("")){
                             Valid.MyReportqry("rptAuditFasilitasKebersihanTangan.jasper","report","::[ Data Audit Fasilitas Kebersihan Tangan ]::",

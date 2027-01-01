@@ -17,6 +17,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -30,6 +31,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -102,6 +104,15 @@ public final class DlgRekeningTahun extends javax.swing.JDialog {
                       "Saldo Akhir"};
         tabMode=new DefaultTableModel(null,row){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
+              Class[] types = new Class[] {
+                 java.lang.Object.class,java.lang.Object.class,java.lang.Object.class,java.lang.Object.class,
+                 java.lang.Object.class,java.lang.Double.class,java.lang.Object.class,java.lang.Object.class,
+                 java.lang.Object.class
+              };
+              @Override
+              public Class getColumnClass(int columnIndex) {
+                 return types [columnIndex];
+              }
         };
         tbKamar.setModel(tabMode);
         //tbPenyakit.setDefaultRenderer(Object.class, new WarnaTable(panelJudul.getBackground(),tbPenyakit.getBackground()));
@@ -579,7 +590,7 @@ public final class DlgRekeningTahun extends javax.swing.JDialog {
         if(Kd.getText().trim().equals("")){
             Valid.textKosong(Kd,"Rekening");
         }else if(Saldo.getText().trim().equals("")){
-            Valid.textKosong(Nm,"Saldo");
+            Valid.textKosong(Saldo,"Saldo");
         }else{
             Valid.editTable(tabMode,"rekeningtahun","thn='"+Tahun.getSelectedItem()+"' and kd_rek",Kd,"saldo_awal='"+Saldo.getText()+"' ");
             if(tabMode.getRowCount()!=0){BtnCariActionPerformed(evt);}
@@ -664,7 +675,7 @@ public final class DlgRekeningTahun extends javax.swing.JDialog {
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,2).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,3).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,4).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbKamar.getValueAt(i,5).toString()).append("</td>").
+                                            append("<td valign='top'>").append(df2.format(Double.parseDouble(tbKamar.getValueAt(i,5).toString()))).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,6).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,7).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,8).toString()).append("</td>").
@@ -716,7 +727,7 @@ public final class DlgRekeningTahun extends javax.swing.JDialog {
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,2).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,3).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,4).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbKamar.getValueAt(i,5).toString()).append("</td>").
+                                            append("<td valign='top'>").append(df2.format(Double.parseDouble(tbKamar.getValueAt(i,5).toString()))).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,6).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,7).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,8).toString()).append("</td>").
@@ -768,7 +779,7 @@ public final class DlgRekeningTahun extends javax.swing.JDialog {
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,2).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,3).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,4).toString()).append("</td>").
-                                            append("<td valign='top'>").append(tbKamar.getValueAt(i,5).toString()).append("</td>").
+                                            append("<td valign='top'>").append(df2.format(Double.parseDouble(tbKamar.getValueAt(i,5).toString()))).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,6).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,7).toString()).append("</td>").
                                             append("<td valign='top'>").append(tbKamar.getValueAt(i,8).toString()).append("</td>").
@@ -798,7 +809,7 @@ public final class DlgRekeningTahun extends javax.swing.JDialog {
                             "\"Tahun\";\"Kode Rekening\";\"Nama Rekening\";\"Tipe\";\"Balance\";\"Saldo Awal\";\"Mutasi Debet\";\"Mutasi Kredit\";\"Saldo Akhir\"\n"
                         );
                         for (int i = 0; i < tabMode.getRowCount(); i++) {
-                            htmlContent.append("\"").append(tbKamar.getValueAt(i,0).toString()).append("\";\"").append(tbKamar.getValueAt(i,1).toString()).append("\";\"").append(tbKamar.getValueAt(i,2).toString()).append("\";\"").append(tbKamar.getValueAt(i,3).toString()).append("\";\"").append(tbKamar.getValueAt(i,4).toString()).append("\";\"").append(tbKamar.getValueAt(i,5).toString()).append("\";\"").append(tbKamar.getValueAt(i,6).toString()).append("\";\"").append(tbKamar.getValueAt(i,7).toString()).append("\";\"").append(tbKamar.getValueAt(i,8).toString()).append("\"\n");
+                            htmlContent.append("\"").append(tbKamar.getValueAt(i,0).toString()).append("\";\"").append(tbKamar.getValueAt(i,1).toString()).append("\";\"").append(tbKamar.getValueAt(i,2).toString()).append("\";\"").append(tbKamar.getValueAt(i,3).toString()).append("\";\"").append(tbKamar.getValueAt(i,4).toString()).append("\";\"").append(df2.format(Double.parseDouble(tbKamar.getValueAt(i,5).toString()))).append("\";\"").append(tbKamar.getValueAt(i,6).toString()).append("\";\"").append(tbKamar.getValueAt(i,7).toString()).append("\";\"").append(tbKamar.getValueAt(i,8).toString()).append("\"\n");
                         }
                         f = new File("SaldoRekening.csv");
                         bw = new BufferedWriter(new FileWriter(f));
@@ -808,19 +819,20 @@ public final class DlgRekeningTahun extends javax.swing.JDialog {
                         Valid.panggilUrl2(f.toString());
                         break;
                     case "Laporan 5 (Jasper)":
-                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                        StringBuilder iyemcetak = new StringBuilder();
                         int row=tabMode.getRowCount();
                         for(int i=0;i<row;i++){
-                            Sequel.menyimpan("temporary","'"+i+"','"+
-                                            tabMode.getValueAt(i,0).toString()+"','"+
-                                            tabMode.getValueAt(i,1).toString()+"','"+
-                                            tabMode.getValueAt(i,2).toString()+"','"+
-                                            tabMode.getValueAt(i,3).toString()+"','"+
-                                            tabMode.getValueAt(i,4).toString()+"','"+
-                                            tabMode.getValueAt(i,5).toString()+"','"+
-                                            tabMode.getValueAt(i,6).toString()+"','"+
-                                            tabMode.getValueAt(i,7).toString()+"','"+
-                                            tabMode.getValueAt(i,8).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekening Tahun");
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(i,0).toString())).append("\",").
+                                            append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(i,1).toString())).append("\",").
+                                            append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(i,2).toString())).append("\",").
+                                            append("\"temp4\":\"").append(Valid.teksJson(tabMode.getValueAt(i,3).toString())).append("\",").
+                                            append("\"temp5\":\"").append(Valid.teksJson(tabMode.getValueAt(i,4).toString())).append("\",").
+                                            append("\"temp6\":\"").append(Valid.teksJson(df2.format(Double.parseDouble(tabMode.getValueAt(i,5).toString())))).append("\",").
+                                            append("\"temp7\":\"").append(Valid.teksJson(tabMode.getValueAt(i,6).toString())).append("\",").
+                                            append("\"temp8\":\"").append(Valid.teksJson(tabMode.getValueAt(i,7).toString())).append("\",").
+                                            append("\"temp9\":\"").append(Valid.teksJson(tabMode.getValueAt(i,8).toString())).append("\"").
+                                        append("},");
                         }
                         Map<String, Object> param = new HashMap<>();
                         param.put("namars",akses.getnamars());
@@ -829,8 +841,9 @@ public final class DlgRekeningTahun extends javax.swing.JDialog {
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                        Valid.MyReportqry("rptRekeningTahun.jasper","report","::[ Saldo Rekening ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                        param.put("logo",cachelogo.getLogo());
+                        Valid.MyReportjson("rptRekeningTahun.jasper","report","::[ Saldo Rekening ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){
@@ -1082,13 +1095,13 @@ private void NmKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_NmKeyP
                     if(saldoakhir<0){
                         tabMode.addRow(new Object[]{
                              rs.getString(1).substring(0, 4),rs.getString(2),rs.getString(3),
-                             rs.getString(4),rs.getString(5),df2.format(rs.getDouble(6)),
+                             rs.getString(4),rs.getString(5),rs.getDouble(6),
                              df2.format(md),df2.format(mk),"("+df2.format(saldoakhir*(-1))+")"
                         });
                     }else{
                         tabMode.addRow(new Object[]{
                              rs.getString(1).substring(0, 4),rs.getString(2),rs.getString(3),
-                             rs.getString(4),rs.getString(5),df2.format(rs.getDouble(6)),
+                             rs.getString(4),rs.getString(5),rs.getDouble(6),
                              df2.format(md),df2.format(mk),df2.format(saldoakhir)
                         });
                     }
@@ -1134,7 +1147,7 @@ private void NmKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_NmKeyP
             Nm.setText(tbKamar.getValueAt(row,2).toString());
             Tipe.setText(tbKamar.getValueAt(row,3).toString());
             Balance.setText(tbKamar.getValueAt(row,4).toString());
-            Saldo.setText(tbKamar.getValueAt(row,5).toString());
+            Saldo.setText(new BigDecimal(tbKamar.getValueAt(row,5).toString()).stripTrailingZeros().toPlainString());
         }
     }
 

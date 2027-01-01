@@ -1,7 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 <div id="post">
     <div align="center" class="link">
@@ -13,21 +15,23 @@
         <form name="frm_pelatihan" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action         = isset($_GET['action'])?$_GET['action']:NULL;
-                $kode_kelompok  = validTeks(str_replace("_"," ",isset($_GET['kode_kelompok'])?$_GET['kode_kelompok']:NULL));
-                if($action == "TAMBAH"){
-                    $kode_kelompok  = validTeks(str_replace("_"," ",isset($_GET['kode_kelompok'])?$_GET['kode_kelompok']:NULL));
+                $action         = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $kode_kelompok  = validTeks(isset($iyem['kode_kelompok'])?$iyem['kode_kelompok']:"");
+                if($action != "UBAH"){
                     $nama_kelompok  = "";
                     $indek          = "";
-                }else if($action == "UBAH"){
+                }else{
                     $_sql           = "SELECT * FROM kelompok_jabatan WHERE kelompok_jabatan.kode_kelompok='$kode_kelompok'";
                     $hasil          = bukaquery($_sql);
                     $baris          = mysqli_fetch_row($hasil);
+                    if(!$baris){
+                        $baris = array_fill(0,3,"");
+                    }
                     $kode_kelompok  = $baris[0];
                     $nama_kelompok  = $baris[1];
                     $indek          = $baris[2];
                 }
-                echo"<input type=hidden name=kode_kelompok value=$kode_kelompok><input type=hidden name=action value=$action>";
+                echo"<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -53,10 +57,10 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $kode_kelompok    = validTeks(trim($_POST['kode_kelompok']));
-                    $nama_kelompok    = validTeks(trim($_POST['nama_kelompok']));
-                    $indek            = validangka(trim($_POST['indek']));
-                    if ((isset($kode_kelompok))&&(isset($nama_kelompok))&&(isset($indek))) {
+                    $kode_kelompok    = validTeks(trim(isset($_POST['kode_kelompok'])?$_POST['kode_kelompok']:""));
+                    $nama_kelompok    = validTeks(trim(isset($_POST['nama_kelompok'])?$_POST['nama_kelompok']:""));
+                    $indek            = validangka(trim(isset($_POST['indek'])?$_POST['indek']:""));
+                    if (($kode_kelompok!=="")&&($nama_kelompok!=="")&&($indek!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {

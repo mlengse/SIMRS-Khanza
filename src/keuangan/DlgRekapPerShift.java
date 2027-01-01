@@ -16,6 +16,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -769,23 +770,24 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                             case "Laporan 5 (Jasper)":
                                 this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for(int r=0;r<tabModeRalan.getRowCount();r++){
-                                    Sequel.menyimpan("temporary","'"+r+"','"+
-                                            tabModeRalan.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                            tabModeRalan.getValueAt(r,1).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,2).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,3).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,4).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,5).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,6).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,7).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,8).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,9).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,10).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,11).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,12).toString().replaceAll("'","`")+"','"+
-                                            tabModeRalan.getValueAt(r,13).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","data");
+                                    iyemcetak.append("{").
+                                                    append("\"temp1\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp2\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp3\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,2).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp4\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,3).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp5\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,4).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp6\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,5).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp7\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,6).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp8\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,7).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp9\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,8).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp10\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,9).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp11\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,10).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp12\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,11).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp13\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,12).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp14\":\"").append(Valid.teksJson(tabModeRalan.getValueAt(r,13).toString().replaceAll("'","`"))).append("\"").
+                                                append("},");
                                 }
 
                                 Map<String, Object> param = new HashMap<>();
@@ -795,8 +797,9 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                                Valid.MyReportqry("rptRekapPendapatanRalan.jasper","report","::[ Rekap Pendapatan Ralan ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                param.put("logo",cachelogo.getLogo());
+                                Valid.MyReportjson("rptRekapPendapatanRalan.jasper","report","::[ Rekap Pendapatan Ralan ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 this.setCursor(Cursor.getDefaultCursor());
 
                                 break;
@@ -1066,27 +1069,28 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                             case "Laporan 5 (Jasper)":
                                 this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for(int r=0;r<tabModeRanap.getRowCount();r++){
-                                    Sequel.menyimpan("temporary","'"+r+"','"+
-                                            tabModeRanap.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                            tabModeRanap.getValueAt(r,1).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,2).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,3).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,4).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,5).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,6).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,7).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,8).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,9).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,10).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,11).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,12).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,13).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,14).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,15).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,16).toString().replaceAll("'","`")+"','"+
-                                            tabModeRanap.getValueAt(r,17).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","data");
+                                    iyemcetak.append("{").
+                                                    append("\"temp1\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp2\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp3\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,2).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp4\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,3).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp5\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,4).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp6\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,5).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp7\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,6).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp8\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,7).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp9\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,8).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp10\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,9).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp11\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,10).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp12\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,11).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp13\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,12).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp14\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,13).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp15\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,14).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp16\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,15).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp17\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,16).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp18\":\"").append(Valid.teksJson(tabModeRanap.getValueAt(r,17).toString().replaceAll("'","`"))).append("\"").
+                                                append("},");
                                 }
 
                                 Map<String, Object> param = new HashMap<>();
@@ -1096,8 +1100,9 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                                Valid.MyReportqry("rptRekapPendapatanRanap.jasper","report","::[ Rekap Pendapatan Ranap ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                param.put("logo",cachelogo.getLogo());
+                                Valid.MyReportjson("rptRekapPendapatanRanap.jasper","report","::[ Rekap Pendapatan Ranap ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 this.setCursor(Cursor.getDefaultCursor());
 
                                 break;
@@ -1283,13 +1288,14 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                             case "Laporan 5 (Jasper)":
                                 this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for(int r=0;r<tabModePemasukan.getRowCount();r++){
-                                    Sequel.menyimpan("temporary","'"+r+"','"+
-                                            tabModePemasukan.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                            tabModePemasukan.getValueAt(r,1).toString().replaceAll("'","`")+"','"+
-                                            tabModePemasukan.getValueAt(r,2).toString().replaceAll("'","`")+"','"+
-                                            tabModePemasukan.getValueAt(r,3).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","data");
+                                    iyemcetak.append("{").
+                                                    append("\"temp1\":\"").append(Valid.teksJson(tabModePemasukan.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp2\":\"").append(Valid.teksJson(tabModePemasukan.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp3\":\"").append(Valid.teksJson(tabModePemasukan.getValueAt(r,2).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp4\":\"").append(Valid.teksJson(tabModePemasukan.getValueAt(r,3).toString().replaceAll("'","`"))).append("\"").
+                                                append("},");
                                 }
 
                                 Map<String, Object> param = new HashMap<>();
@@ -1299,8 +1305,9 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                                Valid.MyReportqry("rptRekapPemasukanLain.jasper","report","::[ Rekap Pemasukan Lain ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                param.put("logo",cachelogo.getLogo());
+                                Valid.MyReportjson("rptRekapPemasukanLain.jasper","report","::[ Rekap Pemasukan Lain ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 this.setCursor(Cursor.getDefaultCursor());
 
                                 break;
@@ -1498,15 +1505,16 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                             case "Laporan 5 (Jasper)":
                                 this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for(int r=0;r<tabModeDeposit.getRowCount();r++){
-                                    Sequel.menyimpan("temporary","'"+r+"','"+
-                                            tabModeDeposit.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                            tabModeDeposit.getValueAt(r,1).toString().replaceAll("'","`")+"','"+
-                                            tabModeDeposit.getValueAt(r,2).toString().replaceAll("'","`")+"','"+
-                                            tabModeDeposit.getValueAt(r,3).toString().replaceAll("'","`")+"','"+
-                                            tabModeDeposit.getValueAt(r,4).toString().replaceAll("'","`")+"','"+
-                                            tabModeDeposit.getValueAt(r,5).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","data");
+                                    iyemcetak.append("{").
+                                                    append("\"temp1\":\"").append(Valid.teksJson(tabModeDeposit.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp2\":\"").append(Valid.teksJson(tabModeDeposit.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp3\":\"").append(Valid.teksJson(tabModeDeposit.getValueAt(r,2).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp4\":\"").append(Valid.teksJson(tabModeDeposit.getValueAt(r,3).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp5\":\"").append(Valid.teksJson(tabModeDeposit.getValueAt(r,4).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp6\":\"").append(Valid.teksJson(tabModeDeposit.getValueAt(r,5).toString().replaceAll("'","`"))).append("\"").
+                                                append("},");
                                 }
 
                                 Map<String, Object> param = new HashMap<>();
@@ -1516,8 +1524,9 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                                Valid.MyReportqry("rptRekapDeposit.jasper","report","::[ Rekap Deposit ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                param.put("logo",cachelogo.getLogo());
+                                Valid.MyReportjson("rptRekapDeposit.jasper","report","::[ Rekap Deposit ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 this.setCursor(Cursor.getDefaultCursor());
 
                                 break;
@@ -1703,13 +1712,14 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                             case "Laporan 5 (Jasper)":
                                 this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-                                Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                                StringBuilder iyemcetak = new StringBuilder();
                                 for(int r=0;r<tabModePengeluaran.getRowCount();r++){
-                                    Sequel.menyimpan("temporary","'"+r+"','"+
-                                            tabModePengeluaran.getValueAt(r,0).toString().replaceAll("'","`") +"','"+
-                                            tabModePengeluaran.getValueAt(r,1).toString().replaceAll("'","`")+"','"+
-                                            tabModePengeluaran.getValueAt(r,2).toString().replaceAll("'","`")+"','"+
-                                            tabModePengeluaran.getValueAt(r,3).toString().replaceAll("'","`")+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","data");
+                                    iyemcetak.append("{").
+                                                    append("\"temp1\":\"").append(Valid.teksJson(tabModePengeluaran.getValueAt(r,0).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp2\":\"").append(Valid.teksJson(tabModePengeluaran.getValueAt(r,1).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp3\":\"").append(Valid.teksJson(tabModePengeluaran.getValueAt(r,2).toString().replaceAll("'","`"))).append("\",").
+                                                    append("\"temp4\":\"").append(Valid.teksJson(tabModePengeluaran.getValueAt(r,3).toString().replaceAll("'","`"))).append("\"").
+                                                append("},");
                                 }
 
                                 Map<String, Object> param = new HashMap<>();
@@ -1719,8 +1729,9 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                                 param.put("propinsirs",akses.getpropinsirs());
                                 param.put("kontakrs",akses.getkontakrs());
                                 param.put("emailrs",akses.getemailrs());
-                                param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                                Valid.MyReportqry("rptRekapPengeluaranHarian.jasper","report","::[ Rekap Pengeluaran Harian ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                                param.put("logo",cachelogo.getLogo());
+                                Valid.MyReportjson("rptRekapPengeluaranHarian.jasper","report","::[ Rekap Pengeluaran Harian ]::",iyemcetak,param);
+                                iyemcetak=null;
                                 this.setCursor(Cursor.getDefaultCursor());
 
                                 break;
@@ -1828,7 +1839,7 @@ public class DlgRekapPerShift extends javax.swing.JDialog {
                 rs=psjamshift.executeQuery();
                 while(rs.next()){
                     tabModeRalan.addRow(new Object[]{
-                        "Shift : "+rs.getString("shift"),rs.getString("jam_masuk")+" - "+rs.getString("jam_pulang"),"","","","","","","","","","","",""
+                        "Shift : "+rs.getString("shift"),rs.getString("jam_masuk")+" - "+rs.getString("jam_pulang"),"","","","","","","","","","","","",""
                     });
                     pspasienralan= koneksi.prepareStatement("select reg_periksa.no_rawat,nota_jalan.no_nota,pasien.nm_pasien,nota_jalan.tanggal,nota_jalan.jam,dokter.nm_dokter,penjab.png_jawab "+
                         "from reg_periksa inner join pasien inner join penjab inner join dokter inner join nota_jalan "+

@@ -16,6 +16,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import inventory.DlgCariSatuan;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
@@ -733,8 +734,8 @@ public final class TokoBarang extends javax.swing.JDialog {
             if(Sequel.menyimpantf("tokobarang","?,?,?,?,?,?,?,?,?,?,'1'","Kode Barang",10,new String[]{
                 kode_brng.getText(),nama_brng.getText(), kode_sat.getText(), kdjenis.getText(),stok.getText(),dasar.getText(),beli.getText(),distributor.getText(),grosir.getText(),retail.getText()
             })==true){
-                runBackground(() ->tampil());
                 emptTeks();
+                runBackground(() ->tampil());
             }   
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
@@ -799,8 +800,8 @@ public final class TokoBarang extends javax.swing.JDialog {
                 if(Sequel.mengedittf("tokobarang","kode_brng=?","kode_brng=?,nama_brng=?,kode_sat=?,jenis=?,stok=?,dasar=?,h_beli=?,distributor=?,grosir=?,retail=?",11,new String[]{
                     kode_brng.getText(),nama_brng.getText(), kode_sat.getText(), kdjenis.getText(),stok.getText(),dasar.getText(),beli.getText(),distributor.getText(),grosir.getText(),retail.getText(),tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),0).toString()
                 })==true){
-                    runBackground(() ->tampil());
                     emptTeks();
+                    runBackground(() ->tampil());
                 }
             }
         }
@@ -1040,7 +1041,7 @@ public final class TokoBarang extends javax.swing.JDialog {
                             param.put("propinsirs",akses.getpropinsirs());
                             param.put("kontakrs",akses.getkontakrs());
                             param.put("emailrs",akses.getemailrs());   
-                            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                            param.put("logo",cachelogo.getLogo()); 
                             if(TCari.getText().trim().equals("")){
                                 Valid.MyReportqry("rptBarangToko.jasper","report","::[ Data Barang Toko / Minimarket / Koperasi ]::",
                                    "select tokobarang.kode_brng,tokobarang.nama_brng,kodesatuan.satuan,tokojenisbarang.nm_jenis, "+
@@ -1482,8 +1483,9 @@ private void btnSatuanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
             distributor.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),7).toString());
             grosir.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),8).toString());
             retail.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),9).toString());
-            kode_sat.setText(Sequel.cariIsi("select kode_sat from tokobarang where kode_brng=?",kode_brng.getText()));
-            kdjenis.setText(Sequel.cariIsi("select jenis from tokobarang where kode_brng=?",kode_brng.getText()));
+            String[] datatokobarang=Sequel.cariIsiArray("select kode_sat,jenis from tokobarang where kode_brng=?",2,kode_brng.getText());
+            kode_sat.setText(datatokobarang[0]);
+            kdjenis.setText(datatokobarang[1]);
         }
     }
 

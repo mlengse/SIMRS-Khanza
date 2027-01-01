@@ -1,7 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
 ?>
 
 <div id="post">
@@ -12,9 +14,9 @@
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action = isset($_GET['action'])?$_GET['action']:NULL;
-                $no_id  = validTeks(isset($_GET['no_id'])?$_GET['no_id']:NULL);
-                echo "<input type=hidden name=no_id  value=$no_id><input type=hidden name=action value=$action>";
+                $action = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $no_id  = validTeks(isset($iyem['no_id'])?$iyem['no_id']:NULL);
+                echo "<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -138,13 +140,12 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $no_id              = validTeks(trim($_POST['no_id']));
-                    $dep_id             = validTeks(trim($_POST['dep_id']));
-                    $shift              = validTeks(trim($_POST['shift']));
-                    $jam_masuk          = validTeks(trim($_POST['jam_masuk']));
-                    $menit_masuk        = validTeks(trim($_POST['menit_masuk']));
-                    $jam_pulang         = validTeks(trim($_POST['jam_pulang']));
-                    $menit_pulang       = validTeks(trim($_POST['menit_pulang']));
+                    $dep_id             = validTeks(trim(isset($_POST['dep_id'])?$_POST['dep_id']:""));
+                    $shift              = validTeks(trim(isset($_POST['shift'])?$_POST['shift']:""));
+                    $jam_masuk          = validTeks(trim(isset($_POST['jam_masuk'])?$_POST['jam_masuk']:""));
+                    $menit_masuk        = validTeks(trim(isset($_POST['menit_masuk'])?$_POST['menit_masuk']:""));
+                    $jam_pulang         = validTeks(trim(isset($_POST['jam_pulang'])?$_POST['jam_pulang']:""));
+                    $menit_pulang       = validTeks(trim(isset($_POST['menit_pulang'])?$_POST['menit_pulang']:""));
                     
                     if (!empty($dep_id)) {
                         switch($action) {
@@ -174,7 +175,7 @@
                         ORDER BY jam_jaga.dep_id ";
                 $hasil=bukaquery($_sql);
                 $jumlah=mysqli_num_rows($hasil);
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='10%'><div align='center'>Proses</div></td>
@@ -187,7 +188,7 @@
                       echo "<tr class='isi'>
                                 <td>
                                     <center>";?>
-                                    <a href="?act=ListJam&action=HAPUS&no_id=<?php print $baris[0] ?>" >[hapus]</a>
+                                    <a href="?act=ListJam&action=HAPUS&iyem=<?php echo encrypt_decrypt(json_encode(array("no_id"=>$baris[0])),"e"); ?>" >[hapus]</a>
                             <?php
                             echo "</center>
                                 </td>

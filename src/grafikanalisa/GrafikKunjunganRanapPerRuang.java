@@ -16,6 +16,7 @@ import fungsi.akses;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -574,16 +575,18 @@ public class GrafikKunjunganRanapPerRuang extends javax.swing.JDialog {
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());
                         param.put("periode","Periode "+Tanggal1.getSelectedItem()+" s.d. "+Tanggal2.getSelectedItem());
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
-                        Sequel.queryu("delete from temporary_grafik");
+                        param.put("logo",cachelogo.getLogo());
+                        StringBuilder iyemcetak = new StringBuilder();
                         for(int r=0;r<tabMode.getRowCount();r++){
-                            Sequel.menyimpan("temporary_grafik","'0','"+
-                                tabMode.getValueAt(r,0).toString()+"','"+
-                                tabMode.getValueAt(r,1).toString()+"','"+
-                                tabMode.getValueAt(r,2).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',''","Rekap");
+                            iyemcetak.append("{").
+                                            append("\"temp1\":\"").append(Valid.teksJson(tabMode.getValueAt(r,0).toString())).append("\",").
+                                            append("\"temp2\":\"").append(Valid.teksJson(tabMode.getValueAt(r,1).toString())).append("\",").
+                                            append("\"temp3\":\"").append(Valid.teksJson(tabMode.getValueAt(r,2).toString())).append("\"").
+                                        append("},");
                         }
 
-                        Valid.MyReport("rptKunjunganRanapPerRuang.jasper","report","::[ Laporan Jumlah Kunjuangan Ranap Per Ruang ]::",param);
+                        Valid.MyReportjson("rptKunjunganRanapPerRuang.jasper","report","::[ Laporan Jumlah Kunjungan Ranap Per Ruang ]::",iyemcetak,param);
+                        iyemcetak=null;
                         break;
                 }
             }catch(Exception e){

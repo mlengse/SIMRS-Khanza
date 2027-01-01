@@ -1,5 +1,5 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 ?>
@@ -32,12 +32,12 @@
                                    <th width="25%"><center>Registrasi Pasien Lama</center></th>
                                </tr>
                                <?php 
-                                  $poli      = trim(isset($_POST['poli']))?trim($_POST['poli']):NULL;
+                                  $poli      = isset($_POST['poli'])?trim($_POST['poli']):NULL;
                                   $poli      = cleankar($poli);
                                   if(strlen($poli)>20){
                                         header('Location: https://www.google.com');
                                   }else{
-                                        $querypoli = bukaquery("select nm_poli,registrasi,registrasilama from poliklinik where status='1' ".(isset($poli)?" and (nm_poli like '%$poli%')":"")." order by nm_poli");
+                                        $querypoli = bukaquery("select nm_poli,registrasi,registrasilama from poliklinik where status='1' ".($poli!==""?" and (nm_poli like '%$poli%')":"")." order by nm_poli");
                                         while($rsquerypoli = mysqli_fetch_array($querypoli)) {
                                             echo "<tr>
                                                     <td align='left'>".$rsquerypoli["nm_poli"]."</td>

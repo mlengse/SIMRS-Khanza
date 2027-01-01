@@ -11,6 +11,7 @@ import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import fungsi.cachelogo;
 import java.awt.Desktop;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -94,8 +95,7 @@ public final class DlgAuditPembuanganLimbahCairInfeksius extends javax.swing.JDi
         tabMode=new DefaultTableModel(null,new Object[]{
             "Tanggal Audit","ID Ruang","Ruang/Unit","1.Petugas melakukan kebersihan tangan sebelum membuang limbah cair infeksius",
             "2.Menggunakan APD minimal sarung tangan dan masker sebelum membuang limbah cair infeksius",
-            "3.Limbah cair medis infeksius dibuang dalam spoelhock atau WC diruang perawatan",
-            "4.Limbah cair infeksius disiram menggunakan air mengalir dan banyak",
+            "3.Limbah cair medis infeksius dibuang dalam spoelhock atau WC diruang perawatan","4.Limbah cair infeksius disiram menggunakan air mengalir dan banyak",
             "5.APD yang sudah dipakai dilepaskan sesuia prosedur setelah pembuangan limbah cair infeksius",
             "6.Melakukan kebersihan tangan sesuai prosedur setelah pembuangan limbah cair infeksius","Ttl.Nilai(%)"
         }){
@@ -1001,7 +1001,7 @@ public final class DlgAuditPembuanganLimbahCairInfeksius extends javax.swing.JDi
                         param.put("propinsirs",akses.getpropinsirs());
                         param.put("kontakrs",akses.getkontakrs());
                         param.put("emailrs",akses.getemailrs());   
-                        param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
+                        param.put("logo",cachelogo.getLogo()); 
             
                         if(TCari.getText().trim().equals("")){
                             Valid.MyReportqry("rptAuditPembuanganLimbahCairInfeksius.jasper","report","::[ Data Audit Pembuangan Limbah Cair Infeksius ]::",

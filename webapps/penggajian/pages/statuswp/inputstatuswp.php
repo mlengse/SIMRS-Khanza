@@ -1,3 +1,10 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+    $iyem = json_decode((string)encrypt_decrypt(isset($_GET['iyem'])?$_GET['iyem']:"","d"),true);
+    $iyem = is_array($iyem)?$iyem:array();
+?>
 <div id="post">
     <div align="center" class="link">
         <a href=?act=InputSttswp&action=TAMBAH>| Input Data |</a>
@@ -7,19 +14,21 @@
     <div class="entry">
         <form name="frm_pelatihan" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $action     = isset($_GET['action'])?$_GET['action']:NULL;
-                $stts       = validTeks(str_replace("_"," ",isset($_GET['stts']))?str_replace("_"," ",$_GET['stts']):NULL);
-                if($action == "TAMBAH"){
-                    $stts   = validTeks(str_replace("_"," ",isset($_GET['stts']))?str_replace("_"," ",$_GET['stts']):NULL);
+                $action     = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $stts       = validTeks(isset($iyem['stts'])?$iyem['stts']:NULL);
+                if($action != "UBAH"){
                     $ktg    = "";
-                }else if($action == "UBAH"){
+                }else{
                     $_sql   = "SELECT * FROM stts_wp WHERE stts_wp.stts='$stts'";
                     $hasil  = bukaquery($_sql);
                     $baris  = mysqli_fetch_row($hasil);
+                    if(!$baris){
+                        $baris = array_fill(0,2,"");
+                    }
                     $stts   = $baris[0];
                     $ktg    = $baris[1];
                 }
-                echo"<input type=hidden name=stts value=$stts><input type=hidden name=action value=$action>";
+                echo"<input type=hidden name=action value=$action>";
             ?>
             <table width="100%" align="center">
                 <tr class="head">
@@ -41,9 +50,9 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $stts   = validTeks(trim($_POST['stts']));
-                    $ktg    = validTeks(trim($_POST['ktg']));
-                    if ((isset($stts))&&(isset($ktg))) {
+                    $stts   = validTeks(trim(isset($_POST['stts'])?$_POST['stts']:""));
+                    $ktg    = validTeks(trim(isset($_POST['ktg'])?$_POST['ktg']:""));
+                    if (($stts!=="")&&($ktg!=="")) {
                         switch($action) {
                             case "TAMBAH":
                                 try {
